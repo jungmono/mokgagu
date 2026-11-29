@@ -85,8 +85,8 @@
   function fam() { return !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code')); }
   function link(h, ic, t) { return '<a href="' + h + '"' + (h === P ? ' class="on" aria-current="page"' : '') + '>' + IC[ic] + t + '</a>'; }
   /* 목록은 menu-data.js 한 곳에서 읽는다(화면마다 따로 불러오지 않아도 되게 여기서 불러옴) */
-  ['menu-data.js?v=1', 'books.js?v=1'].forEach(function (f) { var n = f.split('?')[0]; if ((n === 'menu-data.js' ? window.MOKGAGU_TOOLS : window.MOKGAGU_BOOKS) || d.querySelector('script[src^="' + n + '"]')) return; var sc = d.createElement('script'); sc.src = f; d.head.appendChild(sc); });
-  var TOOL_IC = { room: 'house', map: 'plan', find: 'search', ruler: 'ruler', quiz: 'star', auction: 'chart' };
+  ['menu-data.js?v=20261130', 'books.js?v=1'].forEach(function (f) { var n = f.split('?')[0]; if ((n === 'menu-data.js' ? window.MOKGAGU_TOOLS : window.MOKGAGU_BOOKS) || d.querySelector('script[src^="' + n + '"]')) return; var sc = d.createElement('script'); sc.src = f; d.head.appendChild(sc); });
+  var TOOL_IC = { room: 'house', map: 'plan', find: 'search', ruler: 'ruler', quiz: 'star', auction: 'chart', docent: 'talk' };
   function foldHTML() {
     var B = window.MOKGAGU_BOOKS, F = window.MOKGAGU_FOLDERS, SH = window.MOKGAGU_SHORT || {};
     if (!B || !F) return link('index.html#sec-folds', 'folder', '자료 묶음');
