@@ -1,6 +1,6 @@
 """서울역사박물관 『나무의 방』(2013) 도록 페이지(seoulhm.html) 만들기 — ewha.html 을 틀로 쓴다.
 입력: tools/seoulhm_list.txt (126점 캡션 표), 도판해설 글(desc.json), 도록 PDF를 150dpi로 뽑은 쪽 그림 폴더(p-NNN.jpg)
-출력: seoulhm.html, thumbs/seoulhm/N.jpg, covers/seoulhm.jpg, ../mokgagu-photos/photos/seoulhm/(S###.jpg 기물 사진, P###.jpg 도록 쪽)
+출력: seoulhm.html, thumbs/seoulhm/N.jpg, covers/seoulhm.jpg, ../mokgagu-photos/photos/seoulhm/S###.jpg (기물 사진)
 쓰는 법: python3 tools/build_seoulhm.py <desc.json> <쪽그림폴더> <mokgagu-photos/photos/seoulhm>"""
 import json, os, re, sys
 import numpy as np
@@ -89,7 +89,7 @@ for r in rows:
     crop = im.crop(box)
     crop.save(os.path.join(PHOTOS, id_ + '.jpg'), quality=88, optimize=True)
     t = crop.copy(); t.thumbnail((420, 420)); t.save('thumbs/seoulhm/%d.jpg' % n, quality=80, optimize=True)
-    pics = [{'src': HOST + id_ + '.jpg', 'w': crop.width, 'h': crop.height}] + [page_pic(p) for p in r['pages']]
+    pics = [{'src': HOST + id_ + '.jpg', 'w': crop.width, 'h': crop.height}]   # 도록 서가 형식: 기물 사진 한 장 (도록 쪽 전체는 올리지 않음)
     size = r['size'] + (' cm' if r['size'] else '')
     owner = '서울역사박물관' + (' · ' + r['donor'] if r['donor'] else '')
     items.append({'id': id_, 'no': n, 'kind': SEC(n), 'name': r['name'], 'hanja': '', 'era': r['era'], 'mat': r['mat'], 'size': size,
@@ -120,7 +120,7 @@ rep("const ERAS = ['조선 19세기', '조선 19세기-20세기 초', '20세기 
 rep("const eOf = (i) => i.era || '';", "const eOf = (i) => { const e = i.era || ''; if (/^1[89]세기 말~20세기|^19세기 말~/.test(e)) return '19세기 말~20세기 초'; if (/^20세기/.test(e)) return '20세기'; if (/^조선|청대|1850/.test(e)) return /1850/.test(e) ? '19세기' : '조선 후기'; if (/^18세기 말~19|^18~19|^18\\^/.test(e)) return '18~19세기'; if (/^17세기 말~18|^17~18/.test(e)) return '17~18세기'; if (/^19세기/.test(e)) return '19세기'; if (/^18세기/.test(e)) return '18세기'; if (/^17세기/.test(e)) return '17세기'; return e; };")
 rep("  `이화여자대학교 박물관 소장품 가운데 목기·목가구 <b>${ITEMS.length}</b>점, 사진 ${nPics}장`,", "  `서울역사박물관 소장유물 특별전 『나무의 방』(2013) 도록의 목가구 <b>${ITEMS.length}</b>점 — 사랑방·안방·부엌·사당 가구와 등촉구`,")
 rep("  `기종·시대별로 골라 보거나 이름·설명으로 찾을 수 있습니다.`,", "  `방별·시대별로 골라 보거나 이름·재료·설명으로 찾을 수 있습니다. 크기는 가로×세로×높이(cm)로 고쳐 적었습니다.`,")
-rep("  `카드를 누르면 박물관 설명과 원본 사진을 크게 볼 수 있습니다.`,", "  `카드를 누르면 기물 사진과 도록 쪽을 크게 넘겨 보고, 도판해설을 읽을 수 있습니다(스캔 글자 인식이라 오자가 있을 수 있음).`,")
+rep("  `카드를 누르면 박물관 설명과 원본 사진을 크게 볼 수 있습니다.`,", "  `카드를 누르면 기물 사진을 크게 보고 도판해설을 읽을 수 있습니다(스캔 글자 인식이라 오자가 있을 수 있음).`,")
 tiles = ("const TILES = [['', '기물 전체', ITEMS.length, '전체 보기'], ['사랑방 가구', '사랑방', cnt('사랑방 가구'), '서안·경상·문갑·책장·약장·함'], "
          "['안방 가구', '안방', cnt('안방 가구'), '의거리·장·농·반닫이·나전함'], ['부엌 가구', '부엌', cnt('부엌 가구'), '찬장·소반·뒤주·목판'], "
          "['사당 가구', '사당', cnt('사당 가구'), '교의·감실·제상·진설탁자'], ['등촉구', '등촉구', cnt('등촉구'), '좌등·등경·등가']];")
@@ -131,6 +131,5 @@ rep("'박물관 누리집에 사진이 아직 없습니다.'", "'사진이 없�
 rep(r"/^#(H\d+)$/", r"/^#(S\d+)$/")
 rep("<dt>분류</dt><dd>${esc(i.cls || '—')}</dd><dt>소장</dt><dd>이화여자대학교 박물관</dd></dl>",
     "<dt>도판</dt><dd>${i.no}번 · ${esc(i.page)}</dd><dt>소장</dt><dd>서울역사박물관${i.acc ? ' (' + esc(i.acc) + ')' : ''}${i.donor ? ' · ' + esc(i.donor) : ''}</dd><dt>출처</dt><dd>" + BOOK + "</dd></dl>")
-rep("document.getElementById('d-cap').textContent = p ? `${pi + 1} / ${i.pics.length}` :", "document.getElementById('d-cap').textContent = p ? `${pi + 1} / ${i.pics.length}${pi ? ' · 도록 쪽' : ''}` :")
 open('seoulhm.html', 'w', encoding='utf-8').write(s)
-print(len(items), '점', {g: sum(1 for i in items if i['kind'] == g) for g in GRPS}, '쪽', len(saved_pages))
+print(len(items), '점', {g: sum(1 for i in items if i['kind'] == g) for g in GRPS})
