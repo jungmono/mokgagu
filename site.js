@@ -4,7 +4,7 @@
   /* 도록 목록은 books.js 한 곳에서 읽는다(홈과 같은 목록) */
   var BOOKS = {}; (window.MOKGAGU_BOOKS || []).forEach(function (d) { BOOKS[d.path] = { t: d.title, d: d.desc, n: d.items, g: d.group || '' }; });
   var GROUP = { museum: '박물관자료', auction: '경매자료', ref: '도움자료', '': '도록' };
-  var HAS_COVER = 'auction busan dojagi dugaheon enar ewha geumsok heritage hoam horim jikmul joseongwe kwon lee migam minsok mukgallery munui myart najeon namu nmk overseas salm seokjo seoulauction soban wajeon wonju yakjang yangsan yerang'.split(' ');   /* covers 폴더에 있는 표지만 요청(없는 파일 404 방지) — 표지를 더하면 여기에도 적음 */
+  var HAS_COVER = 'seoulhm auction busan dojagi dugaheon enar ewha geumsok heritage hoam horim jikmul joseongwe kwon lee migam minsok mukgallery munui myart najeon namu nmk overseas salm seokjo seoulauction soban wajeon wonju yakjang yangsan yerang'.split(' ');   /* covers 폴더에 있는 표지만 요청(없는 파일 404 방지) — 표지를 더하면 여기에도 적음 */
   var slug = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var css = document.createElement('style');
   css.textContent = [
