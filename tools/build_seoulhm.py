@@ -18,8 +18,11 @@ GRPS = ['사랑방 가구', '안방 가구', '부엌 가구', '사당 가구', '
 SEC = lambda n: GRPS[0] if n <= 59 else GRPS[1] if n <= 89 else GRPS[2] if n <= 110 else GRPS[3] if n <= 120 else GRPS[4]
 # 한 쪽에 두 점이 실린 쪽: 캡션 y(150dpi) — 위 캡션 기물은 위쪽, 아래 캡션 기물은 아래쪽 반을 자른다
 # 자동으로 못 찾은 기물 사진 상자(150dpi 쪽 좌표)
-MANUAL = {47: (150, 140, 640, 620), 52: (250, 420, 1060, 1000), 57: (600, 0, 1273, 800), 110: (150, 560, 1180, 920)}
-SPLIT = {56: (30, 31, 700), 57: (32, 33, 700), 58: (34, 35, 760), 59: (36, 37, 520), 71: (49, 48, 720), 77: (54, 55, 800), 80: (57, 58, 380)}
+MANUAL = {42: (0, 345, 1275, 1112), 94: (0, 280, 1275, 1040), 123: (170, 195, 840, 1520), 47: (150, 140, 640, 620), 52: (250, 420, 1060, 1000), 57: (600, 0, 1273, 800), 110: (150, 560, 1180, 920)}
+WIDE = {56: [(78, (0, 0, 1275, 1000)), (79, (0, 0, 1275, 1000))], 48: [(70, (130, 830, 1273, 1540)), (71, (0, 830, 860, 1540))]}
+WHITE = {57: (585, 135, 805, 300), 123: (798, 190, 840, 350), 48: (1143 + 445, 1335 - 830, 1143 + 770, 1475 - 830)}
+EXTRAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seoulhm_extras.json')))
+SPLIT = {56: (30, 31, 700), 57: (32, 33, 700), 58: (34, 35, 760), 59: (36, 37, 830), 71: (49, 48, 720), 77: (54, 55, 800), 80: (57, 58, 380)}
 
 
 def portal(n):
@@ -87,9 +90,29 @@ for r in rows:
         top, bot = (0, cut) if n == up else (cut, int(im.height * 0.86))
     box = MANUAL.get(n) or obj_box(im, top, bot) or (0, top, im.width, bot)
     crop = im.crop(box)
+    if n in WIDE:   # 두 쪽에 걸친 사진은 이어 붙인다
+        parts = [Image.open(os.path.join(SRC, 'p-%03d.jpg' % p)).convert('RGB').crop(b) for p, b in WIDE[n]]
+        crop = Image.new('RGB', (sum(c.width for c in parts), max(c.height for c in parts)), 'white'); x = 0
+        for c in parts: crop.paste(c, (x, 0)); x += c.width
+        box = (0, 0, 0, 0)
+    if n in WHITE:   # 사진 안에 겹친 설명글 지우기
+        from PIL import ImageDraw
+        x0, y0, x1, y1 = WHITE[n]; c0 = crop.getpixel((x0 - box[0] - 5, y0 - box[1]))
+        ImageDraw.Draw(crop).rectangle((x0 - box[0], y0 - box[1], x1 - box[0], y1 - box[1]), fill=c0)
     crop.save(os.path.join(PHOTOS, id_ + '.jpg'), quality=88, optimize=True)
     t = crop.copy(); t.thumbnail((420, 420)); t.save('thumbs/seoulhm/%d.jpg' % n, quality=80, optimize=True)
-    pics = [{'src': HOST + id_ + '.jpg', 'w': crop.width, 'h': crop.height}]   # 도록 서가 형식: 기물 사진 한 장 (도록 쪽 전체는 올리지 않음)
+    V = '?v=20261129b'
+    pics = [{'src': HOST + id_ + '.jpg' + V, 'w': crop.width, 'h': crop.height}]   # 도록 서가 형식: 기물 사진(본 사진 + 도록이 함께 실은 세부 사진), 쪽 전체는 올리지 않음
+    ex = []
+    for (p, x0, y0, x1, y1) in EXTRAS.get(str(n), []):
+        if p == p0:
+            ix = max(0, min(x1, box[2]) - max(x0, box[0])) * max(0, min(y1, box[3]) - max(y0, box[1]))
+            if ix > 0.5 * min((x1 - x0) * (y1 - y0), (box[2] - box[0]) * (box[3] - box[1])): continue
+        ex.append((r['pages'].index(p) if p in r['pages'] else 9, y0, x0, p, x1, y1))
+    for k, (_, y0, x0, p, x1, y1) in enumerate(sorted(ex), 2):
+        c = Image.open(os.path.join(SRC, 'p-%03d.jpg' % p)).convert('RGB').crop((x0, y0, x1, y1))
+        c.save(os.path.join(PHOTOS, '%s_%d.jpg' % (id_, k)), quality=88, optimize=True)
+        pics.append({'src': HOST + '%s_%d.jpg' % (id_, k) + V, 'w': c.width, 'h': c.height})
     size = r['size'] + (' cm' if r['size'] else '')
     owner = '서울역사박물관' + (' · ' + r['donor'] if r['donor'] else '')
     items.append({'id': id_, 'no': n, 'kind': SEC(n), 'name': r['name'], 'hanja': '', 'era': r['era'], 'mat': r['mat'], 'size': size,
