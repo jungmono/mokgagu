@@ -18,7 +18,7 @@ sheetCss.textContent='#mk-sh{position:fixed;inset:0;z-index:2147483646;backgroun
 '#mk-sh .g{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:16px 10px 14px}'+
 '#mk-sh .g button{width:60px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font:inherit;font-size:12px;color:#222}'+
 '#mk-sh .g i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}#mk-sh .g i svg{width:23px;height:23px}'+
-'#mk-sh .m{margin:-4px 14px 12px;text-align:center;font-size:12px;color:#0f6e56;font-weight:700;min-height:1.2em;word-break:break-all}'+
+'#mk-sh .q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 14px 12px;font-size:12px;color:#555}#mk-sh .q[hidden]{display:none}#mk-sh .q div{background:#fff;padding:6px;border:1px solid #e5e5e5;border-radius:6px;line-height:0}#mk-sh .m{margin:-4px 14px 12px;text-align:center;font-size:12px;color:#0f6e56;font-weight:700;min-height:1.2em;word-break:break-all}'+
 '@media (max-width:520px){#mk-sh{align-items:flex-end}#mk-sh .b{width:100%;border-radius:16px 16px 0 0}}';
 document.head.appendChild(sheetCss);
 var IC={
@@ -48,7 +48,7 @@ function build(){
    '<button type="button" data-k="kakao"><i style="background:#fee500">'+IC.kakao+'</i>카카오톡</button>'+
    '<button type="button" data-k="sms"><i style="background:#34c759">'+IC.sms+'</i>문자</button>'+
    '<button type="button" data-k="insta"><i style="background:linear-gradient(45deg,#feda75,#fa7e1e 25%,#d62976 55%,#4f5bd5)">'+IC.insta+'</i>인스타그램</button>'+
-   '<button type="button" data-k="copy"><i style="background:#e6e6e6">'+IC.link+'</i>링크복사</button></div><p class="m" id="mk-sh-m" aria-live="polite"></p></div>';
+   '<button type="button" data-k="copy"><i style="background:#e6e6e6">'+IC.link+'</i>링크복사</button></div><div class="q" id="mk-sh-q" hidden><div id="mk-sh-qr"></div><span>카메라로 찍어 열면 「홈 화면에 앱처럼 추가」할 수 있어요</span></div><p class="m" id="mk-sh-m" aria-live="polite"></p></div>';
   document.body.appendChild(sh);
   sh.onclick=function(e){
     if(e.target===sh||e.target.closest('.x')){close();return;}
@@ -60,9 +60,16 @@ function build(){
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh&&!sh.hidden){close();e.stopPropagation();}},true);
 }
-function share(title,text,url){
+function qr(url){
+  var q=document.getElementById('mk-sh-q'),box=document.getElementById('mk-sh-qr');if(!q)return;
+  q.hidden=true;if(!url)return;
+  function draw(){try{box.innerHTML='';new QRCode(box,{text:url,width:132,height:132,correctLevel:QRCode.CorrectLevel.M});q.hidden=false;}catch(e){}}
+  if(window.QRCode){draw();return;}
+  var s=document.createElement('script');s.src='qrcode.min.js';s.onload=draw;document.head.appendChild(s);
+}
+function share(title,text,url,withQR){
   cur={title:title,text:text,url:url};
-  if(!sh)build();var d=document.querySelector('dialog[open]');(d||document.body).appendChild(sh);msg('');sh.hidden=false;
+  if(!sh)build();var d=document.querySelector('dialog[open]');(d||document.body).appendChild(sh);msg('');sh.hidden=false;qr(withQR?url:'');
 }
 window.MOKGAGU_SHARE=share;
 function nameOf(dlg){
@@ -88,6 +95,6 @@ new MutationObserver(scan).observe(document.documentElement,{attributes:true,sub
 document.addEventListener('DOMContentLoaded',function(){
   scan();
   var s=document.getElementById('site-share');
-  if(s)s.onclick=function(e){e.preventDefault();share('조선의 목가구','조선의 목가구 — 거믄 힌 고미술공부방',BASE);};
+  if(s)s.onclick=function(e){e.preventDefault();share('조선의 목가구','조선의 목가구 — 거믄 힌 고미술공부방',BASE,true);};
 });
 })();
