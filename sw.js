@@ -4,7 +4,7 @@
    · 작은 썸네일·아이콘: 한 번 본 것은 저장해 두고 바로 보여 준다.
    · 검색 색인(search.js)은 저장본을 먼저 쓰고 뒤에서 갱신한다(1.7MB를 매번 받지 않도록).
    · 큰 원본 사진(photos/)과 다른 사이트(구글 시트·글꼴)는 건드리지 않는다. */
-var VER = 'v21';
+var VER = 'v22';
 var PAGES = 'mk-pages-' + VER, IMGS = 'mk-imgs-' + VER, MAX_IMGS = 2500;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -42,10 +42,10 @@ self.addEventListener('fetch', function (e) {
   /* 큰 정적 스크립트(검색 색인): 저장본을 바로 쓰고, 뒤에서 새로 받아 둔다(다음에 열 때 최신) */
   if (/\/search\.js$/.test(p)) {
     e.respondWith(caches.open(PAGES).then(function (c) {
-      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      return c.match(req).then(function (hit) {   /* 판(?v=)이 같을 때만 저장본 — 이름을 고치면 바로 새 색인이 보이게 (2026-12-13) */
         var net = fetch(req).then(function (r) { if (r.ok) c.put(req, r.clone()); return r; });
         if (hit) { net.catch(function () {}); return hit; }
-        return net;
+        return net.catch(function () { return c.match(req, { ignoreSearch: true }); });   /* 끊겼으면 옛 판이라도 */
       });
     }));
     return;
