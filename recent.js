@@ -85,6 +85,7 @@
       var r = list[+t.dataset.k]; if (!r) return;
       var target = 'see=' + encodeURIComponent(r.b) + '/' + encodeURIComponent(r.pid);
       if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) { location.hash = target; }
+      else if (window.MOKGAGU_SEE) window.MOKGAGU_SEE(target.slice(4));
       else location.href = 'index.html#' + target;
     }
   });

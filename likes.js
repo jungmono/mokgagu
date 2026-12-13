@@ -405,7 +405,7 @@
           try { sessionStorage.setItem('mokgagu_see_list', JSON.stringify({ from: 'likes', list: ids })); } catch (x) {}
           var target = 'see=' + it.dataset.key.split('/').map(encodeURIComponent).join('/');
           closeCol();
-          if (/^(seoul|overseas)\//.test(it.dataset.key)) location.href = (it.dataset.key.indexOf('seoul') === 0 ? 'seoulauction.html' : 'overseas.html'); else if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) location.hash = target; else location.href = 'index.html#' + target;
+          if (/^(seoul|overseas)\//.test(it.dataset.key)) location.href = (it.dataset.key.indexOf('seoul') === 0 ? 'seoulauction.html' : 'overseas.html'); else if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) location.hash = target; else if (window.MOKGAGU_SEE) window.MOKGAGU_SEE(target.slice(4)); else location.href = 'index.html#' + target;
         }
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && colOpen) closeCol(); });
