@@ -125,6 +125,7 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
 <script src="mkphoto.js?v=1"></script>
 <script src="noteedit.js?v=1"></script>
 <script src="write.js?v=8"></script>
+<script src="ask.js?v=1"></script>
 <script src="quiz.js?v=20261025"></script>
 
 <script src="kg.js?v=4"></script>
@@ -135,40 +136,6 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
   var app = document.getElementById('app');
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var key = null, DATA = null, cache = {};
-  /* 선생님 말씀: 통계 페이지의 「수업 마치고 말씀 적기」에서 적은 말씀·메모(구글 시트 「질문」 탭)를 날짜별로 */
-  var API = 'https://script.google.com/macros/s/AKfycbyQoDpYNaIA034Inb2J-SaW5-dhstcZQBJWOug7FxJKnP-evddQtprYUontg5GlSvkyBA/exec', K_TALK = 'mokgagu_study_talk_v1';
-  var TALK = (function () { try { return JSON.parse(localStorage.getItem(K_TALK) || 'null'); } catch (e) { return null; } })();
-  function loadTalk() {
-    var code = ls.get(K_CODE) || ls.get(K_STUDY); if (!code) return;
-    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'stats', code: code }) }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok) return;
-      var t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-      var L = (j.questions || []).filter(function (q) { return q.cls && q.cls <= t && (q.ans || q.done || String(q.id).indexOf('memo_') === 0); })
-        .map(function (q) { return { id: q.id, who: q.who, text: q.text, ans: q.ans || '', cid: q.cid || '', cls: q.cls, t: q.t, memo: String(q.id).indexOf('memo_') === 0 }; });
-      var s1 = JSON.stringify(L); if (s1 === JSON.stringify(TALK)) return;
-      TALK = L; ls.set(K_TALK, s1);
-      if (DATA && !(document.activeElement && document.activeElement.id === 'q')) render();
-    }).catch(function () {});
-  }
-  function talkDays() { var m = {}; (TALK || []).forEach(function (q) { (m[q.cls] = m[q.cls] || []).push(q); }); return m; }
-  function talkHTML() {
-    var m = talkDays(), days = Object.keys(m).sort().reverse();
-    var h = '<nav class="toc">' + days.map(function (d) { return '<a href="#talk-' + d + '">' + fmtDate(d).replace(/^2026\. /, '') + '<small>' + m[d].length + '</small></a>'; }).join('') + '</nav><div id="list">';
-    if (!days.length) h += '<div class="ses"><div class="body"><p>아직 적은 선생님 말씀이 없어요.</p><p class="note">수업을 마치고 <a href="stats.html#wrap">통계 → 「📝 수업 마치고 선생님 말씀 적기」</a>에서 질문마다 말씀을 적고, 수업에서 새로 여쭤본 것과 그 밖에 배운 것을 적으면 여기 날짜별로 쌓여요.</p></div></div>';
-    days.forEach(function (d) {
-      var L = m[d], memos = L.filter(function (q) { return q.memo; }), qa = L.filter(function (q) { return !q.memo; });
-      var b = '';
-      memos.forEach(function (x) { b += '<h3><i class="ow ' + (x.who === '힌' ? 'h' : 'g') + '">' + esc(x.who) + '</i>수업 메모 — 그 밖에 배운 것</h3><p class="tk-memo">' + esc(x.text) + '</p>'; });
-      if (qa.length) b += '<h3>여쭤본 것 · 선생님 말씀 <small style="font-weight:500;color:#756e65">' + qa.length + '개</small></h3>' + qa.map(function (q) {
-        return '<div class="tk-qa"><div class="tk-q"><i class="ow ' + (q.who === '힌' ? 'h' : 'g') + '">' + esc(q.who) + '</i>' + esc(q.text) + '</div>' +
-          (q.ans ? '<div class="tk-a"><b>선생님 말씀</b>' + esc(q.ans) + '</div>' : '<div class="tk-a tk-none">여쭤봤어요 · 말씀은 아직 적지 않았어요</div>') +
-          (q.cid ? '<a class="tk-see" href="index.html#see=' + q.cid.split('/').map(encodeURIComponent).join('/') + '">기물 사진 보기 ›</a>' : '') + '</div>';
-      }).join('');
-      h += '<article class="ses tk" id="talk-' + d + '" data-date="' + d + '"><div class="dt"><span class="no">선생님 말씀</span><b>' + fmtDate(d) + '</b><span>' + (qa.length ? '여쭤본 것 ' + qa.length : '') + (memos.length ? (qa.length ? ' · ' : '') + '메모 ' + memos.length : '') + '</span></div>' +
-        '<div class="body">' + b + '</div><p class="tk-edit"><a href="stats.html#wrap">통계에서 더 적기 · 고치기 ›</a></p></article>';
-    });
-    return h + '</div>';
-  }
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   async function derive(pw) {
@@ -211,7 +178,7 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
         if (a.quiz) window.MOKGAGU_QUIZ_ADD.push(decK(a.quiz, a.k).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }));
       }
     } catch (e) {}
-    loadTalk();
+    window.MOKGAGU_ASK.load(askCount, pw);   // 질문 수를 탭에 바로 반영
     window.MOKGAGU_NOTEEDIT.load(function () { if (DATA && !(document.activeElement && document.activeElement.id === 'q') && !document.querySelector('#ne-dlg[open]')) render(); });
     if (remember) { ls.set(K_STUDY, pw); if (!ls.get(K_CODE)) ls.set(K_CODE, pw); }
     render();
@@ -226,6 +193,7 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
       unlock(pw, document.getElementById('rem').checked).catch(function (er) { b.disabled = false; b.textContent = '열기'; document.getElementById('err').textContent = er && er.message === 'net' ? '인터넷 연결을 확인해 주세요.' : '암호가 맞지 않아요.'; });
     });
   }
+  function askCount() { var b = app.querySelector('.tabs .t-k small'); if (b) b.textContent = window.MOKGAGU_ASK.count(); }
   function fmtDate(d) { var p = d.split('-'); var w = '일월화수목금토'[new Date(d + 'T12:00:00').getDay()]; return p[0] + '. ' + (+p[1]) + '. ' + (+p[2]) + '. (' + w + ')'; }
   var allImgs = [];
   var K_TAB = 'mokgagu_study_tab';
@@ -236,9 +204,9 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
     var cnt = { '거믄': own('거믄').length, '힌': own('힌').length };
     var S = (tab === '함께' ? DATA.sessions.slice() : own(tab)).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : ((a.owner || '거믄') < (b.owner || '거믄') ? -1 : 1); });
     allImgs = [];
-    var html = '<div class="tabs" role="tablist">' + [['거믄', '거믄의 노트'], ['힌', '힌의 노트'], ['함께', '날짜별 함께'], ['말씀', '선생님 말씀'], ['지도', '지식 지도'], ['쓰기', '바로 쓰기'], ['퀴즈', '복습 퀴즈']].map(function (t) {
-      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="t-' + (t[0] === '거믄' ? 'g' : t[0] === '힌' ? 'h' : t[0] === '말씀' ? 'k' : t[0] === '퀴즈' ? 'q' : t[0] === '쓰기' ? 'w' : t[0] === '지도' ? 'm' : 'b') + (tab === t[0] ? ' on' : '') + '">' + t[1] + (t[0] === '말씀' ? ' <small>' + Object.keys(talkDays()).length + '</small>' : (t[0] === '퀴즈' || t[0] === '쓰기' || t[0] === '지도') ? '' : t[0] !== '함께' ? ' <small>' + cnt[t[0]] + '</small>' : '') + '</button>'; }).join('') + '</div>';
-    html += '<div class="tools"><input type="search" id="q" placeholder="노트에서 찾기 — 예: 경첩, 연대, 빗접" aria-label="노트 검색"><button id="order">오래된 수업부터</button></div>';
+    var html = '<div class="tabs" role="tablist">' + [['거믄', '거믄의 노트'], ['힌', '힌의 노트'], ['함께', '날짜별 함께'], ['말씀', '질문하기'], ['지도', '지식 지도'], ['쓰기', '바로 쓰기'], ['퀴즈', '복습 퀴즈']].map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="t-' + (t[0] === '거믄' ? 'g' : t[0] === '힌' ? 'h' : t[0] === '말씀' ? 'k' : t[0] === '퀴즈' ? 'q' : t[0] === '쓰기' ? 'w' : t[0] === '지도' ? 'm' : 'b') + (tab === t[0] ? ' on' : '') + '">' + t[1] + (t[0] === '말씀' ? ' <small>' + window.MOKGAGU_ASK.count() + '</small>' : (t[0] === '퀴즈' || t[0] === '쓰기' || t[0] === '지도') ? '' : t[0] !== '함께' ? ' <small>' + cnt[t[0]] + '</small>' : '') + '</button>'; }).join('') + '</div>';
+    html += '<div class="tools"><input type="search" id="q" placeholder="' + (tab === '말씀' ? '질문에서 찾기' : '노트에서 찾기') + ' — 예: 경첩, 연대, 빗접" aria-label="' + (tab === '말씀' ? '질문 검색' : '노트 검색') + '"><button id="order">오래된 수업부터</button></div>';
     if (tab === '쓰기') {
       app.innerHTML = html.split('<div class="tools">')[0] + '<div id="wr"></div>';
       window.MOKGAGU_WRITE.mount(document.getElementById('wr'));
@@ -271,8 +239,14 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
       return;
     }
     if (tab === '말씀') {
-      app.innerHTML = html + talkHTML() + '<div class="foot">통계의 「📝 수업 마치고 선생님 말씀 적기」에서 적은 말씀과 메모가 수업 날짜별로 여기 쌓여요.<br><button id="out">이 기기에서 잠그기</button></div>';
-      if (location.hash) { var t0 = document.getElementById(location.hash.slice(1)); if (t0) setTimeout(function () { t0.scrollIntoView(); }, 50); }
+      app.innerHTML = html + '<div id="ask"></div><div class="foot">여기 적은 질문은 통계의 「선생님께 여쭤볼 것」에도 함께 보여요.<br><button id="out">이 기기에서 잠그기</button></div>';
+      var jump = location.hash;
+      window.MOKGAGU_ASK.mount(document.getElementById('ask'), function () {
+        var o = document.getElementById('order'), L = document.getElementById('list');
+        if (L && o && o.textContent === '최근 수업부터') [].slice.call(L.children).reverse().forEach(function (a) { L.appendChild(a); });
+        var q = document.getElementById('q'); if (q && q.value.trim()) search(q.value.trim());
+        if (jump.length > 1) { var t0 = document.getElementById(jump.slice(1)); if (t0) { jump = ''; setTimeout(function () { t0.scrollIntoView(); }, 50); } }
+      });
       return;
     }
     var NE = window.MOKGAGU_NOTEEDIT;
@@ -295,9 +269,10 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
   function search(q) {
     document.querySelectorAll('.ses').forEach(function (a) {
       var b = a.querySelector('.body'); if (!b.dataset.orig) b.dataset.orig = b.innerHTML; b.innerHTML = b.dataset.orig;
+      if (window.MOKGAGU_PHOTO) { [].forEach.call(b.querySelectorAll('img[data-pid]:not([src])'), function (i) { delete i.dataset.ok; }); window.MOKGAGU_PHOTO.fill(b); }
       if (!q) { a.hidden = false; return; }
       var hit = a.textContent.indexOf(q) >= 0; a.hidden = !hit;
-      if (hit) { var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) if (w.currentNode.nodeValue.indexOf(q) >= 0) ns.push(w.currentNode);
+      if (hit) { var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) if (w.currentNode.parentNode.tagName !== 'TEXTAREA' && w.currentNode.nodeValue.indexOf(q) >= 0) ns.push(w.currentNode);
         ns.forEach(function (n) { var span = document.createElement('span'); span.innerHTML = esc(n.nodeValue).split(esc(q)).join('<mark>' + esc(q) + '</mark>'); n.parentNode.replaceChild(span, n); }); }
     });
   }
