@@ -229,10 +229,10 @@
     document.querySelectorAll('dialog[open]').forEach(function (d) {
       if (d.id === 'lk-who') return;
       var cid = d.dataset.cid, box = infoBox(d), bar = box.querySelector(':scope > .lk-bar');
+      if (cid) logView(cid);
       if (!cid || !canStar()) { if (bar) bar.remove(); var t0 = d.querySelector(':scope > .lk-top'); if (t0) t0.remove(); return; }
       var w = me(), s = state()[cid] || {};
       var whoTxt = fam() ? ['거믄', '힌'].filter(function (k) { return s[k]; }) : [];
-      if (w) logView(cid);
       var ph = window.matchMedia('(max-width:720px)').matches;
       var big = w ? '<button type="button" class="lk-big' + (s[w] ? ' on' : '') + '" data-lk="' + esc(cid) + '">' + icon(w, !!s[w]) + (s[w] ? '좋아요 했어요' : '좋아요') + '</button>'
                   : '<button type="button" class="lk-big" data-lkask="1">' + star('') + '누구세요? 고르고 별 달기</button>';
@@ -268,19 +268,20 @@
   }
   function md(d) { var x = new Date(d + 'T00:00:00Z'); return (x.getUTCMonth() + 1) + '월 ' + x.getUTCDate() + '일'; }
 
-  /* ── 찾아본 기물 · 검색어 기록 (거믄·힌으로 들어온 기기만) ── */
+  /* ── 찾아본 기물 · 검색어 기록 — 아무것도 고르지 않은 손님은 「벗」으로 남긴다 ── */
+  function logWho() { return me() || '벗'; }
   function seenSet() { try { return JSON.parse(sessionStorage.getItem('mokgagu_lg_seen') || '{}'); } catch (e) { return {}; } }
   function logView(cid) {
-    var S = seenSet(), k = me() + '|' + cid; if (S[k]) return; S[k] = 1;
+    var S = seenSet(), k = logWho() + '|' + cid; if (S[k]) return; S[k] = 1;
     try { sessionStorage.setItem('mokgagu_lg_seen', JSON.stringify(S)); } catch (e) {}
-    post({ action: 'log', who: me(), kind: 'view', cid: cid, page: location.pathname.split('/').pop() || 'index.html' });
+    post({ action: 'log', who: logWho(), kind: 'view', cid: cid, page: location.pathname.split('/').pop() || 'index.html' });
   }
   var qT = 0, lastQ = '';
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !/^(q|st-q)$/.test(el.id || '')) return;
     clearTimeout(qT); qT = setTimeout(function () {
-      var q = (el.value || '').trim(); if (q.length < 2 || q === lastQ || !me()) return;
-      lastQ = q; post({ action: 'log', who: me(), kind: 'search', q: q, page: location.pathname.split('/').pop() || 'index.html' });
+      var q = (el.value || '').trim(); if (q.length < 2 || q === lastQ) return;
+      lastQ = q; post({ action: 'log', who: logWho(), kind: 'search', q: q, page: location.pathname.split('/').pop() || 'index.html' });
     }, 1800);
   });
 
