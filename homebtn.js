@@ -189,7 +189,8 @@
     b.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
     d.body.appendChild(b);
     var t = 0;
-    function chk() { t = 0; b.classList.toggle('on', (window.pageYOffset || d.documentElement.scrollTop) > 500); }
+    /* 최근 본 기물 창(#rv)에 이미 「맨 위로」 단추가 있으면 이 단추는 숨긴다(두 개가 겹쳐 보이던 문제) */
+    function chk() { t = 0; b.classList.toggle('on', (window.pageYOffset || d.documentElement.scrollTop) > 500 && !d.getElementById('rv')); }
     window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(chk); }, { passive: true });
     chk();
   }
