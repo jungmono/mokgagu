@@ -3,6 +3,8 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v26: 손님 방문 지역 — action=geo(가족만, days=7|30|all). 고급 서비스 'Google Analytics Data API'(AnalyticsData)를 켜고
+ *      방문지역준비() 를 한 번 실행해 애널리틱스 읽기 권한을 허락한 뒤 재배포한다.
  * v25: 기물 번호(cid) 형식 검사 — '도록/번호' 꼴이 아니거나 <>"'& 가 든 값은 받지 않는다(이야기·좋아요·기록). 재배포 필요.
  * v23: 소장품 작은 사진을 한 번에 받기(action=cimgs) — 목록 첫 화면 속도. 재배포 필요.
  * v24: 벗이 나란히 비교한 기물도 '로그' 탭에 남긴다(logPost_ guest 에 compare 추가).
@@ -93,7 +95,7 @@ function doGet(e) {
   return read_(p);
 }
 // 읽기 동작 본체. 가족 암호가 필요한 읽기는 POST 본문으로도 받는다(주소에 암호가 남지 않게) — doPost 참고.
-const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget'];
+const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo'];
 function read_(p) {
   const fam = isFam_(p.code);
   if (p.action === 'clist' || p.action === 'cimg' || p.action === 'cimgs') return colGet_(p, fam);
@@ -106,6 +108,7 @@ function read_(p) {
   if (p.action === 'aget') return auGet_(p, fam);
   if (p.action === 'nlist') return nGet_(fam);
   if (p.action === 'rank') return rankGet_();
+  if (p.action === 'geo') return geoGet_(p, fam);
   const rows = sheet_().getDataRange().getValues(); rows.shift();
   const list = rows.filter(r => r[0] && !r[7]).map(row_).filter(c => fam || c.pub);
   return out_({ ok: true, fam: fam, bad: !!p.code && !fam, list: list });
@@ -659,3 +662,26 @@ function rankPost_(d, fam) {
   return out_({ ok: true, list: rankList_(sh) });
 }
 function 퀴즈순위준비() { rkSheet_(); }
+
+/* ───────── 손님 방문 지역 (v26) — 구글 애널리틱스 숫자를 읽기만 한다. 10분 동안 기억 ───────── */
+const GA_PROP = 'properties/569386238', GA_FROM = '2026-12-13';
+function geoRows_(days) {
+  const r = AnalyticsData.Properties.runReport({
+    dateRanges: [{ startDate: days === 'all' ? GA_FROM : days === '30' ? '29daysAgo' : '6daysAgo', endDate: 'today' }],
+    dimensions: [{ name: 'country' }, { name: 'city' }], metrics: [{ name: 'activeUsers' }],
+    orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }], limit: 100
+  }, GA_PROP);
+  return (r.rows || []).map(function (x) { return [x.dimensionValues[0].value, x.dimensionValues[1].value, Number(x.metricValues[0].value) || 0]; });
+}
+function geoGet_(p, fam) {
+  if (!fam) return out_({ ok: false, err: 'code' });
+  const days = String(p.days) === '30' ? '30' : String(p.days) === 'all' ? 'all' : '7';
+  const c = CacheService.getScriptCache(), k = 'geo_' + days, hit = c.get(k);
+  if (hit) return out_({ ok: true, days: days, rows: JSON.parse(hit) });
+  try {
+    const rows = geoRows_(days);
+    c.put(k, JSON.stringify(rows), 600);
+    return out_({ ok: true, days: days, rows: rows });
+  } catch (x) { return out_({ ok: false, err: 'ga' }); }
+}
+function 방문지역준비() { Logger.log(geoRows_('7')); }
