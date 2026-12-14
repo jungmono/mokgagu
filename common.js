@@ -26,12 +26,29 @@
   var K_NO = 'mokgagu_pwa_no';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function iosGuide() {
+    var pad = /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var sh = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0a6cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-6px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+    var li = function (n, t) { return '<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eee"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center">' + n + '</b><span style="font-size:19px;line-height:1.45">' + t + '</span></div>'; };
+    var g = d.createElement('div'); g.id = 'ios-guide';
+    g.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);';
+    g.innerHTML = '<div style="position:absolute;' + (pad ? 'top:14px;right:64px' : 'bottom:14px;right:28px') + ';color:#fff;font-size:' + (pad ? 64 : 56) + 'px;line-height:1;font-weight:700">' + (pad ? '↗' : '↘') + '</div>'
+      + '<div style="position:absolute;left:50%;transform:translateX(-50%);' + (pad ? 'top:96px' : 'bottom:92px') + ';width:min(440px,calc(100% - 32px));background:#fff;color:#111;border-radius:18px;padding:18px 20px">'
+      + '<div style="font-size:21px;font-weight:900;margin-bottom:10px">홈 화면에 추가 — 세 번만 누르세요</div>'
+      + li(1, (pad ? '화면 <b>오른쪽 위</b> 공유 단추 ' : '화면 <b>아래</b> <b>⋯</b> → 공유 ') + sh)
+      + li(2, '<b>홈 화면에 추가</b> ⊞<br><small style="color:#666">안 보이면 아래로 내리기</small>')
+      + li(3, '오른쪽 위 <b>추가</b>')
+      + '<button type="button" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#111;color:#fff;font-size:17px;font-weight:700">닫기</button></div>';
+    g.addEventListener('click', function (e) { if (e.target === g || e.target.tagName === 'BUTTON') g.remove(); });
+    d.body.appendChild(g);
+  }
   function install(tipEl) {
     if (deferred) { var p = deferred; deferred = null; p.prompt(); return; }
     if (KAKAO) {   // 카카오톡 안의 브라우저는 설치가 안 돼서 기본 브라우저로 다시 연다
       location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent('https://jungmono.github.io/mokgagu/index.html');
       tipEl.textContent = '카카오톡 안에서는 설치가 안 돼요. 기본 브라우저(크롬·Safari)로 열리면 다시 「추가」를 눌러 주세요. 안 열리면 오른쪽 위 ⋮ → 「다른 브라우저로 열기」.'; tipEl.hidden = false; return;
     }
+    if (IOS) { iosGuide(); return; }
     tipEl.textContent = IOS ? '아이폰·아이패드: Safari 아래(또는 위) 공유 단추 ⬆ → 「홈 화면에 추가」를 눌러 주세요. (크롬이 아니라 Safari여야 해요)' : '브라우저 메뉴 ⋮ → 「홈 화면에 추가」 또는 「앱 설치」를 눌러 주세요.';
     tipEl.hidden = false;
   }
