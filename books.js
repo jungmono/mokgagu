@@ -34,6 +34,7 @@ window.MOKGAGU_BOOKS = [
   { path: 'mukgallery', title: '묵갤러리', desc: '김미혜 소장展 『조선의 멋 — 목기·장신구』(2016) — 약장·반닫이·서안·책장·함 등 목기·목가구 37점, 크기·재질·지역 표기', items: 37, icon: 'yakjang', tone: 'ju', added: '2026-11-15' },
   { path: 'ijo', title: '李朝家具綜合展 (사동화랑)', desc: '사동화랑 목공예전 도록 — 반닫이·장·상·함·등잔대 등 173점, 안재준 서문, 가로×깊이×높이 크기 표기', items: 173, icon: 'bandaji', tone: 'meok', added: '2026-11-24' },
   { path: 'seoulhm', title: '서울역사박물관 『나무의 방』', desc: '서울역사박물관 소장유물 특별전 도록(2013) — 사랑방·안방·부엌·사당 가구와 등촉구 126점, 도판해설', items: 126, icon: 'bandaji', tone: 'meok', added: '2026-11-29' },
+  { path: 'goin97', title: '古美術品展示會 (1997)', desc: '1997 문화유산의 해 롯데월드화랑 전시 도록 — 반닫이·책장·약장·서안·함 등 65점, 가로×깊이×높이 크기 표기', items: 65, icon: 'bandaji', tone: 'meok', added: '2026-12-14' },
   { path: 'nfm', title: '국립민속박물관 e뮤지엄 목가구', desc: 'e뮤지엄 전국박물관소장품 — 공공누리 사진이 있는 가구 514점 (민속유물이해Ⅰ 실린 기물 제외)', items: 514, icon: 'ham', tone: 'ju', added: '2026-11-15', group: 'museum' },
   { path: 'gjfolk', title: '광주광역시립민속박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 24점', items: 24, icon: 'soban', tone: 'jaju', added: '2026-11-15', group: 'museum' },
   { path: 'dgu', title: '대구대학교 중앙박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 130점', items: 130, icon: 'bandaji', tone: 'nok', added: '2026-11-15', group: 'museum' },
