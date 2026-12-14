@@ -95,7 +95,7 @@ function doGet(e) {
   return read_(p);
 }
 // 읽기 동작 본체. 가족 암호가 필요한 읽기는 POST 본문으로도 받는다(주소에 암호가 남지 않게) — doPost 참고.
-const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo'];
+const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail'];
 function read_(p) {
   const fam = isFam_(p.code);
   if (p.action === 'clist' || p.action === 'cimg' || p.action === 'cimgs') return colGet_(p, fam);
@@ -109,6 +109,7 @@ function read_(p) {
   if (p.action === 'nlist') return nGet_(fam);
   if (p.action === 'rank') return rankGet_();
   if (p.action === 'geo') return geoGet_(p, fam);
+  if (p.action === 'trail') return trailGet_(p, fam);
   const rows = sheet_().getDataRange().getValues(); rows.shift();
   const list = rows.filter(r => r[0] && !r[7]).map(row_).filter(c => fam || c.pub);
   return out_({ ok: true, fam: fam, bad: !!p.code && !fam, list: list });
@@ -685,3 +686,32 @@ function geoGet_(p, fam) {
   } catch (x) { return out_({ ok: false, err: 'ga' }); }
 }
 function 방문지역준비() { Logger.log(geoRows_('7')); }
+
+/* ───────── 손님 발자취 (v27) — 벗의 검색·열람 기록 + 애널리틱스 접속 정보. 읽기만 한다 ───────── */
+function trailGet_(p, fam) {
+  if (!fam) return out_({ ok: false, err: 'code' });
+  const days = String(p.days) === '30' ? '30' : String(p.days) === 'all' ? 'all' : '7';
+  const since = days === 'all' ? '' : new Date(Date.now() - Number(days) * 86400000).toISOString();
+  const lg = tab_(LOG_SHEET, ['time', 'who', 'kind', 'cid', 'q', 'page']).getDataRange().getValues(); lg.shift();
+  const logs = lg.filter(r => r[0] && String(r[1]) === '벗' && String(r[5]) !== 'test' && iso_(r[0]) >= since).slice(-300)
+    .map(r => ({ t: iso_(r[0]), kind: String(r[2]), cid: String(r[3]), q: String(r[4]) }));
+  const c = CacheService.getScriptCache(), k = 'trail_' + days, hit = c.get(k);
+  let visits = hit ? JSON.parse(hit) : null;
+  if (!visits) {
+    try {
+      visits = visitRows_(days);
+      const s = JSON.stringify(visits); if (s.length < 90000) c.put(k, s, 600);
+    } catch (x) { visits = null; }
+  }
+  return out_({ ok: true, days: days, logs: logs, visits: visits });
+}
+function visitRows_(days) {
+  const r = AnalyticsData.Properties.runReport({
+    dateRanges: [{ startDate: days === 'all' ? GA_FROM : days === '30' ? '29daysAgo' : '6daysAgo', endDate: 'today' }],
+    dimensions: [{ name: 'dateHour' }, { name: 'city' }, { name: 'deviceCategory' }, { name: 'sessionSource' }, { name: 'pageTitle' }],
+    metrics: [{ name: 'screenPageViews' }],
+    orderBys: [{ dimension: { dimensionName: 'dateHour' }, desc: true }], limit: 400
+  }, GA_PROP);
+  return (r.rows || []).map(function (x) { return x.dimensionValues.map(function (v) { return v.value; }); });
+}
+function 발자취준비() { const r = AnalyticsData.Properties.runReport({ dateRanges: [{ startDate: '6daysAgo', endDate: 'today' }], metrics: [{ name: 'screenPageViews' }] }, GA_PROP); Logger.log([r.metadata && r.metadata.timeZone, visitRows_('7').slice(0, 5)]); }
