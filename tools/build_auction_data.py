@@ -17,5 +17,15 @@ for f, src in SOURCES:
                     'site': mm.group(1) if mm else '', 'year': int(mm.group(2)) if mm else 0,
                     'lot': mm.group(3) if mm else '', 'price': int(pr.group(1).replace(',', '')) if pr else None,
                     'fail': bool(re.search('유찰', o)), 'src': src, 'type': it.get('type')})
+# K옥션(kauction.html)은 ds-items 가 없고 ITEMS 에 낙찰가가 숫자로 들어 있다 — 종류만 시세 화면 분류로 바꾼다
+import subprocess
+KMAP = {'약장': '장', '문갑': '서안·경상·연상', '연상': '서안·경상·연상', '나전반': '소반·상'}
+t = open('kauction.html', encoding='utf-8').read()
+js = re.search(r'const ITEMS = (\[[\s\S]*?\]);\n', t).group(1)
+rows = json.loads(subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(eval(' + json.dumps(js) + ')))'], capture_output=True, text=True, check=True).stdout)
+for it in rows:
+    kind = next((v for k, v in KMAP.items() if k in it['name']), None) or ('함·소품' if re.search('서류함|찬합', it['name']) else it['kind'])
+    out.append({'id': it['id'], 'name': it['name'], 'kind': kind, 'site': 'K옥션', 'year': int(it['date'][:4]), 'lot': it['lot'],
+                'price': it['price'] if it.get('price') else None, 'fail': it.get('status') == '유찰', 'src': 'kauction', 'type': it['at']})
 json.dump(out, open('auction-data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), '건', os.path.getsize('auction-data.json') // 1024, 'KB')
