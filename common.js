@@ -7,6 +7,7 @@
   var st = d.createElement('style');
   st.textContent =
     '#grid .card{content-visibility:auto;contain-intrinsic-size:auto 340px}' +
+    '.zhint,.pz-hint{display:none!important}' +
     ':focus-visible{outline:3px solid #8a5a12;outline-offset:2px;border-radius:4px}' +
     'html.dlg-open{overflow:hidden}' +
     '@media (pointer:coarse){#d-prev,#d-next,#d-close,#lb-prev,#lb-next,#lb-x,.tabs button,.kg-seg button{min-height:44px}#d-close,#lb-x{min-width:56px}.lk-btn::after{content:"";position:absolute;inset:-11px}#rv .rv-nav{min-height:36px}.cm-act button{padding:10px 8px}.cm-act{gap:2px}.lk-chip,button.chip,a.chip,.chips button,.st-top a.st-mark,.th-row a.m,.bx button,.cm-filter button{position:relative}.lk-chip::after,button.chip::after,a.chip::after,.chips button::after,.st-top a.st-mark::after,.th-row a.m::after{content:"";position:absolute;inset:-7px -3px}}' +

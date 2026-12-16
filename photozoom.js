@@ -13,7 +13,7 @@
   function attach(o) {
     var d = o.dialog, area = o.area; area.classList.add('pz-area');
     var zb = area.querySelector('.zbar'); if (zb) zb.remove();
-    var hint = area.querySelector('.zhint'); if (hint) { hint.className = 'pz-hint'; hint.removeAttribute('style'); hint.textContent = '두 손가락·휠로 확대 · 사진을 옆으로 밀면 넘어갑니다'; area.after(hint); }
+    var hint = area.querySelector('.zhint'); if (hint) hint.remove();
     var sc = 1, tx = 0, ty = 0, sw = 0, busy = false, img = null;
     function cur() { return area.querySelector('img'); }
     function apply(anim) {
