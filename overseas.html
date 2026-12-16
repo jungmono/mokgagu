@@ -89,7 +89,7 @@ dialog::backdrop{background:rgba(20,18,15,.55)}
   <ul class="lead">
    <li>크리스티(Christie's)·소더비(Sotheby's)·본햄스(Bonhams)가 2020년 이후(함은 2007년부터) 연 경매 중 조선 목가구·칠기를 골랐습니다. 나전칠기가 가장 많습니다.</li>
    <li>해외 낙찰가는 <b>구매수수료가 포함된 값</b>이고 통화도 달라(달러·유로·홍콩달러) 원화는 <span id="fxn"></span> 환율로 어림한 값이며 낙찰 당시 환율과 다릅니다.  국내 경매와 곧바로 비교할 수 없습니다. 그래서 경매시세 통계에는 넣지 않았습니다.</li>
-   <li>목록의 작은 사진은 이 도록에 저장한 것이고, 사진을 눌러 크게 볼 때는 경매사 서버의 사진을 불러옵니다. 사진을 누르면 크게 보고, 원문 페이지로 갈 수 있습니다.</li>
+   <li>목록의 작은 사진은 이 도록에 저장한 것이고, 사진을 눌러 크게 볼 때는 경매사 서버의 사진을 불러옵니다. 사진을 누르면 크게 봅니다.</li>
   </ul>
   <div class="tiles" id="tiles"></div>
   <div class="filters">
@@ -159,8 +159,7 @@ function open(n) {
     ${i.size ? `<dt>크기</dt><dd>${i.size}</dd>` : ''}
     <dt>추정가</dt><dd>${money(i.cur, i.lo)} ~ ${money(i.cur, i.hi)}<br><small style="color:var(--muted)">≈ ${krw(i.cur, i.lo)} ~ ${krw(i.cur, i.hi)}</small></dd>
     <dt>낙찰가</dt><dd>${i.price ? `<span class="big">${money(i.cur, i.price)}</span>${r}<br><small style="color:var(--muted)">구매수수료 포함 · ${i.cur}</small><br><b>≈ ${krw(i.cur, i.price)}</b> <small style="color:var(--muted)">(${FX_DATE} 환율)</small>` : '유찰'}</dd></dl>
-    ${i.note ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.7">${i.note}</p>` : ''}
-    <p style="margin:14px 0 0"><a href="${i.url}" target="_blank" rel="noopener">${i.house} 원문 페이지 ↗</a></p>`;
+    ${i.note ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.7">${i.note}</p>` : ''}`;
   document.getElementById('d-pos').textContent = `${n + 1} / ${view.length}`;
   if (!d.open) d.showModal();
 }
