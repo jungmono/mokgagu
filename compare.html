@@ -49,7 +49,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
   <div id="app"></div>
 </div>
 <dialog id="lb" data-noshare aria-label="기물 보기"><div class="box"><img id="lb-img" alt=""></div><div class="inf" id="lb-inf"></div><div class="ft"><button type="button" id="lb-p">← 이전</button><span id="lb-pos"></span><button type="button" id="lb-n">다음 →</button><button type="button" id="lb-x">닫기</button></div></dialog>
-<script src="photozoom.js?v=20261216"></script>
+<script src="photozoom.js?v=20261217"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -98,7 +98,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
       $('app').innerHTML = '<div class="empty"><b>비교할 기물이 ' + (n ? '한 점뿐' : '아직 없어요') + '.</b><br>도록에서 기물 사진 창을 열고 위쪽의 <b>「비교에 담기」</b>를 누르면 최대 5점까지 담겨요. 두 점 이상 담으면 이 화면에서 나란히 볼 수 있어요.</div>';
       return;
     }
-    $('sub').textContent = n + '점을 나란히 놓았어요. 다른 칸은 색으로 표시됩니다. 사진을 누르면 기물 설명이 열리고, 설명 창에서는 확대·축소(휠·두 번 톡·두 손가락)하고 옆으로 밀면 다음·이전 기물로 넘어가요.';
+    $('sub').textContent = n + '점을 나란히 놓았어요. 다른 칸은 색으로 표시됩니다. 사진을 누르면 기물 설명이 열려요.';
     var cols = recs.map(function (r) { var rec = r.rec || {}; return { k: r.k, r: rec, n: r.n, dm: dims(rec.size, rec.owner, rec.b), u: rec.h ? PH + rec.b + '/' + encodeURIComponent(rec.pid) + '.jpg' : (r.u || ''), name: String(rec.name || r.n || r.k).replace(/^소장\s*/, ''), f: rec.t && rec.b && rec.n ? (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju)$/.test(rec.b) ? 'thumbs/emu/' + rec.pid + '.jpg' : 'thumbs/' + rec.b + '/' + rec.n + '.jpg') : '' }; });
     function row(label, vals, num) {
       var present = vals.filter(function (v) { return v !== '' && v != null; });
@@ -198,7 +198,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
         window.__v3 = { V: V3, draw: draw3, def: { yaw: Math.PI / 4, pitch: Math.PI / 6, z: 1 } };
         var svg = '<svg id="v3" width="' + Sz + '" height="' + Sz + '" viewBox="0 0 ' + Sz + ' ' + Sz + '" style="display:block;margin:0 auto;max-width:100%;height:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none">' + draw3() + '</svg>';
         var lg = '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px;justify-content:center;font-size:13px">' + fc.map(function (c, i) { return '<span data-fi="' + i + '" style="cursor:pointer;display:flex;align-items:center;gap:6px;color:#222;padding:6px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent"><i style="width:14px;height:14px;border-radius:3px;background:' + c.color + ';flex:none"></i>' + esc((c.name || '').slice(0, 9)) + '</span>'; }).join('') + '</div>';
-        R = '<div class="fp"><div class="fs">입체 겹쳐 보기</div><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px">' + svg + lg + '</div><div style="font-size:12px;color:#777;text-align:center;margin-top:2px">그림을 끌면 돌려 보고, 휠·두 손가락으로 크게·작게 · 두 번 누르면 처음으로</div>' + (f3.length < fc.length ? '<div style="font-size:12px;color:#777;text-align:center">깊이 정보가 없는 ' + (fc.length - f3.length) + '점은 빠졌어요</div>' : '') + '</div>';
+        R = '<div class="fp"><div class="fs">입체 겹쳐 보기</div><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px">' + svg + lg + '</div>' + (f3.length < fc.length ? '<div style="font-size:12px;color:#777;text-align:center">깊이 정보가 없는 ' + (fc.length - f3.length) + '점은 빠졌어요</div>' : '') + '</div>';
       } else R = '<div class="fp"><div class="fs">입체 겹쳐 보기</div><div style="font-size:12px;color:#777;text-align:center;padding:30px 6px">깊이(옆너비) 정보가 있는 기물이 둘 이상이어야 그려져요</div></div>';
       var leg = '';
       figH = '<div class="figbox" id="fb" style="touch-action:manipulation"><div class="figt">크기를 같은 눈금으로 놓으면' + (rk ? ' <small style="font-weight:400;color:' + RED + '">· 빨간색은 우리 ' + (rk === 'a' ? '안궤' : '언양 반닫이') + '(기준)</small>' : '') + '</div><div class="fg3">' + L + M + R + '</div>' + leg + '<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><button type="button" id="fbreset" style="flex:none;border:1.5px solid #111;border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:700;padding:4px 12px;cursor:pointer">초기화</button><div style="flex:1;text-align:center;font-size:12px;color:#777">눈금은 50cm 간격입니다. 기물을 누르면 켜지고 한 번 더 누르면 꺼집니다(여러 개 가능). 빨간 기준 기물도 같은 방식입니다.</div><span style="flex:none;width:58px"></span></div></div>';

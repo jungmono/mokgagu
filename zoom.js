@@ -63,7 +63,7 @@
       '<div class="zv-top"><div class="zv-cap" id="zv-cap"></div><a class="zv-b" id="zv-orig" target="_blank" rel="noopener" title="원본 사진을 새 탭에서">원본</a><button type="button" id="zv-x" aria-label="닫기">✕</button></div>' +
       '<button type="button" class="zv-arr zv-l" id="zv-p" aria-label="이전 기물">‹</button><button type="button" class="zv-arr zv-r" id="zv-n" aria-label="다음 기물">›</button>' +
       '<div class="zv-bot"><button type="button" class="zv-pm" id="zv-zo" aria-label="작게">－</button><button type="button" id="zv-fit">맞춤</button><button type="button" class="zv-pm" id="zv-zi" aria-label="크게">＋</button></div>' +
-      '<div class="zv-hint" id="zv-hint">두 손가락으로 벌려 확대 · 좌우로 밀면 다음 기물</div>';
+      '<div class="zv-hint" id="zv-hint"></div>';
     document.body.appendChild(zv);
     st = zv.querySelector('#zv-st'); zi = zv.querySelector('#zv-img'); cap = zv.querySelector('#zv-cap');
     zv.querySelector('#zv-x').onclick = close;
