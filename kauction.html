@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><title>K옥션 경매 목가구·목기</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="K옥션 경매 목가구·목기">
+<meta property="og:image" content="https://jungmono.github.io/mokgagu/covers/seoulauction.jpg?v=3">
+<meta property="og:url" content="https://jungmono.github.io/mokgagu/kauction.html">
+<meta name="twitter:card" content="summary">
+
+<meta name="color-scheme" content="light">
+<style>
+:root{--fg:#1d1b18;--muted:#6b665e;--line:#e5e1da;--panel:#faf9f6;--accent:#8a2f22;--ok:#1f5f3a;--warn:#9a6a10;
+  --sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:var(--fg);font-family:var(--sans);padding:24px 16px 48px;word-break:keep-all}
+.wrap{max-width:1200px;margin:0 auto}
+.sa-top{max-width:1200px;margin:0 auto 18px}
+.sa-home{display:inline-flex;align-items:center;gap:10px;color:#111;background:#fff;border:2px solid #111;border-radius:999px;padding:8px 18px;box-shadow:0 4px 14px rgba(0,0,0,.12);transition:transform .15s,background .15s}
+.sa-home:hover{background:#f2f0ec;transform:translateY(-1px)}
+.sa-home img{height:34px;width:auto;display:block}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:4px 0 8px}
+ul.lead{margin:0 0 20px;padding-left:20px;color:#3b3833;line-height:1.75;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 22px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.tile .k{font-size:13px;color:var(--muted)}.tile .v{font-family:var(--serif);font-size:24px;margin-top:4px}.tile .v small{font-size:15px;color:var(--muted);margin-left:2px}
+.tile .s{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+h2{font-size:18px;margin:26px 0 10px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;font-weight:600;color:var(--muted);background:var(--panel);font-size:13px}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f4ef}tbody tr.on{background:#efe9df}
+.filters{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row .lab{font-size:13px;color:var(--muted);min-width:44px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--fg);font-family:inherit}
+.chip:hover{border-color:#bdb6aa}
+.chip.on{background:#1d1b18;color:#fff;border-color:#1d1b18}
+.chip .n{opacity:.6;margin-left:4px;font-size:12px}
+select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.count{font-size:13px;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s;text-align:left;padding:0;font:inherit;color:inherit}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.card .ph{aspect-ratio:1/1;background:#fff;display:grid;place-items:center;padding:10px;border-bottom:1px solid #f0ede8}
+.card .ph img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.card .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.badge{font-size:12px;color:var(--muted)}
+.card .nm{font-weight:600;font-size:15px;line-height:1.35}
+.card .mk{font-size:13px;color:var(--muted)}
+.card .sz{font-size:13px;color:var(--muted)}
+.price{margin-top:auto;padding-top:6px;font-size:13px;line-height:1.55}
+.price .est{color:var(--muted)}
+.price .ham{font-size:15px;font-weight:700;color:var(--accent)}
+.price .fail{font-size:15px;font-weight:600;color:#8b857b}
+.price .pre{font-size:15px;font-weight:600;color:var(--warn)}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:22px 0 0}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(1100px,96vw);width:96vw;max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+dialog::backdrop{background:rgba(20,18,15,.55)}
+.d-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:20px;padding:20px;max-height:calc(94vh - 60px);overflow:auto}
+.d-img{display:grid;place-items:center;min-height:300px}
+.d-img img{max-width:100%;max-height:74vh;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.d-info h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:2px 0 4px}
+.d-info .hj{color:var(--muted);margin-bottom:12px}
+.d-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.d-info dt{color:var(--muted)}.d-info dd{margin:0}
+.d-info .big{font-size:18px;font-weight:700;color:var(--accent)}
+.d-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.d-foot button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+@media (max-width:720px){.d-body{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .nm{font-size:15px}}
+#to-top{position:fixed;right:22px;bottom:22px;z-index:900;width:52px;height:52px;border-radius:50%;border:2px solid #111;background:#111;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s,background .15s}
+#to-top.show{opacity:1;visibility:visible;transform:none}#to-top:hover{background:#fff;color:#111}
+.rep{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#7a4b12;background:#fbf1de;border:1px solid #ecd6ad;border-radius:999px;padding:1px 7px;margin-top:2px;align-self:flex-start}.rep.f{color:#8a2f22;background:#fbeeea;border-color:#efcfc8}.hist{margin:16px 0 0;padding:12px 14px;background:#faf8f3;border:1px solid #ece6da;border-radius:12px}.hist h4{margin:0 0 8px;font-size:15px;font-weight:800;color:#1d1b18}.hist h4 small{font-weight:400;color:#8a837a;margin-left:6px}.hist ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.hist li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4}.hist li button:hover{background:#f1ece2}.hist li.cur button{background:#fff;box-shadow:inset 0 0 0 1.5px #1d1b18;cursor:default}.hist .hd{color:#6b665e;font-size:13px;white-space:nowrap}.hist .hs{white-space:nowrap;font-weight:700}.hist .hs.ok{color:var(--accent)}.hist .hs.no{color:#8b857b}.hist .hs.pre{color:var(--warn)}.hist .hn{color:#3b3833}.hist .hn small{color:#8a837a}/*FOOT_V2*/.sa-foot{max-width:1200px;margin:44px auto 0;text-align:center;font-size:13px;color:var(--muted);line-height:1.7}.sa-foot .ft-mark{display:inline-flex;vertical-align:middle;margin-right:8px;font-size:12px;font-weight:900}.sa-foot .ft-mark span{display:inline-block;min-width:2.9em;padding:.12em .4em;border:1.5px solid #111;line-height:1.2;text-align:center;box-sizing:border-box}.sa-foot .ft-mark .ew-blk{background:#fff;color:#111}.sa-foot .ft-mark .ew-wht{background:#111;color:#fff}.sa-foot .ft-icon{display:block;margin:18px auto 8px;width:144px;height:auto}
+/*HOME_V2*/.sa-home,.sa-home:hover{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important}.sa-home:hover{transform:translateY(-1px);opacity:.8}.sa-home img{height:40px!important;width:auto!important}.ph.nophoto{display:flex;align-items:center;justify-content:center;background:#efe9de;color:#8a7f6c;font-size:12px;min-height:120px}.ph.nophoto::after{content:"사진을 불러올 수 없어요"}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="조선의 목가구">
+<script src="common.js?v=20" defer></script>
+</head>
+<body>
+<div class="sa-top"><a class="sa-home" href="index.html" aria-label="홈으로" title="홈으로"><img src="mark_angwe.png" alt="" width="328" height="200"></a></div>
+<div class="wrap">
+  <h1>K옥션 경매 — 목가구·목기</h1>
+  <ul class="lead">
+   <li>K옥션(케이옥션, 서울 신사동)의 메이저·프리미엄 경매(2025년 1월~2026년 8월) 가운데 조선 목가구·목기를 골랐습니다. 사이트 검색으로 찾은 것이라 빠진 것이 있을 수 있습니다.</li>
+   <li>K옥션은 <b>낙찰가를 로그인한 회원에게만</b> 보여 줍니다. 그래서 지금은 추정가·치수·사진만 담았고, 낙찰가는 확인되는 대로 채웁니다.</li>
+   <li>사진은 K옥션 서버의 사진을 불러와 보여 줍니다. 사진을 누르면 크게 보고, 원문 경매 페이지로 갈 수 있습니다.</li>
+  </ul>
+  <div class="tiles" id="tiles"></div>
+  <div class="filters">
+    
+    <div class="row" id="f-year"><span class="lab">연도</span></div>
+    <div class="row" id="f-kind"><span class="lab">종류</span></div>
+    <div class="row" id="f-nj"><span class="lab">재질</span></div>
+    <div class="row"><span class="lab">정렬</span><select id="sort"><option value="d">최근 경매부터</option><option value="p">낙찰가 높은 순</option><option value="r">추정가 대비 높은 순</option></select></div>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p class="note">자료: K옥션 누리집 검색(반닫이·약장·문갑·함·연상·찬합·나전)에서 목가구·목기를 옮겼습니다. 추정가는 경매 전 예상 범위입니다. 사진 저작권은 경매사에 있으며, 무단 복제·재배포를 금합니다.</p>
+</div>
+<div class="sa-foot"><span class="ft-mark"><span class="ew-blk">거믄</span><span class="ew-wht">힌</span></span>사진과 캡션의 저작권은 각 경매사에 있으며, 무단 복제·재배포를 금합니다.<img class="ft-icon" src="mark_eonyang_white.png" width="400" height="243" alt="언양반닫이"></div>
+<button type="button" id="to-top" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
+<dialog id="dlg" aria-label="자세히 보기">
+  <div class="d-body"><div class="d-img"><img id="d-img" alt=""></div><div class="d-info" id="d-info"></div></div>
+  <div class="d-foot"><button id="d-prev">← 이전</button><span id="d-pos" style="font-size:13px;color:var(--muted)"></span><span><button id="d-next">다음 →</button> <button id="d-close">닫기</button></span></div>
+</dialog>
+<script>
+const ITEMS = [{"house": "K옥션", "id": "KA-0201-206", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2026-08-26", "lot": "206", "name": "양산반닫이", "en": "梁山櫃", "era": "", "size": "77×41×50.5cm", "cur": "KRW", "lo": 2000000, "hi": 6000000, "price": null, "kind": "반닫이·궤", "note": "재료: 괴목, 소나무", "url": "https://www.k-auction.com/Auction/Major/201", "img": "https://images.k-auction.com/www/Work/0201/M0201206001.jpg", "thumb": "https://images.k-auction.com/www/Work/0201/T/M0201206001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0201-207", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2026-08-26", "lot": "207", "name": "약장", "en": "藥欌", "era": "", "size": "102×23×101cm", "cur": "KRW", "lo": 2000000, "hi": 6000000, "price": null, "kind": "약장·문갑·연상", "note": "재료: 소나무", "url": "https://www.k-auction.com/Auction/Major/201", "img": "https://images.k-auction.com/www/Work/0201/M0201207001.jpg", "thumb": "https://images.k-auction.com/www/Work/0201/T/M0201207001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0201-201", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2026-08-26", "lot": "201", "name": "휴대용 약장", "en": "携帶用藥欌", "era": "", "size": "34×17×21.5cm", "cur": "KRW", "lo": 4000000, "hi": 10000000, "price": null, "kind": "약장·문갑·연상", "note": "재료: 괴목, 피나무", "url": "https://www.k-auction.com/Auction/Major/201", "img": "https://images.k-auction.com/www/Work/0201/M0201201001.jpg", "thumb": "https://images.k-auction.com/www/Work/0201/T/M0201201001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0201-204", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2026-08-26", "lot": "204", "name": "서류함", "en": "書類函", "era": "", "size": "43×13×15.5cm", "cur": "KRW", "lo": 2000000, "hi": 6000000, "price": null, "kind": "함·찬합·소반", "note": "재료: 용목, 소나무", "url": "https://www.k-auction.com/Auction/Major/201", "img": "https://images.k-auction.com/www/Work/0201/M0201204001.jpg", "thumb": "https://images.k-auction.com/www/Work/0201/T/M0201204001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0196-128", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2026-03-27", "lot": "128", "name": "먹감문갑 2점", "en": "文匣", "era": "", "size": "86×27×40.5cm (각, 2점)", "cur": "KRW", "lo": 4000000, "hi": 8000000, "price": null, "kind": "약장·문갑·연상", "note": "재료: 괴목, 먹감나무, 배나무", "url": "https://www.k-auction.com/Auction/Major/196", "img": "https://images.k-auction.com/www/Work/0196/M0196128001.jpg", "thumb": "https://images.k-auction.com/www/Work/0196/T/M0196128001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0192-117", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2025-11-26", "lot": "117", "name": "공간문갑", "en": "空間文匣", "era": "", "size": "93.5×18×30cm", "cur": "KRW", "lo": 2000000, "hi": 6000000, "price": null, "kind": "약장·문갑·연상", "note": "재료: 괴목, 단풍나무, 소나무", "url": "https://www.k-auction.com/Auction/Major/192", "img": "https://images.k-auction.com/www/Work/0192/M0192117001.jpg", "thumb": "https://images.k-auction.com/www/Work/0192/T/M0192117001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-0192-119", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2025-11-26", "lot": "119", "name": "조선미술품제작소 나전반 5점", "en": "朝鮮美術品製作所 螺鈿盤", "era": "", "size": "36×36×3.5cm (각, 5점)", "cur": "KRW", "lo": 6000000, "hi": 20000000, "price": null, "kind": "함·찬합·소반", "note": "재료: 은행나무에 흑칠, 나전", "url": "https://www.k-auction.com/Auction/Major/192", "img": "https://images.k-auction.com/www/Work/0192/M0192119001.jpg", "thumb": "https://images.k-auction.com/www/Work/0192/T/M0192119001_L.jpg", "status": "낙찰가 로그인 필요", "nj": true}, {"house": "K옥션", "id": "KA-0192-120", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2025-11-26", "lot": "120", "name": "한성미술품제작소 오층나전찬합", "en": "漢城美術品製作所 五層螺鈿饌盒", "era": "", "size": "29.5×28×41cm", "cur": "KRW", "lo": 8000000, "hi": 20000000, "price": null, "kind": "함·찬합·소반", "note": "재료: 은행나무에 흑칠, 주칠, 나전", "url": "https://www.k-auction.com/Auction/Major/192", "img": "https://images.k-auction.com/www/Work/0192/M0192120001.jpg", "thumb": "https://images.k-auction.com/www/Work/0192/T/M0192120001_L.jpg", "status": "낙찰가 로그인 필요", "nj": true}, {"house": "K옥션", "id": "KA-0182-218", "sale": "메이저 경매", "at": "메이저 경매", "city": "서울", "date": "2025-01-22", "lot": "218", "name": "연상", "en": "硯床", "era": "", "size": "48×29×26.5cm", "cur": "KRW", "lo": 2000000, "hi": 6000000, "price": null, "kind": "약장·문갑·연상", "note": "재료: 물푸레나무, 참죽나무", "url": "https://www.k-auction.com/Auction/Major/182", "img": "https://images.k-auction.com/www/Work/0182/M0182218001.jpg", "thumb": "https://images.k-auction.com/www/Work/0182/T/M0182218001_L.jpg", "status": "낙찰가 로그인 필요", "nj": false}, {"house": "K옥션", "id": "KA-P1028-109", "sale": "프리미엄 온라인경매", "at": "프리미엄 온라인경매", "city": "서울", "date": "2025-10-28", "lot": "109", "name": "강화반닫이", "en": "江華櫃", "era": "", "size": "89×51×84cm", "cur": "KRW", "lo": 25000000, "hi": 60000000, "price": null, "kind": "반닫이·궤", "note": "재료: 괴목", "url": "https://www.k-auction.com/Auction/Premium/", "img": "", "thumb": "", "status": "낙찰가 로그인 필요", "nj": false}];
+const SYM = { KRW: '' };
+/* 환율 — 바꾸려면 이 한 줄만 고치면 됩니다 (원/단위, 기준일) */
+const FX = { KRW: 1 }, FX_DATE='2026.12.16';
+const krw = (c, v) => { const w = Math.round(v * FX[c] / 10000) * 10000; return w >= 100000000 ? (w / 100000000).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억원' : (w / 10000).toLocaleString('ko-KR') + '만원'; };
+const money = (c, v) => v == null ? '' : v >= 100000000 ? (v / 100000000).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억원' : (v / 10000).toLocaleString('ko-KR') + '만원';
+const th = (i) => i.thumb || '';
+const big = (i) => i.img || '';
+const KINDS = ['반닫이·궤', '약장·문갑·연상', '함·찬합·소반'];
+const st = { house: '', year: '', kind: '', nj: '', sort: 'd' };
+let view = [], cur = 0;
+const cnt = (f) => ITEMS.filter(f).length;
+function chips(id, arr, key) {
+  const el = document.getElementById(id);
+  el.insertAdjacentHTML('beforeend', ['', ...arr].map((v) => `<button type="button" class="chip${st[key] === v ? ' on' : ''}" data-v="${v}">${v || '전체'}</button>`).join(''));
+  el.onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; st[key] = b.dataset.v; el.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); paint(); };
+}
+
+chips('f-year', [...new Set(ITEMS.map((i) => i.date.slice(0, 4)))].sort().reverse(), 'year');
+chips('f-kind', KINDS, 'kind');
+chips('f-nj', ['나전'], 'nj');
+document.getElementById('sort').onchange = (e) => { st.sort = e.target.value; paint(); };
+const ratio = (i) => i.price && i.lo ? i.price / i.lo : -1;
+function price(i) {
+  const e = `<span class="est">추정 ${money(i.cur, i.lo)}~${money(i.cur, i.hi)}</span>`;
+  return e + '<br>' + (i.price ? `<span class="ham">${money(i.cur, i.price)}</span><br><span class="est">≈ ${krw(i.cur, i.price)}</span>` : '<span class="pre">낙찰가 로그인 후 확인</span>');
+}
+function paint() {
+  view = ITEMS.filter((i) => (!st.house || i.house === st.house) && (!st.year || i.date.startsWith(st.year)) && (!st.kind || i.kind === st.kind) && (!st.nj || i.nj));
+  if (st.sort === 'd') view.sort((a, b) => b.date.localeCompare(a.date) || a.lot - b.lot);
+  else if (st.sort === 'p') view.sort((a, b) => (b.price ? b.price * (1) : -1) - (a.price ? a.price * (1) : -1));
+  else view.sort((a, b) => ratio(b) - ratio(a));
+  document.getElementById('count').textContent = `${view.length}점` + (st.sort === 'p' ? '' : '');
+  document.getElementById('grid').innerHTML = view.map((i, n) => `<button type="button" class="card" data-n="${n}" data-cid="kauction/${i.id}"><div class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${th(i)}" alt="${i.name}" onerror="this.closest('.ph').classList.add('nophoto');this.remove()"></div><div class="bd"><span class="badge"><b style="color:${({크리스티:'#8a2f22',소더비:'#1f4f7a',본햄스:'#4a6b2a'})[i.house]}">${i.house}</b> · ${i.city} · ${i.date.replaceAll('-', '.')}</span><span class="nm">${i.name}</span><span class="mk">${i.era}</span><span class="sz">${i.size}</span><div class="price">${price(i)}</div></div></button>`).join('');
+}
+document.getElementById('grid').onclick = (e) => { const c = e.target.closest('.card'); if (c) open(+c.dataset.n); };
+function open(n) {
+  cur = n; const i = view[n], d = document.getElementById('dlg'); d.dataset.cid = 'kauction/' + i.id;
+  const im = document.getElementById('d-img'); im.referrerPolicy = 'no-referrer'; im.style.visibility = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = th(i); im.alt = i.name;
+  const hi = new Image(); hi.referrerPolicy = 'no-referrer'; hi.onload = () => { if (view[cur] === i) im.src = hi.src; }; hi.src = big(i);
+  const r = i.price && i.lo ? ` <span style="font-size:13px;color:var(--muted);font-weight:400">(낮은 추정가의 ${Math.round(i.price / i.lo * 100)}%)</span>` : '';
+  document.getElementById('d-info').innerHTML = `<h3>${i.name}</h3><div class="hj">${i.en}</div><dl>
+    <dt>경매사</dt><dd><b>K옥션</b> (K Auction)</dd>
+    <dt>경매</dt><dd>${i.city} · ${i.date.replaceAll('-', '.')}<br>${i.at} (${i.sale})</dd>
+    <dt>Lot</dt><dd>${i.lot}</dd>
+    <dt>시대</dt><dd>${i.era}</dd>
+    ${i.size ? `<dt>크기</dt><dd>${i.size}</dd>` : ''}
+    <dt>추정가</dt><dd>${money(i.cur, i.lo)} ~ ${money(i.cur, i.hi)}<br><small style="color:var(--muted)">≈ ${krw(i.cur, i.lo)} ~ ${krw(i.cur, i.hi)}</small></dd>
+    <dt>낙찰가</dt><dd>${i.price ? `<span class="big">${money(i.cur, i.price)}</span>${r}<br><small style="color:var(--muted)">구매수수료 포함 · ${i.cur}</small><br><b>≈ ${krw(i.cur, i.price)}</b> <small style="color:var(--muted)">(${FX_DATE} 환율)</small>` : '로그인한 회원에게만 공개됩니다'}</dd></dl>
+    ${i.note ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.7">${i.note}</p>` : ''}
+    <p style="margin:14px 0 0"><a href="${i.url}" target="_blank" rel="noopener">${i.house} 원문 페이지 ↗</a></p>`;
+  document.getElementById('d-pos').textContent = `${n + 1} / ${view.length}`;
+  if (!d.open) d.showModal();
+}
+document.getElementById('d-prev').onclick = () => open((cur + view.length - 1) % view.length);
+document.getElementById('d-next').onclick = () => open((cur + 1) % view.length);
+document.getElementById('d-close').onclick = () => document.getElementById('dlg').close();
+document.getElementById('dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') e.target.close(); });
+const tb = document.getElementById('to-top'); addEventListener('scroll', () => tb.classList.toggle('show', scrollY > 400)); tb.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+const T = document.getElementById('tiles'), ch = ITEMS.filter((i) => i.house === '크리스티').length, so = ITEMS.filter((i) => i.house === '소더비').length, nj = ITEMS.filter((i) => i.nj).length;
+T.innerHTML = [['수록', ITEMS.length + '점', '2025.1~2026.8 경매'], ['나전칠기', nj + '점', '나전반·오층찬합'], ['최고 추정가', money('KRW', Math.max(...ITEMS.map((i) => i.hi))), '강화반닫이']].map((t) => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+paint();
+</script>
+<script id="dlg-swipe">(function(){var d=document.getElementById('dlg');if(!d)return;
+var img=document.getElementById('dlg-img')||document.getElementById('d-img');if(!img)return;
+var nx=function(){return document.getElementById('dlg-next')||document.getElementById('d-next');},pv=function(){return document.getElementById('dlg-prev')||document.getElementById('d-prev');};
+var A=img.parentElement||d;A.style.touchAction='pan-y';img.setAttribute('draggable','false');img.addEventListener('dragstart',function(e){e.preventDefault();});
+if(img.parentElement)img.parentElement.style.overflow='hidden';
+var sc=1,tx=0,ty=0,sw=0,busy=false;
+function apply(anim){img.style.transition=anim?'transform .22s ease, opacity .22s ease':'none';
+  img.style.transform=(sc===1&&!sw&&!tx&&!ty)?'':'translate('+(tx+sw)+'px,'+ty+'px) scale('+sc+')';
+  img.style.opacity=sw?String(Math.max(.35,1-Math.abs(sw)/600)):'';img.style.touchAction=sc>1?'none':'';img.style.cursor=sc>1?'grab':'';}
+function clampPan(){var w=img.clientWidth,h=img.clientHeight,mx=w*(sc-1)/2,my=h*(sc-1)/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));}
+function reset(){sc=1;tx=0;ty=0;sw=0;apply(false);}
+function zoomAt(ns,cx,cy){var r=img.getBoundingClientRect(),ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2);ns=Math.max(1,Math.min(5,ns));var k=ns/sc;tx=(tx-ox)*k+ox;ty=(ty-oy)*k+oy;sc=ns;if(sc===1){tx=0;ty=0;}clampPan();}
+new MutationObserver(function(){if(!busy)reset();}).observe(img,{attributes:true,attributeFilter:['src']});
+function go(dir){var b=dir>0?nx():pv();if(!b||b.disabled){sw=0;apply(true);return;}
+  if(busy)return;busy=true;var w=(d.clientWidth||400)*0.6;sw=-dir*w;apply(true);
+  setTimeout(function(){sc=1;tx=0;ty=0;b.click();sw=dir*w;apply(false);requestAnimationFrame(function(){requestAnimationFrame(function(){sw=0;apply(true);busy=false;});});},200);}
+var x0=null,y0=0,t0=0,dx=0,mode=0,px=0,py=0,pd0=0,ps0=1,lastTap=0,tEnd=0,dxEnd=0;
+function onImg(t){return t===img||(img.parentElement&&img.parentElement.contains(t));}
+function start(x,y,t){if(t&&t.closest&&t.closest('button,a,input,select,textarea'))return;x0=x;y0=y;px=x;py=y;t0=Date.now();dx=0;mode=sc>1&&onImg(t)?4:0;}
+function move(x,y,e){if(x0===null)return;
+  if(mode===4){tx+=x-px;ty+=y-py;px=x;py=y;clampPan();apply(false);if(e&&e.cancelable)e.preventDefault();return;}
+  var ddx=x-x0,ddy=y-y0;
+  if(!mode){if(Math.abs(ddx)>8&&Math.abs(ddx)>Math.abs(ddy)*1.2)mode=1;else if(Math.abs(ddy)>10)mode=2;}
+  if(mode===1){dx=ddx;sw=dx;apply(false);if(e&&e.cancelable)e.preventDefault();}}
+function end(){if(x0===null)return;tEnd=Date.now();dxEnd=(mode===1||mode===4)?99:0;var fast=Date.now()-t0<300&&Math.abs(dx)>30;var m=mode;x0=null;mode=0;
+  if(m===1&&(Math.abs(dx)>70||fast)){go(dx<0?1:-1);}else if(m===1){sw=0;apply(true);}}
+function dist(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+A.addEventListener('touchstart',function(e){
+  if(e.touches.length===2){x0=null;mode=3;pd0=dist(e.touches[0],e.touches[1]);ps0=sc;return;}
+  if(e.touches.length!==1){x0=null;return;}var p=e.touches[0];start(p.clientX,p.clientY,e.target);},{passive:true});
+A.addEventListener('touchmove',function(e){
+  if(mode===3&&e.touches.length===2){var a=e.touches[0],b=e.touches[1];zoomAt(ps0*dist(a,b)/pd0,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);apply(false);if(e.cancelable)e.preventDefault();return;}
+  var p=e.touches[0];if(p)move(p.clientX,p.clientY,e);},{passive:false});
+A.addEventListener('touchend',function(e){
+  if(mode===3){if(e.touches.length===0){mode=0;if(sc<1.05){reset();apply(true);}}tEnd=Date.now();dxEnd=99;return;}
+  var tap=x0!==null&&mode===0&&Date.now()-t0<250;var tg=e.target;end();
+  if(tap&&onImg(tg)){var now=Date.now();if(now-lastTap<320){var c=e.changedTouches[0];if(sc>1){sc=1;tx=0;ty=0;}else zoomAt(2.5,c.clientX,c.clientY);apply(true);lastTap=0;if(e.cancelable)e.preventDefault();}else lastTap=now;}});
+A.addEventListener('touchcancel',function(){x0=null;mode=0;sw=0;apply(true);});
+var mouse=false;
+A.addEventListener('mousedown',function(e){if(e.button!==0)return;mouse=true;start(e.clientX,e.clientY,e.target);if(mode===4)img.style.cursor='grabbing';});
+window.addEventListener('mousemove',function(e){if(mouse)move(e.clientX,e.clientY,e);});
+window.addEventListener('mouseup',function(){if(mouse){mouse=false;end();apply(false);}});
+img.addEventListener('wheel',function(e){e.preventDefault();zoomAt(sc*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY);apply(false);},{passive:false});
+img.addEventListener('dblclick',function(e){if(sc>1){sc=1;tx=0;ty=0;}else zoomAt(2.5,e.clientX,e.clientY);apply(true);});
+d.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-tEnd<400&&dxEnd){e.stopPropagation();e.preventDefault();}},true);
+document.addEventListener('keydown',function(e){if(!d.open||document.querySelector('#zv[open]'))return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();go(1);}else if(e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();go(-1);}else if(e.key==='+'||e.key==='='){zoomAt(sc*1.3,innerWidth/2,innerHeight/2);apply(true);}else if(e.key==='-'){zoomAt(sc/1.3,innerWidth/2,innerHeight/2);apply(true);}},true);
+d.addEventListener('close',reset);
+})();</script>
+<style>#dlg img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;transform-origin:center center}#dlg{touch-action:pan-y}#dlg *{touch-action:pan-y}</style>
+<script id="ft-top">document.querySelectorAll('.ft-icon').forEach(function(i){i.style.cursor='pointer';i.title='맨 위로';i.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});});</script>
+<script src="recent.js" defer></script><script src="glossary.js?v=20261118c" defer></script><script src="share.js" defer></script>
+<script src="books.js?v=1" defer></script><script src="site.js" defer></script><script src="comments.js?v=20261213" defer></script>
+<script src="homebtn.js?v=20261213" defer></script><script src="dlgback.js" defer></script>
+</body></html>
