@@ -197,3 +197,47 @@
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount();
 })();
+
+/* 「이전」 단추 (2026-12-17) — 휴대폰·패드(설치 앱·브라우저)는 아래 왼쪽, 컴퓨터에 설치한 앱은 머리줄 홈 앞.
+   컴퓨터의 일반 브라우저, 첫 화면, 창 안에 띄운 화면, 포털 안에 돌아갈 화면이 없을 때는 보이지 않는다. */
+(function () {
+  var d = document, w = window;
+  if (w.MOKGAGU_BACK) return; w.MOKGAGU_BACK = 1;
+  var P = location.pathname.split('/').pop() || 'index.html';
+  if (P === 'index.html' || /[?&]embed=1/.test(location.search)) return;
+  function mq(q) { return !!(w.matchMedia && w.matchMedia(q).matches); }
+  var touch = mq('(pointer: coarse)'), app = mq('(display-mode: standalone)') || navigator.standalone === true;
+  if (!touch && !app) return;
+  function canBack() {
+    if (w.navigation && typeof w.navigation.canGoBack === 'boolean') return w.navigation.canGoBack;
+    var home = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    return history.length > 1 && d.referrer.indexOf(home) === 0;
+  }
+  function mount() {
+    if (d.getElementById('ub-back')) return;
+    var head = d.querySelector('#ub .in'); if (!touch && !head) return;
+    var b = d.createElement('button'); b.id = 'ub-back'; b.type = 'button'; b.setAttribute('aria-label', '이전 화면'); b.title = '이전';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+    b.onclick = function () { history.back(); };
+    var st = d.createElement('style');
+    if (touch) {
+      st.textContent = '#ub-back{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:2147481000;width:46px;height:46px;border-radius:50%;border:1.5px solid #cfc3a4;background:rgba(255,255,255,.8);color:#3a342a;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#ub-back[hidden]{display:none}@media print{#ub-back{display:none}}';
+      d.body.appendChild(b);
+    } else {
+      b.className = 'ib';
+      st.textContent = '#ub-back[hidden]{display:none}';
+      head.insertBefore(b, head.firstChild);
+    }
+    d.head.appendChild(st);
+    /* 왼쪽 아래 「비교하기」 담기 줄이 떠 있으면 그 위로 올린다 */
+    function chk() {
+      b.hidden = !canBack();
+      if (!touch) return;
+      var t = d.getElementById('cmp-tray'), r = t && t.getBoundingClientRect(), v = r && r.height ? Math.round(w.innerHeight - r.top + 10) + 'px' : '';
+      if (b.style.bottom !== v) b.style.bottom = v;
+    }
+    chk(); setInterval(chk, 700); w.addEventListener('pageshow', chk); w.addEventListener('popstate', chk);
+  }
+  /* 머리줄(#ub)이 먼저 만들어진 뒤에 붙인다 */
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount();
+})();
