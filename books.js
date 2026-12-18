@@ -37,6 +37,7 @@ window.MOKGAGU_BOOKS = [
   { path: 'seoulhm', title: '서울역사박물관 『나무의 방』', desc: '서울역사박물관 소장유물 특별전 도록(2013) — 사랑방·안방·부엌·사당 가구와 등촉구 126점, 도판해설', items: 126, icon: 'bandaji', tone: 'meok', added: '2026-11-29' },
   { path: 'goin97', title: '古美術品展示會 (1997)', desc: '1997 문화유산의 해 롯데월드화랑 전시 도록 — 반닫이·책장·약장·서안·함 등 65점, 가로×깊이×높이 크기 표기', items: 65, icon: 'bandaji', tone: 'meok', added: '2026-12-14' },
   { path: 'gyohwan8081', title: '고미술품 교환전 (1980-81)', desc: '한국고미술상중앙회 교환전시회 도록 제11회(1980)·제12회(1981) — 반닫이·장·상·함·소품 61점, 가로×깊이×높이 크기 표기', items: 61, icon: 'bandaji', tone: 'meok', added: '2026-12-16' },
+  { path: 'seonbi', title: '선비문화와 목가구 (2010)', desc: '신세계백화점 개점 80주년 전시 도록 — 필통·연상·서안·문갑·함·소품 92점, 도록 표기 크기', items: 92, icon: 'seoan', tone: 'meok', added: '2026-12-18' },
   { path: 'nfm', title: '국립민속박물관 e뮤지엄 목가구', desc: 'e뮤지엄 전국박물관소장품 — 공공누리 사진이 있는 가구 514점 (민속유물이해Ⅰ 실린 기물 제외)', items: 514, icon: 'ham', tone: 'ju', added: '2026-11-15', group: 'museum' },
   { path: 'gjfolk', title: '광주광역시립민속박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 24점', items: 24, icon: 'soban', tone: 'jaju', added: '2026-11-15', group: 'museum' },
   { path: 'dgu', title: '대구대학교 중앙박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 130점', items: 130, icon: 'bandaji', tone: 'nok', added: '2026-11-15', group: 'museum' },
