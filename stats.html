@@ -612,15 +612,17 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
     if (!D) return;
     var sy = window.scrollY;
     var nx = upcoming(1)[0], left = D.questions.filter(function (q) { return !q.done && (q.cls || nx) === nx; }).length;
-    app.innerHTML = '<div class="jump"><a href="#all">한눈에</a><a href="#les">수업 정리</a><a href="#geo">손님 지역</a><a href="#trail">손님 발자취</a><a href="#duo">거믄 · 힌</a><a class="ask" href="#ask">✎ ' + md(nx) + ' 수업 질문<small>' + left + '</small></a></div>' +
+    app.innerHTML = '<div class="jump"><a href="#all">한눈에</a><a href="#les">수업 정리</a><a href="#geo">손님 지역</a><a href="#usage">이용 현황</a><a href="#trail">손님 발자취</a><a href="#duo">거믄 · 힌</a><a class="ask" href="#ask">✎ ' + md(nx) + ' 수업 질문<small>' + left + '</small></a></div>' +
       '<section id="all"><h2 class="sec">한눈에</h2>' + topHTML() + focusHTML() + '</section>' +
       '<section id="geo"></section>' +
+      '<section id="usage"></section>' +
       '<section id="trail"></section>' +
       '<section id="les-sec"><h2 class="sec" id="les">지금까지 수업 정리 <small>공부방 노트와 수업 뒤 적은 선생님 말씀 — 누르면 공부방으로</small></h2>' + lessonsHTML() + '</section>' +
       '<section id="ask-sec"><h2 class="sec" id="ask">선생님께 여쭤볼 것 <small>수업 — 보통 둘째·넷째 토요일' + changedNote() + '</small></h2>' + askHTML() + '</section>' +
       '<section id="duo"><h2 class="sec">거믄 · 힌 <small>각자 남긴 기록 — 좋아요, 찾아본 기물, 검색어, 기물 이야기</small></h2><div class="duo">' + pcHTML('거믄') + pcHTML('힌') + '</div><p style="text-align:center;margin:14px 0 0"><button type="button" id="beot-btn" style="font:inherit;font-weight:700;padding:8px 18px;border:1.5px solid #111;background:#fff;border-radius:999px;cursor:pointer">' + (BEOT_OPEN ? '벗 통계 닫기 ▲' : '벗 통계 보기 ▼') + '</button></p>' + (BEOT_OPEN ? '<div class="duo" style="margin-top:14px">' + pcHTML('벗') + '</div>' : '') + '</section>' +
       '<p class="note">「찾아본 기물」과 「찾아본 말」은 2026년 10월 19일부터 쌓입니다. 「벗」에는 아무것도 고르지 않은 손님의 기록도 함께 담깁니다(2026년 12월 13일부터).<br>기물 사진 창은 손가락으로 좌우로 밀면 같은 목록의 이전·다음 기물로 넘어가요.<br>모든 기록은 가족 암호를 넣은 기기에서만 보입니다.</p>';
     if (window.MOKGAGU_PHOTO) window.MOKGAGU_PHOTO.fill(app);
+    if (window.MOKGAGU_USAGE) window.MOKGAGU_USAGE(document.getElementById('usage'), API, ls.get(K_CODE));
     if (window.MOKGAGU_GEO) window.MOKGAGU_GEO(document.getElementById('geo'), API, ls.get(K_CODE));
     if (window.MOKGAGU_TRAIL) window.MOKGAGU_TRAIL(document.getElementById('trail'), { api: API, code: ls.get(K_CODE), name: name, link: link, book: function (c) { return BOOK[String(c).split('/')[0]] || ''; } });
     if (draw._done) window.scrollTo(0, sy);
@@ -836,6 +838,6 @@ document.addEventListener('keydown',function(e){if(!d.open||document.querySelect
 d.addEventListener('close',reset);
 })();</script>
 <style>#dlg img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;transform-origin:center center}#dlg{touch-action:pan-y}#dlg *{touch-action:pan-y}</style>
-<script src="geo.js?v=1"></script><script src="trail.js?v=1"></script><script src="roomnav.js?v=6" defer></script><script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
+<script src="geo.js?v=1"></script><script src="usage.js?v=1"></script><script src="trail.js?v=1"></script><script src="roomnav.js?v=6" defer></script><script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
 </body>
 </html>

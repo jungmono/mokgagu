@@ -3,6 +3,7 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v28: 손님 이용 현황 — action=usage(가족만, days=7|30|all). 화면 순위·머문 시간·신규/재방문·유입·기기·날짜별·요일×시간. 읽기만 한다. 재배포 필요.
  * v26: 손님 방문 지역 — action=geo(가족만, days=7|30|all). 고급 서비스 'Google Analytics Data API'(AnalyticsData)를 켜고
  *      방문지역준비() 를 한 번 실행해 애널리틱스 읽기 권한을 허락한 뒤 재배포한다.
  * v25: 기물 번호(cid) 형식 검사 — '도록/번호' 꼴이 아니거나 <>"'& 가 든 값은 받지 않는다(이야기·좋아요·기록). 재배포 필요.
@@ -95,7 +96,7 @@ function doGet(e) {
   return read_(p);
 }
 // 읽기 동작 본체. 가족 암호가 필요한 읽기는 POST 본문으로도 받는다(주소에 암호가 남지 않게) — doPost 참고.
-const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail'];
+const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail', 'usage'];
 function read_(p) {
   const fam = isFam_(p.code);
   if (p.action === 'clist' || p.action === 'cimg' || p.action === 'cimgs') return colGet_(p, fam);
@@ -110,6 +111,7 @@ function read_(p) {
   if (p.action === 'rank') return rankGet_();
   if (p.action === 'geo') return geoGet_(p, fam);
   if (p.action === 'trail') return trailGet_(p, fam);
+  if (p.action === 'usage') return usageGet_(p, fam);
   const rows = sheet_().getDataRange().getValues(); rows.shift();
   const list = rows.filter(r => r[0] && !r[7]).map(row_).filter(c => fam || c.pub);
   return out_({ ok: true, fam: fam, bad: !!p.code && !fam, list: list });
@@ -715,3 +717,42 @@ function visitRows_(days) {
   return (r.rows || []).map(function (x) { return x.dimensionValues.map(function (v) { return v.value; }); });
 }
 function 발자취준비() { const r = AnalyticsData.Properties.runReport({ dateRanges: [{ startDate: '6daysAgo', endDate: 'today' }], metrics: [{ name: 'screenPageViews' }] }, GA_PROP); Logger.log([r.metadata && r.metadata.timeZone, visitRows_('7').slice(0, 5)]); }
+
+
+/* ───────── 손님 이용 현황 (v28) — 애널리틱스 숫자를 읽기만 한다. 10분 동안 기억 ───────── */
+function usageGet_(p, fam) {
+  if (!fam) return out_({ ok: false, err: 'code' });
+  const days = String(p.days) === '30' ? '30' : String(p.days) === 'all' ? 'all' : '7';
+  const c = CacheService.getScriptCache(), k = 'usage_' + days, hit = c.get(k);
+  if (hit) return out_(Object.assign({ ok: true, days: days }, JSON.parse(hit)));
+  try {
+    const dr = [{ startDate: days === 'all' ? GA_FROM : days === '30' ? '29daysAgo' : '6daysAgo', endDate: 'today' }];
+    const q = function (dims, mets, order, limit) {
+      const o = { dateRanges: dr, dimensions: dims.map(function (d) { return { name: d }; }), metrics: mets.map(function (m) { return { name: m }; }), limit: limit || 50 };
+      if (order) o.orderBys = [order];
+      return o;
+    };
+    const res = AnalyticsData.Properties.batchRunReports({ requests: [
+      q([], ['activeUsers', 'newUsers', 'screenPageViews', 'userEngagementDuration', 'sessions']),
+      q(['pageTitle'], ['screenPageViews', 'userEngagementDuration', 'activeUsers'], { metric: { metricName: 'screenPageViews' }, desc: true }, 12),
+      q(['sessionDefaultChannelGroup'], ['activeUsers'], { metric: { metricName: 'activeUsers' }, desc: true }, 10),
+      q(['deviceCategory'], ['activeUsers'], { metric: { metricName: 'activeUsers' }, desc: true }, 5),
+      q(['date'], ['activeUsers'], { dimension: { dimensionName: 'date' } }, 100),
+      q(['dayOfWeek', 'hour'], ['screenPageViews'], null, 200)
+    ] }, GA_PROP);
+    const R = res.reports || [], num = function (v) { return Number(v) || 0; };
+    const rows = function (i) { return (R[i] && R[i].rows) || []; };
+    const t = rows(0)[0], tot = t ? t.metricValues.map(function (m) { return num(m.value); }) : [0, 0, 0, 0, 0];
+    const data = {
+      total: { users: tot[0], newUsers: tot[1], views: tot[2], engage: tot[3], sessions: tot[4] },
+      pages: rows(1).map(function (x) { return [x.dimensionValues[0].value, num(x.metricValues[0].value), num(x.metricValues[1].value), num(x.metricValues[2].value)]; }),
+      channels: rows(2).map(function (x) { return [x.dimensionValues[0].value, num(x.metricValues[0].value)]; }),
+      devices: rows(3).map(function (x) { return [x.dimensionValues[0].value, num(x.metricValues[0].value)]; }),
+      daily: rows(4).map(function (x) { return [x.dimensionValues[0].value, num(x.metricValues[0].value)]; }),
+      heat: rows(5).map(function (x) { return [num(x.dimensionValues[0].value), num(x.dimensionValues[1].value), num(x.metricValues[0].value)]; })
+    };
+    c.put(k, JSON.stringify(data), 600);
+    return out_(Object.assign({ ok: true, days: days }, data));
+  } catch (x) { return out_({ ok: false, err: 'ga' }); }
+}
+function 이용현황준비() { Logger.log(JSON.stringify(usageGet_({ days: '7' }, true).getContent()).slice(0, 400)); }
