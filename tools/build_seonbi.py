@@ -24,6 +24,7 @@ def grp(n):
 
 def portal(n):
     if '서안' in n: return '서안'
+    if '사방탁자' in n: return '사방탁자'
     if re.search('장$', n): return '장·농'
     return ''
 
