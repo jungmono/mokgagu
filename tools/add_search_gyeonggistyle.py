@@ -2,7 +2,7 @@
 쓰는 법:  python3 tools/add_search_gyeonggistyle.py"""
 import json, os, re, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
-SLUG, CAT = 'gyeonggistyle', '전통 목가구 특별전 – 경기스타일 (2012)'
+SLUG, CAT = 'gyeonggistyle', '경기목가구 (2012)'
 s = open('gyeonggistyle.html', encoding='utf-8').read()
 ds = json.loads(re.search(r'id="ds-items">(.*?)</script>', s, re.S).group(1))
 i0 = s.index('const ITEMS = ') + len('const ITEMS = ')
@@ -14,7 +14,7 @@ def variants(x):
     x = re.sub(r'\s+', '', x or ''); return {x, re.sub(PROV, r'\1\2', x), re.sub(PROV, r'\1', x)}
 for n, (it, d) in enumerate(zip(items, ds), 1):
     hay = set()
-    for x in (it['name'], it.get('cat'), d['portal'] if '·' not in d['portal'] else '', it['kind'] if '·' not in it['kind'] else '', CAT, '경기스타일', '전통목가구특별전', '경기도박물관', '2012', 'traditionalgyeonggistylefurniture'):
+    for x in (it['name'], it.get('cat'), d['portal'] if '·' not in d['portal'] else '', it['kind'] if '·' not in it['kind'] else '', CAT, '경기목가구', '경기스타일', '전통목가구특별전', '경기도박물관', '2012', 'traditionalgyeonggistylefurniture'):
         if x: hay |= variants(x)
     nm = it['name'] + (it.get('cat') or '')
     if '돈궤' in nm or '돈괴' in nm: hay |= {'돈궤', '돈괘', '돈괴'}   # 도록은 돈괴, 표준은 돈궤 — 옛 표기도 찾아지게
