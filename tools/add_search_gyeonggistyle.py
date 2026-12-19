@@ -2,7 +2,7 @@
 쓰는 법:  python3 tools/add_search_gyeonggistyle.py"""
 import json, os, re, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
-SLUG, CAT = 'gyeonggistyle', '경기목가구 (2012)'
+SLUG, CAT = 'gyeonggistyle', '전통목가구 특별전 - 경기도박물관'
 s = open('gyeonggistyle.html', encoding='utf-8').read()
 ds = json.loads(re.search(r'id="ds-items">(.*?)</script>', s, re.S).group(1))
 i0 = s.index('const ITEMS = ') + len('const ITEMS = ')

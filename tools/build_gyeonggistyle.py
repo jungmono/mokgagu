@@ -8,7 +8,7 @@ W = os.path.abspath(sys.argv[1]); PHOTOS = os.path.abspath(sys.argv[2])
 sys.path.insert(0, W); from items import I
 SLUG = 'gyeonggistyle'
 HOST = 'https://jungmono.github.io/mokgagu-photos/photos/%s/' % SLUG
-BOOK = '경기목가구 (2012, 경기도박물관)'
+BOOK = '전통목가구 특별전 - 경기도박물관'
 GRPS = ['서안·문갑·함', '탁자·책장', '장·농', '뒤주', '반닫이·궤', '소반·등가·기타']
 os.makedirs(PHOTOS, exist_ok=True); os.makedirs('thumbs/' + SLUG, exist_ok=True)
 man = json.load(open(os.path.join(W, 'man.json')))
@@ -61,9 +61,9 @@ def sub(pat, new, flags=0):
     assert k == 1, pat
 
 
-rep('<title>古美術品展示會(1997) — 조선의 목가구</title>', '<title>경기목가구(2012) — 조선의 목가구</title>')
-rep('<h1>古美術品展示會 — 1997 문화유산의 해 전시 도록</h1>', '<h1>경기목가구 — 2012 경기도박물관 특별전 도록</h1>')
-sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="경기목가구 (2012) — 조선의 목가구">')
+rep('<title>古美術品展示會(1997) — 조선의 목가구</title>', '<title>전통목가구 특별전 - 경기도박물관 — 조선의 목가구</title>')
+rep('<h1>古美術品展示會 — 1997 문화유산의 해 전시 도록</h1>', '<h1>전통목가구 특별전 - 경기도박물관 — 2012 경기도박물관 특별전 도록</h1>')
+sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="전통목가구 특별전 - 경기도박물관 — 조선의 목가구">')
 sub(r'<meta property="og:image" content="[^"]*">', '<meta property="og:image" content="https://jungmono.github.io/mokgagu/covers/%s.jpg?v=1">' % SLUG)
 sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="https://jungmono.github.io/mokgagu/%s.html">' % SLUG)
 sub(r'<script type="application/json" id="ds-items">.*?</script>', '<script type="application/json" id="ds-items">' + J(ds) + '</script>', re.S)
