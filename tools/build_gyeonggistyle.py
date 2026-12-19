@@ -40,7 +40,7 @@ for n, ((no, name, size, c, owner, _p), pl) in enumerate(zip(I, man), 1):
     m = '도록 %d번 · 소장 %s · %s' % (no, owner, c)
     if owner == '개인': m = '도록 %d번 · 개인 소장 · %s' % (no, c)
     items.append({'id': key, 'no': n, 'kind': grp(name), 'name': name, 'hanja': '', 'cat': '', 'size': size, 'en': '',
-                  'memo': m, 'pics': [{'src': HOST + p['id'] + '.jpg', 'w': p['w'], 'h': p['h']} for p in pl]})
+                  'memo': m, 'pics': [{'src': HOST + p['id'] + '.jpg?v=3', 'w': p['w'], 'h': p['h']} for p in pl]})
     ds.append({'portal': portal(name), 'id': key, 'name': name, 'hanja': '', 'kind': grp(name), 'type': '', 'size_raw': size, 'era': '조선',
                'owner': owner, 'page': ''})
     photos.append({'id': key, 'img': 'thumbs/%s/%d.jpg' % (SLUG, n)})
