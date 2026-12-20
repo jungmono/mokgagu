@@ -55,7 +55,7 @@
     dlg = d.createElement('div'); dlg.className = 'say-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); ov.appendChild(dlg);
     dlg.innerHTML = '<div class="sh"><b class="st"></b><button type="button" class="sx" aria-label="닫기">×</button></div>' +
       '<form novalidate><div class="ref" hidden></div>' +
-      '<label>이름 <small>(적지 않아도 됩니다)</small><input class="sn" maxlength="20" placeholder="예: 소목장 박" autocomplete="name"></label>' +
+      '<label>이름 또는 닉네임<input class="sn" maxlength="20" placeholder="예: 소목장 박" autocomplete="name"></label>' +
       '<label class="kl" hidden>무엇이 틀렸나요<select class="sk">' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></label>' +
       '<label><span class="ml"></span><textarea class="tx" maxlength="1000"></textarea></label>' +
       '<label class="hp" aria-hidden="true">비워 두세요<input class="hpv" tabindex="-1" autocomplete="off"></label>' +
@@ -94,7 +94,7 @@
     q('.st').textContent = fix ? '이 기물 정정 제보' : '거믄에게 한마디';
     q('.ref').hidden = !fix; q('.ref').textContent = fix ? '기물: ' + (o.what || o.cid) : '';
     q('.kl').hidden = !fix; q('.sk').selectedIndex = 0;
-    q('.ml').textContent = fix ? '바로잡을 내용' : '하고 싶은 말';
+    q('.ml').textContent = fix ? '바로잡을 내용' : '하고 싶은 말 또는 수정 제안';
     q('.tx').placeholder = fix ? '예: 크기가 90이 아니라 96cm입니다(도록 54쪽).' : '자유롭게 적어 주세요.';
     if (!q('.sn').value) q('.sn').value = lsGet('mokgagu_say_name');
     q('form').hidden = false; q('.done').hidden = true; q('.err').hidden = true;
