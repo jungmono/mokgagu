@@ -608,18 +608,25 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
       '</div><div class="days">' + days.map(function (d) { return '<span>' + (+d.slice(8, 10)) + '</span>'; }).join('') + '</div></div>';
   }
 
+  function sayGo() {   // say.js 는 comments.js 가 늦게 불러오므로 준비될 때까지 잠깐 기다린다
+    var box = document.getElementById('say-box'); if (!box) return;
+    if (!window.MOKGAGU_SAY) { setTimeout(sayGo, 300); return; }
+    window.MOKGAGU_SAY.stats(box, { code: ls.get(K_CODE), link: link });
+  }
   function draw() {
     if (!D) return;
     var sy = window.scrollY;
     var nx = upcoming(1)[0], left = D.questions.filter(function (q) { return !q.done && (q.cls || nx) === nx; }).length;
     app.innerHTML = '<div class="jump"><a href="#all">한눈에</a><a href="#les">수업 정리</a><a href="#guest">손님</a><a href="#duo">거믄 · 힌</a><a class="ask" href="#ask">✎ ' + md(nx) + ' 수업 질문<small>' + left + '</small></a></div>' +
       '<section id="all"><h2 class="sec">한눈에</h2>' + topHTML() + focusHTML() + '</section>' +
+      '<section id="say"><h2 class="sec">거믄에게 온 글 <small>첫 화면 「거믄에게 한마디」와 기물 사진 창 「이 기물 정정 제보」로 온 글</small></h2><div id="say-box"></div></section>' +
       '<section id="guest"><h2 class="sec">손님</h2><div id="guest-box"></div></section>' +
       '<section id="les-sec"><h2 class="sec" id="les">지금까지 수업 정리 <small>공부방 노트와 수업 뒤 적은 선생님 말씀 — 누르면 공부방으로</small></h2>' + lessonsHTML() + '</section>' +
       '<section id="ask-sec"><h2 class="sec" id="ask">선생님께 여쭤볼 것 <small>수업 — 보통 둘째·넷째 토요일' + changedNote() + '</small></h2>' + askHTML() + '</section>' +
       '<section id="duo"><h2 class="sec">거믄 · 힌 <small>각자 남긴 기록 — 좋아요, 찾아본 기물, 검색어, 기물 이야기</small></h2><div class="duo">' + pcHTML('거믄') + pcHTML('힌') + '</div><p style="text-align:center;margin:14px 0 0"><button type="button" id="beot-btn" style="font:inherit;font-weight:700;padding:8px 18px;border:1.5px solid #111;background:#fff;border-radius:999px;cursor:pointer">' + (BEOT_OPEN ? '벗 통계 닫기 ▲' : '벗 통계 보기 ▼') + '</button></p>' + (BEOT_OPEN ? '<div class="duo" style="margin-top:14px">' + pcHTML('벗') + '</div>' : '') + '</section>' +
       '<p class="note">「찾아본 기물」과 「찾아본 말」은 2026년 10월 19일부터 쌓입니다. 「벗」에는 아무것도 고르지 않은 손님의 기록도 함께 담깁니다(2026년 12월 13일부터).<br>기물 사진 창은 손가락으로 좌우로 밀면 같은 목록의 이전·다음 기물로 넘어가요.<br>모든 기록은 가족 암호를 넣은 기기에서만 보입니다.</p>';
     if (window.MOKGAGU_PHOTO) window.MOKGAGU_PHOTO.fill(app);
+    sayGo();
     if (window.MOKGAGU_GUEST) window.MOKGAGU_GUEST(document.getElementById('guest-box'), { api: API, code: ls.get(K_CODE), name: name, link: link, book: function (c) { return BOOK[String(c).split('/')[0]] || ''; }, fam: function () { return D.logs; } });
     if (draw._done) window.scrollTo(0, sy);
     draw._done = 1;

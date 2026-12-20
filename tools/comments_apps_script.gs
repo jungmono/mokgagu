@@ -3,6 +3,7 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v29: 거믄에게 한마디 — doPost say(누구나: 한마디·기물 정정 제보, 하루 200건·알림 메일) · sayread(가족만, 읽음 표시) · 읽기 says(가족만). 시트 '한마디' 탭. 재배포 필요.
  * v28: 손님 이용 현황 — action=usage(가족만, days=7|30|all). 화면 순위·머문 시간·신규/재방문·유입·기기·날짜별·요일×시간. 읽기만 한다. 재배포 필요.
  * v26: 손님 방문 지역 — action=geo(가족만, days=7|30|all). 고급 서비스 'Google Analytics Data API'(AnalyticsData)를 켜고
  *      방문지역준비() 를 한 번 실행해 애널리틱스 읽기 권한을 허락한 뒤 재배포한다.
@@ -96,7 +97,7 @@ function doGet(e) {
   return read_(p);
 }
 // 읽기 동작 본체. 가족 암호가 필요한 읽기는 POST 본문으로도 받는다(주소에 암호가 남지 않게) — doPost 참고.
-const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail', 'usage'];
+const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail', 'usage', 'says'];
 function read_(p) {
   const fam = isFam_(p.code);
   if (p.action === 'clist' || p.action === 'cimg' || p.action === 'cimgs') return colGet_(p, fam);
@@ -112,6 +113,7 @@ function read_(p) {
   if (p.action === 'geo') return geoGet_(p, fam);
   if (p.action === 'trail') return trailGet_(p, fam);
   if (p.action === 'usage') return usageGet_(p, fam);
+  if (p.action === 'says') return sayGet_(fam);
   const rows = sheet_().getDataRange().getValues(); rows.shift();
   const list = rows.filter(r => r[0] && !r[7]).map(row_).filter(c => fam || c.pub);
   return out_({ ok: true, fam: fam, bad: !!p.code && !fam, list: list });
@@ -149,6 +151,7 @@ function doPost(e) {
     if (d.action === 'like') return likePost_(d, fam);
     if (d.action === 'rkadd') return rankPost_(d, fam);
     if (d.action === 'log') return logPost_(d, fam);
+    if (d.action === 'say' || d.action === 'sayread') return sayPost_(d, fam);   // v29
     if (d.action === 'qadd' || d.action === 'qedit' || d.action === 'qdel') return qPost_(d, fam);
     if (d.action === 'wsave' || d.action === 'wdel') return wPost_(d, fam);
     if (d.action === 'nsave' || d.action === 'ndel') return nPost_(d, fam);
@@ -756,3 +759,47 @@ function usageGet_(p, fam) {
   } catch (x) { return out_({ ok: false, err: 'ga' }); }
 }
 function 이용현황준비() { Logger.log(JSON.stringify(usageGet_({ days: '7' }, true).getContent()).slice(0, 400)); }
+
+
+/* ───────── v29 거믄에게 한마디 ─────────
+ * 손님·벗이 첫 화면의 「거믄에게 한마디」나 기물 사진 창의 「이 기물 정정 제보」로 보낸 글.
+ * 누구나 쓰고(이름은 선택), 가족만 읽는다. 장난 글이 몰려도 하루 200건에서 멈춘다. 새 글마다 알림 메일(벗 이야기와 같은 하루 30통 한도).
+ * 시트 '한마디' 탭: id | time | kind(gen|fix) | name | text | cid | what | page | read */
+const SAY_SHEET = '한마디', SAY_HEAD = ['id', 'time', 'kind', 'name', 'text', 'cid', 'what', 'page', 'read'];
+function sayGet_(fam) {
+  if (!fam) return out_({ ok: false, err: 'code' });
+  const r = tab_(SAY_SHEET, SAY_HEAD).getDataRange().getValues(); r.shift();
+  return out_({ ok: true, says: r.filter(x => x[0]).slice(-500).map(x => ({ id: String(x[0]), t: iso_(x[1]), k: String(x[2]), name: String(x[3]), text: String(x[4]), cid: String(x[5]), what: String(x[6]), page: String(x[7]), read: String(x[8]) === '1' })) });
+}
+function sayPost_(d, fam) {
+  const sh = tab_(SAY_SHEET, SAY_HEAD);
+  if (d.action === 'sayread') {
+    if (!fam) return out_({ ok: false, err: 'code' });
+    const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+    for (let i = 1; i < ids.length; i++) if (String(ids[i][0]) === String(d.id)) { sh.getRange(i + 1, 9).setValue(d.read ? '1' : ''); return out_({ ok: true }); }
+    return out_({ ok: false, err: 'none' });
+  }
+  if (d.hp) return out_({ ok: true });   // 사람 눈에 안 보이는 칸을 채운 것은 기계 — 받은 척만 한다
+  const text = String(d.text || '').trim(); if (!text) return out_({ ok: false, err: 'text' });
+  const kind = d.k === 'fix' ? 'fix' : 'gen', cid = kind === 'fix' && cidOk_(d.cid) ? String(d.cid) : '';
+  const props = PropertiesService.getScriptProperties(), k = 'say_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), n = Number(props.getProperty(k) || 0);
+  if (n >= 200) return out_({ ok: false, err: 'busy' });
+  props.setProperty(k, String(n + 1));
+  const clean = (v, m) => String(v || '').replace(/[<>]/g, '').trim().slice(0, m);
+  const row = [Utilities.getUuid().slice(0, 12), new Date().toISOString(), kind, clean(d.name, 20), text.slice(0, 1000), cid, clean(d.what, 80), clean(d.page, 60), ''];
+  sh.appendRow(row);
+  sayNotify_(row);
+  return out_({ ok: true });
+}
+function sayNotify_(r) {
+  try {
+    const to = NOTIFY_TO || Session.getEffectiveUser().getEmail(); if (!to) return;
+    const props = PropertiesService.getScriptProperties(), k = 'mail_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), n = Number(props.getProperty(k) || 0); if (n >= 30) return;
+    props.setProperty(k, String(n + 1));
+    const who = r[3] || '이름 없는 손님', fix = r[2] === 'fix';
+    MailApp.sendEmail({ to: to, name: '조선의 목가구',
+      subject: '[조선의 목가구] ' + who + (fix ? '님의 기물 정정 제보' : '님이 거믄에게 한마디'),
+      body: r[4] + (fix ? '\n\n기물: ' + r[6] + ' (' + r[5] + ')' : '') + '\n\n모아 보기: ' + SITE + 'stats.html#say' });
+  } catch (x) { /* 메일이 안 가도 글은 이미 저장됨 */ }
+}
+function 한마디준비() { tab_(SAY_SHEET, SAY_HEAD); }
