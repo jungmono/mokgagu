@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><title>목가구 도슨트 — 조선의 목가구</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* 손님·벗용 목가구 도슨트 (2026-12-20) — 거믄·힌은 claude.ai 도슨트(menu-data.js 갈래). 
+   자료 서고 docent/kb.json 에서 질문에 맞는 문단을 이 화면이 찾고, 시트 스크립트(action=docent)가 Claude Haiku 5.5에게 물어 답을 받는다. */
+*{box-sizing:border-box}body{margin:0;background:#fbf6ea;color:#2b2418;font-family:"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+main{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#fff;border:1px solid #e3d6b8;border-radius:14px;padding:14px;margin-bottom:14px}
+.left{display:flex;align-items:center;gap:6px;font-size:14px;color:#6d6551;margin:0 0 10px;flex-wrap:wrap}
+.left i{width:11px;height:11px;border-radius:50%;background:#111;display:inline-block}.left i.u{background:#e3d6b8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.chips button{font:inherit;font-size:14px;border:1px solid #e3d6b8;background:#fff;color:#2b2418;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:#8a7f66}
+#log{display:grid;gap:10px}
+.q{justify-self:end;background:#111;color:#fff;border-radius:14px 14px 4px 14px;padding:9px 13px;max-width:85%;font-size:16px;line-height:1.6;white-space:pre-wrap}
+.a{background:#fff;border:1px solid #e3d6b8;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:16px;line-height:1.75;white-space:pre-wrap}
+.a.wait{color:#8a7f66}.a.err{border-color:#d9a99c;background:#fbefeb}
+form{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:10px}
+textarea{flex:1;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid #d8c9a3;border-radius:22px;background:#fff;color:#2b2418;resize:none;height:48px;line-height:1.5}
+textarea:focus-visible,button:focus-visible{outline:3px solid #0F6E56;outline-offset:2px}
+form button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:999px;background:#111;color:#fff;padding:0 20px;min-height:48px;cursor:pointer}
+form button:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:#8a7f66;line-height:1.6;text-align:center;margin:14px 0 0}
+</style>
+<script src="common.js?v=21" defer></script></head><body><main>
+<script src="menu-data.js?v=20261220"></script><script src="tools-head.js?v=20261118" data-k="docent"></script>
+<section class="card" aria-label="도슨트에게 묻기">
+  <p class="left" id="left" aria-live="polite">남은 질문을 확인하는 중…</p>
+  <div class="chips" id="chips"></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="f"><textarea id="t" maxlength="300" rows="1" placeholder="목가구에 대해 물어보세요" aria-label="질문"></textarea><button id="go" type="submit" disabled>묻기</button></form>
+</section>
+<p class="note">정대영 선생님 수업 노트와 원고, 『조선의 궤』, 논문·도록 해설에서 찾아 답합니다. 기기마다 하루 5번 물을 수 있고, 손님 전체 이용이 한 달 한도에 닿으면 그달은 쉬어 갑니다. 답은 자료를 바탕으로 한 안내이며 실물 감정을 대신하지 않습니다.</p>
+</main>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbyQoDpYNaIA034Inb2J-SaW5-dhstcZQBJWOug7FxJKnP-evddQtprYUontg5GlSvkyBA/exec';
+const DAY = 5, $ = id => document.getElementById(id);
+const SAMPLES = ['반닫이는 어떤 가구인가요?', '강화 반닫이는 어떻게 알아보나요?', '나주 반닫이의 특징', '장석은 무엇인가요?', '가구 이름은 어떻게 생겨났나요?'];
+let KB = null, left = null, closed = false, busy = false; const hist = [];
+const dev = (() => { try { let d = localStorage.getItem('mokgagu_dev'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').slice(0, 20); localStorage.setItem('mokgagu_dev', d); } return d; } catch (e) { return 'nostore' + Date.now(); } })();
+
+/* ---------- 자료 서고 찾기 (claude.ai 도슨트 core.js 의 searchDocs 와 같은 방식) ---------- */
+const grams = s => { s = String(s).toLowerCase().replace(/[^가-힣一-鿿a-z0-9]+/g, ' '); const m = new Map(); for (const w of s.split(' ')) { if (!w) continue; if (w.length === 1) { m.set(w, (m.get(w) || 0) + 1); continue; } for (let i = 0; i < w.length - 1; i++) { const g = w.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } } return m; };
+function kbIndex(data) { const df = new Map(); data.kb.forEach(c => { c.g = grams(c.x); c.len = c.x.length; for (const g of c.g.keys()) df.set(g, (df.get(g) || 0) + 1); }); const N = data.kb.length, avg = data.kb.reduce((a, c) => a + c.len, 0) / N; return { ...data, df, N, avg }; }
+const QSTOP = new Set('무엇 뭐예 예요 어떻 어떤 알려 려줘 주세 세요 대해 해서 인가 인지 있나 나요 니까 하는 이란 이라 라는 특징 설명 보나 나요 가요'.split(' '));
+function searchDocs(query, limit = 8) {
+  const q = [...grams(query).keys()].filter(g => !QSTOP.has(g)); if (!q.length) return [];
+  const words = String(query).split(/\s+/).map(w => w.replace(/[^가-힣一-鿿a-zA-Z0-9]/g, '')).filter(w => w.length >= 2);
+  const k1 = 1.2, b = .6, sc = [];
+  KB.kb.forEach((c, i) => { const s = KB.src[c.s]; let v = 0, hitn = 0;
+    for (const g of q) { const tf = c.g.get(g); if (!tf) continue; hitn++; const idf = Math.log(1 + (KB.N - KB.df.get(g) + .5) / (KB.df.get(g) + .5)); v += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * c.len / KB.avg)); }
+    if (!v) return; v *= .4 + hitn / q.length; for (const w of words) if (c.x.includes(w)) v *= 1.25; v *= s.w; sc.push([v, i]); });
+  sc.sort((a, b) => b[0] - a[0]); const per = {}, out = [], used = new Set(), top = sc.length ? sc[0][0] : 0;
+  const take = i => { const c = KB.kb[i]; if (used.has(i) || (per[c.s] || 0) >= 3) return; per[c.s] = (per[c.s] || 0) + 1; used.add(i); out.push({ source: KB.src[c.s].t, kind: KB.src[c.s].k, text: c.x }); };
+  for (const [v, i] of sc) { if (out.length >= 3) break; const k = KB.src[KB.kb[i].s].k; if ((k === '수업' || k === '선생님') && v >= top * .2) take(i); }
+  for (const [, i] of sc) { if (out.length >= limit) break; take(i); }
+  return out;
+}
+
+/* ---------- 화면 ---------- */
+function showLeft() {
+  const el = $('left');
+  if (closed) { el.textContent = '이번 달 손님용 도슨트는 쉬어 갑니다. 다음 달 1일에 다시 열립니다.'; }
+  else if (left === null) { el.textContent = '남은 질문을 확인하는 중…'; }
+  else { el.innerHTML = '오늘 남은 질문 ' + Array.from({ length: DAY }, (_, i) => '<i' + (i < left ? '' : ' class="u"') + '></i>').join('') + ' <b>' + left + '번</b>'; }
+  $('go').disabled = busy || closed || left === 0 || !KB || !$('t').value.trim();
+  if (left === 0 && !closed) el.innerHTML += ' · 오늘 질문은 모두 쓰셨습니다. 내일 다시 물어 주세요.';
+}
+function say(cls, text) { const d = document.createElement('div'); d.className = cls; d.textContent = text; $('log').appendChild(d); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return d; }
+const post = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
+const ERR = { day: '오늘 질문은 모두 쓰셨습니다. 내일 다시 물어 주세요.', month: '이번 달 손님용 도슨트는 쉬어 갑니다. 다음 달 1일에 다시 열립니다.', nokey: '도슨트가 아직 준비 중입니다. 조금 뒤에 다시 와 주세요.' };
+
+async function ask(q) {
+  q = q.trim(); if (!q || busy || !KB) return;
+  busy = true; $('t').value = ''; showLeft();
+  say('q', q); const w = say('a wait', '자료를 찾아 답을 쓰는 중…');
+  const ctx = searchDocs(hist.length ? hist[hist.length - 1].q + ' ' + q : q);
+  try {
+    const r = await post({ action: 'docent', dev, q, ctx, hist: hist.slice(-2) });
+    if (r && r.ok) { w.className = 'a'; w.textContent = r.a; hist.push({ q, a: r.a }); if (typeof r.left === 'number') left = r.left; }
+    else { w.className = 'a err'; w.textContent = ERR[r && r.err] || '답을 받지 못했습니다. 잠시 뒤에 다시 물어 주세요.'; if (r && r.err === 'day') left = 0; if (r && r.err === 'month') closed = true; }
+  } catch (e) { w.className = 'a err'; w.textContent = '연결이 끊겼습니다. 잠시 뒤에 다시 물어 주세요.'; }
+  busy = false; showLeft(); $('t').focus();
+}
+
+$('chips').innerHTML = SAMPLES.map(s => '<button type="button">' + s + '</button>').join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+$('f').addEventListener('submit', e => { e.preventDefault(); ask($('t').value); });
+$('t').addEventListener('input', showLeft);
+$('t').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('t').value); } });
+
+fetch('docent/kb.json?v=20261220').then(r => r.json()).then(d => { KB = kbIndex(d); showLeft(); }).catch(() => { $('left').textContent = '자료를 불러오지 못했습니다. 새로 고침해 주세요.'; });
+post({ action: 'dleft', dev }).then(r => { if (r && r.ok && typeof r.left === 'number') { left = r.left; closed = !!r.closed; } else left = DAY; showLeft(); }).catch(() => { left = DAY; showLeft(); });
+}
+</script>
+<script src="share.js" defer></script><script src="likes.js?v=20261115f" defer></script><script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
+</body></html>

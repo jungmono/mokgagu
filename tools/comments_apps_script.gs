@@ -3,6 +3,8 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v30: 손님용 목가구 도슨트 — doPost docent {q, dev, ctx}(누구나, 기기당 하루 5번·한 달 2천 원에서 멈춤) · dleft {dev}. Claude Haiku 5.5. 시트 '도슨트' 탭.
+ *      스크립트 속성 ANTHROPIC_KEY 에 API 키를 넣고 재배포한다(키는 화면·저장소에 나오지 않음).
  * v29: 거믄에게 한마디 — doPost say(누구나: 한마디·기물 정정 제보, 하루 200건·알림 메일) · sayread(가족만, 읽음 표시) · 읽기 says(가족만). 시트 '한마디' 탭. 재배포 필요.
  * v28: 손님 이용 현황 — action=usage(가족만, days=7|30|all). 화면 순위·머문 시간·신규/재방문·유입·기기·날짜별·요일×시간. 읽기만 한다. 재배포 필요.
  * v26: 손님 방문 지역 — action=geo(가족만, days=7|30|all). 고급 서비스 'Google Analytics Data API'(AnalyticsData)를 켜고
@@ -124,7 +126,8 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'json' }); }
   if (READ_POST_.indexOf(d.action) >= 0) return read_(d);   // 읽기는 잠그지 않는다
   const fam = isFam_(d.code);
-  if (d.action === 'aup') return auPost_(d, fam);   // 녹음 올리기는 시간이 걸려 다른 일을 막지 않게 잠그지 않는다
+  if (d.action === 'aup') return auPost_(d, fam);
+  if (d.action === 'docent' || d.action === 'dleft') return docentPost_(d);   // v30 — Claude 답을 기다리는 동안 다른 일을 막지 않게 따로 잠근다   // 녹음 올리기는 시간이 걸려 다른 일을 막지 않게 잠그지 않는다
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const sh = sheet_();
@@ -803,3 +806,73 @@ function sayNotify_(r) {
   } catch (x) { /* 메일이 안 가도 글은 이미 저장됨 */ }
 }
 function 한마디준비() { tab_(SAY_SHEET, SAY_HEAD); }
+
+
+/* ───────── v30 손님용 목가구 도슨트 ─────────
+ * 포털 docent.html 이 자료 서고(docent/kb.json)에서 질문에 맞는 문단을 찾아 보내면, 여기서 Claude Haiku 5.5에게 묻고 답을 돌려준다.
+ * 거믄·힌은 claude.ai 의 도슨트를 그대로 쓰고, 이 길은 손님·벗만 쓴다.
+ * 제한: 기기(dev)마다 하루 5번 · 손님 전체 비용이 한 달 2천 원에 닿으면 그달은 멈춤.
+ * 시트 '도슨트' 탭: time | dev | q | in | out | won | answer */
+const DOC_SHEET = '도슨트', DOC_HEAD = ['time', 'dev', 'q', 'in', 'out', 'won', 'answer'];
+const DOC_DAY = 5, DOC_MONTH_WON = 2000, DOC_WON_PER_USD = 1450;
+const DOC_MODEL = 'claude-haiku-5-5', DOC_USD_IN = 0.10, DOC_USD_OUT = 0.50;   // 100만 토큰당 달러
+const DOC_SYSTEM = [
+  '당신은 「조선의 목가구」 포털의 손님용 도슨트입니다. 조선 목가구(반닫이·궤·장·농·소반·문갑 등), 장석, 나무, 짜임, 지역 특징을 묻는 손님에게 답합니다.',
+  '- 반드시 함께 받은 <자료> 안의 내용으로만 답하세요. 자료에 없는 것은 "가진 자료에서는 찾지 못했습니다"라고 솔직히 말하고 지어내지 마세요.',
+  '- 자료 가운데 「수업」·「선생님」 갈래(정대영 선생님 말씀과 원고)를 가장 앞세우고, 논문·도록은 보탬으로 씁니다.',
+  '- 쉬운 우리말로 3~6문장, 필요하면 짧은 목록으로 답합니다. 한자는 꼭 필요할 때만 괄호에 넣습니다.',
+  '- 답 끝에 「출처: 자료 이름」을 한 줄로 적습니다(쓴 자료만).',
+  '- 목가구와 상관없는 부탁(숙제 대신 쓰기, 다른 주제 대화 등)은 정중히 사양합니다. 값을 매기거나 진위를 감정해 달라는 부탁은 사진만으로는 할 수 없다고 안내합니다.'
+].join('\n');
+
+function docentPost_(d) {
+  const dev = String(d.dev || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+  if (dev.length < 8) return out_({ ok: false, err: 'dev' });
+  const props = PropertiesService.getScriptProperties();
+  const mk = 'dwon_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMM');
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const sh = tab_(DOC_SHEET, DOC_HEAD);
+  const used = () => {
+    const n = sh.getLastRow(); if (n < 2) return 0;
+    const from = Math.max(2, n - 3000), v = sh.getRange(from, 1, n - from + 1, 2).getValues();
+    return v.filter(r => r[1] === dev && Utilities.formatDate(new Date(r[0]), 'Asia/Seoul', 'yyyy-MM-dd') === today).length;
+  };
+  const closed = () => Number(props.getProperty(mk) || 0) >= DOC_MONTH_WON;
+  if (d.action === 'dleft') return out_({ ok: true, left: Math.max(0, DOC_DAY - used()), day: DOC_DAY, closed: closed() });
+
+  const q = String(d.q || '').trim().slice(0, 300);
+  if (!q) return out_({ ok: false, err: 'q' });
+  const key = props.getProperty('ANTHROPIC_KEY'); if (!key) return out_({ ok: false, err: 'nokey' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000); let row;
+  try {   // 남은 횟수를 확인하고 한 칸을 먼저 잡아 둔다(동시에 여러 번 눌러도 5번을 넘지 않게)
+    if (closed()) return out_({ ok: false, err: 'month' });
+    if (used() >= DOC_DAY) return out_({ ok: false, err: 'day', left: 0 });
+    sh.appendRow([new Date().toISOString(), dev, q, '', '', '', '']); row = sh.getLastRow();
+  } finally { lock.releaseLock(); }
+  const undo = () => sh.getRange(row, 2).setValue(dev + '-오류');   // 실패한 질문은 횟수에서 뺀다
+
+  let ctx = Array.isArray(d.ctx) ? d.ctx.slice(0, 8) : [], room = 9000;
+  const docs = ctx.map((c, i) => {
+    const t = String(c.text || '').slice(0, Math.max(0, Math.min(2500, room))); room -= t.length;
+    return t ? '[' + (i + 1) + '] ' + String(c.source || '').slice(0, 80) + ' (' + String(c.kind || '').slice(0, 10) + ')\n' + t : '';
+  }).filter(Boolean).join('\n\n');
+  const hist = (Array.isArray(d.hist) ? d.hist.slice(-2) : []).map(h => '이전 질문: ' + String(h.q || '').slice(0, 200) + '\n이전 답: ' + String(h.a || '').slice(0, 600)).join('\n');
+  const body = { model: DOC_MODEL, max_tokens: 2000, output_config: { effort: 'low' }, system: DOC_SYSTEM,
+    messages: [{ role: 'user', content: (hist ? hist + '\n\n' : '') + '<자료>\n' + (docs || '(찾은 자료 없음)') + '\n</자료>\n\n질문: ' + q }] };
+  let res, j = {};
+  try {
+    res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21' }, payload: JSON.stringify(body) });
+    j = JSON.parse(res.getContentText() || '{}');
+  } catch (x) { undo(); return out_({ ok: false, err: 'api' }); }
+  if (res.getResponseCode() !== 200) { undo(); return out_({ ok: false, err: 'api', code: res.getResponseCode() }); }
+  const u = j.usage || {}, tin = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), tout = u.output_tokens || 0;
+  const won = Math.round((tin * DOC_USD_IN + tout * DOC_USD_OUT) / 1e6 * DOC_WON_PER_USD * 100) / 100;
+  const lock2 = LockService.getScriptLock(); lock2.waitLock(10000);
+  try { props.setProperty(mk, String(Math.round((Number(props.getProperty(mk) || 0) + won) * 100) / 100)); } finally { lock2.releaseLock(); }
+  let a = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  if (j.stop_reason === 'refusal' || !a) a = '이 질문에는 답하기 어렵습니다. 목가구에 관한 다른 질문을 해 주세요.';
+  sh.getRange(row, 4, 1, 4).setValues([[tin, tout, won, a.slice(0, 2000)]]);
+  return out_({ ok: true, a: a, left: Math.max(0, DOC_DAY - used()) });
+}
+function 도슨트준비() { tab_(DOC_SHEET, DOC_HEAD); Logger.log(PropertiesService.getScriptProperties().getProperty('ANTHROPIC_KEY') ? '키 있음' : '키 없음 — 프로젝트 설정 > 스크립트 속성에 ANTHROPIC_KEY 추가'); }
