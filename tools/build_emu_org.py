@@ -18,6 +18,14 @@ FIX = {'統營二層籠': '통영 이층농', '統營欌': '통영장', '二層�
        '龍木앞다지': '용목 반닫이', '雙囍반다지': '쌍희 반닫이', '螺鈿函': '나전함', '螺鈿長生文文匣': '나전 장생문 문갑',
        '木製三層饌卓': '삼층 찬탁', '竹張二層籠': '죽장 이층농'}
 FIX = {unicodedata.normalize('NFKC', k): v for k, v in FIX.items()}
+def body_size(sz):   # 「가로…, 세로…, 높이…, 가로…(서랍·뚜껑)…」처럼 부속 치수가 이어지면 처음 한 벌(본체)만 남긴다
+    out, seen = [], set()
+    for part in [x.strip() for x in (sz or '').split(',') if x.strip()]:
+        key = re.sub(r'[\d.\s]*(cm|mm|m)?$', '', part).strip()
+        if key in seen: break
+        seen.add(key); out.append(part)
+        if len(out) >= 2 and re.search(r'높이$', key): break   # 높이까지 나왔으면 본체 한 벌이 끝난 것
+    return ', '.join(out)
 def kind(n):
     if re.search(r'반닫이|반다지|앞다지|궤|살레', n): return 0
     if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', n) and not re.search(r'장$|농$', n): return 6
@@ -50,7 +58,7 @@ for it in items:
     if pre not in E_['prefs']: E_['prefs'].append(pre)
     if k not in orgs: orgs[k] = {'k': k, 'n': it['org'], 'rows': []}; E_['orgs'].append(orgs[k])
     orgs[k]['rows'].append([E_['names'].index(nm), E_['prefs'].index(pre), num, kind(nm)])
-    P[key] = [pid, int(it['lic']) if it.get('lic') else 4]; I[key] = [it.get('era', ''), it.get('wood', ''), it.get('size', '')]
+    P[key] = [pid, int(it['lic']) if it.get('lic') else 4]; I[key] = [it.get('era', ''), it.get('wood', ''), body_size(it.get('size', ''))]
     pids.add(pid); added[k] = added.get(k, 0) + 1
     im = ImageOps.exif_transpose(Image.open(os.path.join(raw, pid + '.jpg'))).convert('RGB')
     for out, L, q in ((os.path.join(PHOTOS, pid + '.jpg'), 2400, 82), ('thumbs/emu/%s.jpg' % pid, 520, 80)):
