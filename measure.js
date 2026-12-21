@@ -330,7 +330,7 @@
     return { host: dim.closest('dl'), name: nm.trim(), kind: kind, size: dim.textContent };
   }
   function ctxB() {   /* #d-info 형 (첫 화면·경매·박물관 15곳) */
-    var info = document.getElementById('d-info'); if (!info) return null;
+    var info = document.getElementById('d-info') || document.getElementById('v-info'); if (!info) return null;   /* v-info: 소장품 도록 */
     var h3 = info.querySelector('h3'), name = '';
     if (h3) { var c = h3.cloneNode(true); c.querySelectorAll('small').forEach(function (s) { s.remove(); }); name = c.textContent.trim(); }
     var size = null, kind = '', dts = info.querySelectorAll('dt');
@@ -340,6 +340,7 @@
       if (/^(종류|분류|기종)/.test(t)) kind += ' ' + dd.textContent;
     });
     var badge = info.querySelector('.badge, .cat'); if (badge) kind += ' ' + badge.textContent;
+    if (info.id === 'v-info' && info.firstElementChild) kind += ' ' + info.firstElementChild.textContent;
     return { host: info.querySelector('dl'), info: info, name: name, kind: kind, size: size };
   }
   function ctxNow() { return ctxA() || ctxB(); }
@@ -365,7 +366,7 @@
   var tm;
   function later() { clearTimeout(tm); tm = setTimeout(refresh, 0); }
   function start() {
-    var a = document.getElementById('dlg-dim'), b = document.getElementById('d-info');
+    var a = document.getElementById('dlg-dim'), b = document.getElementById('d-info') || document.getElementById('v-info');
     if (a) new MutationObserver(later).observe(a, { childList: true, characterData: true, subtree: true });
     if (b) new MutationObserver(function () { if (!b.querySelector('.mz-row')) later(); }).observe(b, { childList: true });
     if (a || b) later();
