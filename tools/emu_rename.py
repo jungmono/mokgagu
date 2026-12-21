@@ -4,7 +4,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def kind(n):   # tools/build_emu_org.py 와 같음
     if re.search(r'반닫이|반다지|앞다지|궤|살레', n): return 0
     if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', n) and not re.search(r'장$|농$', n): return 6
-    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상|고비|책장|책꽂이', n): return 3
+    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', n): return 3
     if re.search(r'농|籠|롱', n): return 2
     if re.search(r'장|欌', n): return 1
     if re.search(r'뒤주', n): return 5
