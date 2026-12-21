@@ -117,7 +117,7 @@
       fillTried = true;
       loadIdx().then(function () {
         var by = {}; (window.SEARCH || []).forEach(function (r) { by[r.b + '/' + r.pid] = r; });
-        var b = load().map(function (x) { var r = by[x.k]; if (r && !x.u) { x.u = (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg'); if (!x.n) x.n = r.name || ''; } return x; });
+        var b = load().map(function (x) { var r = by[x.k]; if (r && !x.u) { x.u = (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg'); if (!x.n) x.n = r.name || ''; } return x; });
         save(b); fillTried = false; if (!b.some(function (x) { return !x.u && x.k.indexOf('col/') !== 0; })) paint();
       });
     }
