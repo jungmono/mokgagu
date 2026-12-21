@@ -78,10 +78,32 @@ def _portal_licenses():
     return {v[0]: str(v[1]) for v in d.values() if isinstance(v, list) and len(v) > 1}
 
 
+PHOTOS = 'https://jungmono.github.io/mokgagu-photos/'
+_repo_ids = None
+
+
+def _photos_repo_ids():
+    """mokgagu-photos 저장소 thumbs/emu 에 받아 둔 사진 id 목록(공개자료 모음용으로 GitHub Actions가 받은 것)."""
+    global _repo_ids
+    if _repo_ids is None:
+        _repo_ids = set()
+        try:
+            s = session(); api = 'https://api.github.com/repos/jungmono/mokgagu-photos'
+            sha = next(x['sha'] for x in get(s, api + '/contents/thumbs').json() if x['name'] == 'emu')
+            _repo_ids = {x['path'][:-4] for x in get(s, f'{api}/git/trees/{sha}').json()['tree'] if x['path'].endswith('.jpg')}
+        except Exception:  # noqa: BLE001  사진 목록을 못 받아도 수집은 계속
+            pass
+    return _repo_ids
+
+
 def _local_photo(pid):
-    """포털이 이미 받아 둔 e뮤지엄 사진(thumbs/emu, mokgagu-photos)이 있으면 그것을 쓴다(e뮤지엄 사진은 바로 링크가 안 됨)."""
+    """포털이 받아 둔 e뮤지엄 사진이 있으면 그것을 쓴다(e뮤지엄 사진은 바로 링크가 안 됨).
+    포털 서가용은 이 저장소 thumbs/emu, 공개자료 모음용은 mokgagu-photos 의 thumbs/emu."""
+    full = PHOTOS + 'photos/emuseum/' + pid + '.jpg'
     if os.path.exists(os.path.join(ROOT, 'thumbs', 'emu', pid + '.jpg')):
-        return 'thumbs/emu/' + pid + '.jpg', 'https://jungmono.github.io/mokgagu-photos/photos/emuseum/' + pid + '.jpg'
+        return 'thumbs/emu/' + pid + '.jpg', full
+    if pid in _photos_repo_ids():
+        return PHOTOS + 'thumbs/emu/' + pid + '.jpg', full
     return None, None
 
 

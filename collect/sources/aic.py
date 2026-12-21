@@ -20,7 +20,7 @@ def collect(log=print):
                             museum='시카고 미술관', museum_en='Art Institute of Chicago', country='US', kind=o.get('artwork_type_title', ''),
                             classification=', '.join(o.get('classification_titles') or []), material=o.get('medium_display', ''),
                             period=o.get('date_display', ''), dimensions=o.get('dimensions', ''),
-                            image=f'https://www.artic.edu/iiif/2/{img}/full/400,/0/default.jpg' if img else None,
+                            image=f'https://www.artic.edu/iiif/2/{img}/full/843,/0/default.jpg' if img else None,
                             image_full=f'https://www.artic.edu/iiif/2/{img}/full/1686,/0/default.jpg' if img else None,
                             license=CC0, rights_note=o.get('credit_line', ''), url=f'https://www.artic.edu/artworks/{o["id"]}', search_term='Korea'))
         if page >= (d['pagination'].get('total_pages') or 1):
