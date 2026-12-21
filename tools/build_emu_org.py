@@ -18,6 +18,10 @@ FIX = {'統營二層籠': '통영 이층농', '統營欌': '통영장', '二層�
        '龍木앞다지': '용목 반닫이', '雙囍반다지': '쌍희 반닫이', '螺鈿函': '나전함', '螺鈿長生文文匣': '나전 장생문 문갑',
        '木製三層饌卓': '삼층 찬탁', '竹張二層籠': '죽장 이층농'}
 FIX = {unicodedata.normalize('NFKC', k): v for k, v in FIX.items()}
+FIX.update({'농 (2층장)': '이층농', '경상이층농': '이층농', '이농층': '이층농', '이층 책 반닫이': '이층 책반닫이'})
+def NORM(n):   # 층수 표기 통일(MONO 2026-12-21): 2층→이층, 삼층→3층, 사층→4층, 「이층 농」→「이층농」
+    n = re.sub(r'(?<![0-9])2층', '이층', n).replace('삼층', '3층').replace('사층', '4층')
+    return re.sub(r'(이|\d)층\s+(?=\S)', r'\1층', n).replace('이층롱', '이층농')
 def body_size(sz):   # 「가로…, 세로…, 높이…, 가로…(서랍·뚜껑)…」처럼 부속 치수가 이어지면 처음 한 벌(본체)만 남긴다
     out, seen = [], set()
     for part in [x.strip() for x in (sz or '').split(',') if x.strip()]:
@@ -26,13 +30,15 @@ def body_size(sz):   # 「가로…, 세로…, 높이…, 가로…(서랍·뚜
         seen.add(key); out.append(part)
         if len(out) >= 2 and re.search(r'높이$', key): break   # 높이까지 나왔으면 본체 한 벌이 끝난 것
     return ', '.join(out)
-def kind(n):
-    if re.search(r'반닫이|반다지|앞다지|궤|살레', n): return 0
-    if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', n) and not re.search(r'장$|농$', n): return 6
-    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', n): return 3
-    if re.search(r'농|籠|롱', n): return 2
-    if re.search(r'장|欌', n): return 1
-    if re.search(r'뒤주', n): return 5
+def kind(n):   # 괄호 속 설명은 빼고 본다. 끝이 농이면 농(문갑이층농 등)
+    b = re.sub(r'\s*\(.*?\)', '', n)
+    if re.search(r'반닫이|반다지|앞다지|궤|괘|살레', b): return 0
+    if re.search(r'(농|籠|롱)$', b): return 2
+    if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', b) and not re.search(r'장$', b): return 6
+    if re.search(r'서안|문갑|탁자|책탁|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', b): return 3
+    if re.search(r'농|籠|롱', b): return 2
+    if re.search(r'장|欌', b): return 1
+    if re.search(r'뒤주', b): return 5
     return 7
 J = lambda f, v: json.loads(subprocess.run(['node', '-e', "global.window={};new Function('window',require('fs').readFileSync('%s','utf8'))(window);process.stdout.write(JSON.stringify(window.%s))" % (f, v)], capture_output=True, text=True).stdout)
 E_ = J('emuseum-data.js', 'EMU'); P = J('emu-photos.js', 'EMU_PH'); I = J('emu-info.js', 'EMU_INFO')
@@ -53,7 +59,7 @@ for it in items:
     pre = pre0 if mine or (used.get(pre0) == {k} and len(pre0) > 2) else s + pre0
     key = pre + ' ' + num
     if key in P: print('중복 키', key, k); continue
-    nm = FIX.get(unicodedata.normalize('NFKC', it['nm']), it['nm'])
+    nm = NORM(FIX.get(unicodedata.normalize('NFKC', it['nm']), it['nm']))
     if nm not in E_['names']: E_['names'].append(nm)
     if pre not in E_['prefs']: E_['prefs'].append(pre)
     if k not in orgs: orgs[k] = {'k': k, 'n': it['org'], 'rows': []}; E_['orgs'].append(orgs[k])
