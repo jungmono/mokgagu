@@ -21,7 +21,8 @@ FIX = {unicodedata.normalize('NFKC', k): v for k, v in FIX.items()}
 FIX.update({'농 (2층장)': '이층농', '경상이층농': '이층농', '이농층': '이층농', '이층 책 반닫이': '이층 책반닫이'})
 def NORM(n):   # 층수 표기 통일(MONO 2026-12-21): 2층→이층, 삼층→3층, 사층→4층, 「이층 농」→「이층농」
     n = re.sub(r'(?<![0-9])2층', '이층', n).replace('삼층', '3층').replace('사층', '4층')
-    return re.sub(r'(이|\d)층\s+(?=\S)', r'\1층', n).replace('이층롱', '이층농')
+    n = re.sub(r'(이|\d)층\s+(?=\S)', r'\1층', n).replace('이층롱', '이층농')
+    return re.sub(r'([가-힣])\s+(반닫이|반다지)', r'\1\2', n)   # 지역 반닫이는 고유명사라 붙여 씀(MONO 2026-12-21): 영광반닫이·강화도반닫이
 def body_size(sz):   # 「가로…, 세로…, 높이…, 가로…(서랍·뚜껑)…」처럼 부속 치수가 이어지면 처음 한 벌(본체)만 남긴다
     out, seen = [], set()
     for part in [x.strip() for x in (sz or '').split(',') if x.strip()]:
