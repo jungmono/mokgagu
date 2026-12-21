@@ -20,18 +20,25 @@ jobs:
     timeout-minutes: 300
     steps:
       - name: 말일인지 확인(예약 실행일 때만)
-        if: github.event_name == 'schedule'
-        run: '[ "$(date -u -d tomorrow +%d)" = "01" ] || { echo "말일 아님"; exit 78; }'
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+        id: d
+        run: |
+          if [ "${{ github.event_name }}" != schedule ] || [ "$(date -u -d tomorrow +%d)" = 01 ]; then echo run=true >> "$GITHUB_OUTPUT"; else echo run=false >> "$GITHUB_OUTPUT"; fi
+      - if: steps.d.outputs.run == 'true'
+        uses: actions/checkout@v4
+      - if: steps.d.outputs.run == 'true'
+        uses: actions/setup-python@v5
         with: {python-version: '3.12', cache: pip, cache-dependency-path: collect/requirements.txt}
-      - run: pip install -r collect/requirements.txt
-      - name: 수집
+      - if: steps.d.outputs.run == 'true'
+        run: pip install -r collect/requirements.txt
+      - if: steps.d.outputs.run == 'true'
+        name: 수집
         env:
           SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           EMUSEUM_API_KEY: ${{ secrets.EMUSEUM_API_KEY }}
-        run: python -m collect.run ${{ github.event.inputs.sources }}
-      - name: PR 만들기
+          SOURCES: ${{ github.event.inputs.sources }}
+        run: python -m collect.run $SOURCES
+      - if: steps.d.outputs.run == 'true'
+        name: PR 만들기
         uses: peter-evans/create-pull-request@v6
         with:
           branch: data/museums-auto
