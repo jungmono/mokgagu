@@ -41,12 +41,12 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,40px);letter-spacin
 .note{font-size:13px;color:#8a7f66;margin-top:14px;line-height:1.6;text-align:center}
 </style>
 <script src="common.js?v=21" defer></script></head><body><main>
-<script src="menu-data.js?v=20261217"></script><script src="tools-head.js?v=20261118" data-k="quiz"></script>
+<script src="menu-data.js?v=20261221"></script><script src="tools-head.js?v=20261118" data-k="quiz"></script>
 <div class="card" id="box"><p style="text-align:center;color:#6d6551">문제를 준비하는 중…</p></div>
 <div class="card rk" id="rank"><h3>순위표</h3><div class="tabs" id="rtabs"><button type="button" data-t="sum" class="on">누적</button><button type="button" data-t="best">최고점</button><button type="button" data-t="month">이번 달</button></div><div id="rbody"><p class="empty">순위표를 불러오는 중…</p></div><p class="note" style="margin-top:8px">같은 이름은 판이 쌓일수록 합산돼요.</p></div>
 <p class="note">사진은 도록 원본 사진을 불러오며, 안 되면 작은 사진으로 바꿔요. 이름에 지역이 적힌 반닫이만 문제로 나와요.</p>
 </main>
-<script src="bandaji-idx.js?v=20261213d"></script>
+<script src="bandaji-idx.js?v=20261221"></script>
 <script>
 /* 순위표 — 거믄·힌은 「누구세요?」에서 고른 대로, 벗은 이름을 적는다. 시트 '퀴즈순위' 탭(누적=맞힌 수 합계). */
 window.RK = (function () {
@@ -134,7 +134,7 @@ window.RK = (function () {
   const byReg = {}; pool.forEach((r) => { const g = regOf(r); (byReg[g] = byReg[g] || []).push(r); });
   const regs = Object.keys(byReg).filter((g) => byReg[g].length >= 3);
   const usable = pool.filter((r) => regs.includes(regOf(r)));
-  const EMU5 = { nfm: 1, gjfolk: 1, dgu: 1, yecheon: 1, sokcho: 1, miribeol: 1, andong: 1, jeonjudae: 1, busancity: 1, wonjuemu: 1, sangju: 1, gimhae: 1, namgaram: 1, bupyeong: 1, gyeongun: 1, tongyeong: 1, ulsan: 1, snu: 1, cheonan: 1, dolmun: 1, gwangju: 1 };
+  const EMU5 = { nfm: 1, gjfolk: 1, dgu: 1, yecheon: 1, sokcho: 1, miribeol: 1, andong: 1, jeonjudae: 1, busancity: 1, wonjuemu: 1, sangju: 1, gimhae: 1, namgaram: 1, bupyeong: 1, gyeongun: 1, tongyeong: 1, ulsan: 1, snu: 1, cheonan: 1, dolmun: 1, gwangju: 1, gbforest: 1, sooltema: 1, jnagri: 1, busanpo: 1, jejufolk: 1, nmdaegu: 1, songpa: 1, hwaseong: 1, cwfolk: 1, chuncheon: 1, samcheok: 1, sosu: 1, nmjeonju: 1, hanbat: 1, ojukheon: 1, nmjeju: 1, dgcity: 1, daegwallyeong: 1, eunpyeong: 1, haenyeo: 1, unjoru: 1, jeonjuhist: 1, dgmodern: 1, hanlim: 1, cheongsong: 1, yeungnam: 1, sookmyung: 1, dgedu: 1, yeongcheon: 1, changnyeong: 1, ghfolk: 1, masan: 1, miryang: 1, nmjinju: 1 };
   const tu = (r) => EMU5[r.b] ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg';
   const hi = (r) => 'https://jungmono.github.io/mokgagu-photos/photos/' + (EMU5[r.b] ? 'emuseum' : r.b) + '/' + encodeURIComponent(r.pid) + '.jpg';   /* 큰 원본(저장소 mokgagu-photos), 안 되면 작은 사진 */
   /* 다음 문제 사진을 미리 받아 둔다 */

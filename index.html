@@ -294,8 +294,8 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   </footer>
 </div>
 
-<script src="menu-data.js?v=20261217"></script>
-<script src="books.js?v=1"></script>
+<script src="menu-data.js?v=20261221"></script>
+<script src="books.js?v=20261221"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -340,7 +340,7 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.19';
+const SITE_UPDATED='2026.12.21';
 document.getElementById('updated').textContent = fmt(SITE_UPDATED > latest.added ? SITE_UPDATED : latest.added) + '.';
 
 const grid = document.getElementById('grid');
@@ -437,7 +437,7 @@ const PROV = /(경기|강원|충청|전라|경상|황해|평안|함경|제주)(�
 const norm = (s) => s.toLowerCase().replace(/\s+/g, '').replace(PROV, '$1$2');
 const ORDER = DASHBOARDS.map((d) => d.path);
 /* e뮤지엄 서가 5곳: 사진은 photos/emuseum/<pid>.jpg, 작은 사진은 thumbs/emu/<pid>.jpg, 좋아요·이야기는 emuseum/<pid> */
-const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju'];
+const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju'];
 const thOf = (r) => EMUB.includes(r.b) ? `thumbs/emu/${r.pid}.jpg` : `thumbs/${r.b}/${r.n}.jpg`;
 const cidOf = (r) => (EMUB.includes(r.b) ? 'emuseum' : r.b) + '/' + r.pid;
 const TITLE = Object.fromEntries(DASHBOARDS.map((d) => [d.path, d.title]));
@@ -452,7 +452,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=20261213h'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=20261221'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
