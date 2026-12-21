@@ -396,7 +396,7 @@ function buildTools() {
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
 const SHORT = window.MOKGAGU_SHORT;
-const MREG = {}; [['국립', 'nmk nfm gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram gyeongun tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
+const MREG = {}; [['국립', 'nmk nfm gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
 const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '기타'], mRegOf = (path) => MREG[path] || '기타';
 let MINI_SORT = 'n'; const MINI_MORE = {}, MINI_TOP = 8;
 function miniHtml(k, L) {
