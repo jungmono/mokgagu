@@ -1,0 +1,81 @@
+{
+ "updated": "2026-12-21",
+ "count": 122,
+ "sources": [
+  {
+   "source": "aic",
+   "name": "Art Institute of Chicago API",
+   "file": "aic.json",
+   "updated": "2026-12-21",
+   "count": 1,
+   "license": "CC0 (is_public_domain)",
+   "note": "원산지 한국 중 가구·목칠공예",
+   "museums": {
+    "시카고 미술관": 1
+   }
+  },
+  {
+   "source": "cleveland",
+   "name": "Cleveland Museum of Art Open Access",
+   "file": "cleveland.json",
+   "updated": "2026-12-21",
+   "count": 10,
+   "license": "CC0 (share_license_status)",
+   "note": "한국미술부 중 가구·목칠공예",
+   "museums": {
+    "클리블랜드 미술관": 10
+   }
+  },
+  {
+   "source": "khs",
+   "name": "국가유산청 국가유산 검색 OpenAPI",
+   "file": "khs.json",
+   "updated": "2026-12-21",
+   "count": 36,
+   "license": "응답에 공공누리 표시 없음 — 출처만 표시",
+   "note": "지정 문화유산 중 목가구·함·궤 (한국 안에서만 접속됨)",
+   "museums": {
+    "": 15,
+    "경기도박물관": 2,
+    "국립고궁박물관": 3,
+    "국립중앙박물관": 1,
+    "국립청주박물관": 1,
+    "국립해양박물관": 2,
+    "대한불교조계종 망월사": 1,
+    "대한불교조계종 옥천사": 1,
+    "동아대학교": 1,
+    "서울역사박물관": 1,
+    "수원시": 1,
+    "시립박물관(부산박물관)": 3,
+    "운흥사": 1,
+    "천안박물관": 1,
+    "한국학중앙연구원": 1,
+    "해인사성보박물관": 1
+   }
+  },
+  {
+   "source": "met",
+   "name": "The Met Open Access",
+   "file": "met.json",
+   "updated": "2026-12-21",
+   "count": 23,
+   "license": "CC0 (isPublicDomain)",
+   "note": "아시아 미술부 한국 자료 중 가구·목칠공예",
+   "museums": {
+    "메트로폴리탄 미술관": 23
+   }
+  },
+  {
+   "source": "vam",
+   "name": "V&A Collections API",
+   "file": "vam.json",
+   "updated": "2026-12-21",
+   "count": 52,
+   "license": "V&A 이용약관(비상업) — CC0 아님",
+   "note": "장소 Korea 중 가구·목칠공예",
+   "museums": {
+    "빅토리아 앤드 앨버트 박물관": 52
+   }
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+"""공통 스키마·HTTP·중복 제거·저장."""
+import datetime, hashlib, json, os, re, time
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data', 'museums')
+CACHE = os.path.join(ROOT, 'data', 'museums', '_cache')
+TODAY = datetime.date.today().isoformat()
+UA = 'mokgagu-collector/1.0 (+https://jungmono.github.io/mokgagu/)'
+
+# 라이선스 — 원문에 적힌 것만 넣는다(공공누리 유형이 원문에 없으면 code=None, 출처만 남김)
+KOGL = {
+    '1': ('KOGL-1', '공공누리 제1유형(출처표시)', 'https://www.kogl.or.kr/info/licenseType1.do'),
+    '2': ('KOGL-2', '공공누리 제2유형(출처표시·상업적 이용금지)', 'https://www.kogl.or.kr/info/licenseType2.do'),
+    '3': ('KOGL-3', '공공누리 제3유형(출처표시·변경금지)', 'https://www.kogl.or.kr/info/licenseType3.do'),
+    '4': ('KOGL-4', '공공누리 제4유형(출처표시·상업적 이용금지·변경금지)', 'https://www.kogl.or.kr/info/licenseType4.do'),
+}
+CC0 = {'code': 'CC0', 'label': 'CC0 1.0 (퍼블릭 도메인)', 'url': 'https://creativecommons.org/publicdomain/zero/1.0/'}
+
+
+def kogl(n):
+    n = str(n or '').strip()
+    if n in KOGL:
+        c, l, u = KOGL[n]
+        return {'code': c, 'label': l, 'url': u}
+    return {'code': None, 'label': '이용조건 원문 확인(공공누리 표시 없음)', 'url': None}
+
+
+def session():
+    s = requests.Session()
+    s.headers['User-Agent'] = UA
+    return s
+
+
+def get(s, url, tries=4, wait=2.0, **kw):
+    """재시도(점점 길게 쉼)하는 GET. 실패하면 마지막 예외를 올린다."""
+    kw.setdefault('timeout', 60)
+    err = None
+    for i in range(tries):
+        try:
+            r = s.get(url, **kw)
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise requests.HTTPError(f'{r.status_code} {url}')
+            if 400 <= r.status_code < 500:
+                r.raise_for_status()  # 404 등은 다시 해도 같음 — 바로 올림
+            r.raise_for_status()
+            return r
+        except requests.HTTPError as e:
+            if e.response is not None and 400 <= e.response.status_code < 500 and e.response.status_code != 429:
+                raise
+            err = e
+            time.sleep(wait * (2 ** i))
+        except Exception as e:  # noqa: BLE001 — 네트워크 오류는 모두 다시 시도
+            err = e
+            time.sleep(wait * (2 ** i))
+    raise err
+
+
+def clean(s, n=None):
+    s = re.sub(r'<[^>]+>', ' ', str(s or ''))
+    s = re.sub(r'&nbsp;|&#160;', ' ', s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s[:n].rstrip() + '…' if n and len(s) > n else s
+
+
+def item(**kw):
+    """공통 스키마 한 점. 빠진 칸은 None/빈칸으로 채운다(schema.json 참고)."""
+    base = dict(uid=None, source=None, inst_code=None, object_id=None, accession_no='', title='', title_alt='',
+                museum='', museum_en='', country='', kind='', classification='', material='', period='',
+                dimensions='', description='', image=None, image_full=None,
+                license={'code': None, 'label': '', 'url': None}, rights_note='', url='', search_term='',
+                collected_at=TODAY)
+    base.update(kw)
+    base['inst_code'] = str(base['inst_code'] or base['source'])
+    base['object_id'] = str(base['object_id'])
+    base['uid'] = f"{base['inst_code']}:{base['object_id']}"
+    return base
+
+
+def norm_no(s):
+    return re.sub(r'[\s\-_.:]+', '', str(s or '')).lower().lstrip('0')
+
+
+def dedupe(items):
+    """기관코드+유물번호(uid)로 1차, 박물관 이름+소장품번호로 2차 중복 제거. 먼저 온 것을 두고 빈 칸만 보탠다."""
+    by_uid, by_acc, out = {}, {}, []
+    for it in items:
+        k2 = (re.sub(r'\s+', '', it.get('museum') or ''), norm_no(it.get('accession_no'))) if it.get('accession_no') else None
+        keep = by_uid.get(it['uid']) or (by_acc.get(k2) if k2 else None)
+        if keep:
+            for f, v in it.items():
+                if v and not keep.get(f):
+                    keep[f] = v
+            terms = set(filter(None, (keep.get('search_term') or '').split(','))) | set(filter(None, (it.get('search_term') or '').split(',')))
+            keep['search_term'] = ','.join(sorted(terms))
+            continue
+        by_uid[it['uid']] = it
+        if k2:
+            by_acc[k2] = it
+        out.append(it)
+    return out
+
+
+def load_cache(name):
+    p = os.path.join(CACHE, name + '.json')
+    return json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
+
+
+def save_cache(name, d):
+    os.makedirs(CACHE, exist_ok=True)
+    json.dump(d, open(os.path.join(CACHE, name + '.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+
+
+def write_source(src, items, meta):
+    """data/museums/<src>.json 저장. 받기에 실패해 0점이면 이전 파일을 지우지 않는다."""
+    os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, src + '.json')
+    if not items and os.path.exists(p):
+        print(f'[{src}] 0점 — 이전 파일 유지')
+        return False
+    items = sorted(dedupe(items), key=lambda x: (x['museum'], x['kind'], x['title'], x['uid']))
+    doc = dict(source=src, updated=TODAY, count=len(items), **meta, items=items)
+    json.dump(doc, open(p, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'[{src}] {len(items)}점 → {os.path.relpath(p, ROOT)}')
+    return True
+
+
+def build_index():
+    """소스 파일을 모아 index.json(목록·기관별 수)과 all.json(전체 중복 제거)을 만든다."""
+    srcs, alls = [], []
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith('.json') or f in ('index.json', 'all.json'):
+            continue
+        d = json.load(open(os.path.join(OUT, f), encoding='utf8'))
+        museums = {}
+        for it in d['items']:
+            museums[it['museum']] = museums.get(it['museum'], 0) + 1
+        srcs.append(dict(source=d['source'], name=d.get('name'), file=f, updated=d['updated'], count=d['count'],
+                         license=d.get('license'), note=d.get('note', ''), museums=museums))
+        alls += d['items']
+    alls = dedupe(alls)
+    json.dump(dict(updated=TODAY, count=len(alls), sources=srcs), open(os.path.join(OUT, 'index.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    json.dump(dict(updated=TODAY, count=len(alls), items=alls), open(os.path.join(OUT, 'all.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'[index] 소스 {len(srcs)}곳, 중복 제거 뒤 {len(alls)}점')
