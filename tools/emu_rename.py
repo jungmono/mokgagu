@@ -1,13 +1,15 @@
 """기물 이야기에서 읽은 이름으로 e뮤지엄 기물 이름을 바꾼다(종류도 새 이름에 맞춰 build_emu_org.kind 로 다시 정함). 쓰는 법: python3 tools/emu_rename.py PID=새이름 ...  (뒤에 add_search_emu.py 를 돌린다)"""
 import json, subprocess, sys, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-def kind(n):   # tools/build_emu_org.py 와 같음
-    if re.search(r'반닫이|반다지|앞다지|궤|살레', n): return 0
-    if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', n) and not re.search(r'장$|농$', n): return 6
-    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', n): return 3
-    if re.search(r'농|籠|롱', n): return 2
-    if re.search(r'장|欌', n): return 1
-    if re.search(r'뒤주', n): return 5
+def kind(n):   # 괄호 속 설명은 빼고 본다. 끝이 농이면 농(문갑이층농 등)
+    b = re.sub(r'\s*\(.*?\)', '', n)
+    if re.search(r'반닫이|반다지|앞다지|궤|괘|살레', b): return 0
+    if re.search(r'(농|籠|롱)$', b): return 2
+    if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', b) and not re.search(r'장$', b): return 6
+    if re.search(r'서안|문갑|탁자|책탁|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', b): return 3
+    if re.search(r'농|籠|롱', b): return 2
+    if re.search(r'장|欌', b): return 1
+    if re.search(r'뒤주', b): return 5
     return 7
 src = open('emuseum-data.js', encoding='utf8').read(); i = src.index('window.EMU=')
 J = lambda f, v: json.loads(subprocess.run(['node', '-e', "global.window={};new Function('window',require('fs').readFileSync('%s','utf8'))(window);process.stdout.write(JSON.stringify(window.%s))" % (f, v)], capture_output=True, text=True).stdout)
