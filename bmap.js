@@ -1,7 +1,7 @@
 /* 선생님 손지도 위에 꽂는 지역별 반닫이 지도.  window.MOKGAGU_BMAP.mount(el) */
 (function () {
   /* e뮤지엄 서가 5곳 사진은 thumbs/emu/<pid>.jpg · photos/emuseum/<pid>.jpg */
-  const EMU5 = { nfm: 1, gjfolk: 1, dgu: 1, yecheon: 1, sokcho: 1, miribeol: 1, andong: 1, jeonjudae: 1, busancity: 1, wonjuemu: 1, sangju: 1, gimhae: 1, namgaram: 1, bupyeong: 1, gyeongun: 1, tongyeong: 1, ulsan: 1, snu: 1, cheonan: 1, dolmun: 1, gwangju: 1 };
+  const EMU5 = { nfm: 1, gjfolk: 1, dgu: 1, yecheon: 1, sokcho: 1, miribeol: 1, andong: 1, jeonjudae: 1, busancity: 1, wonjuemu: 1, sangju: 1, gimhae: 1, namgaram: 1, bupyeong: 1, gyeongun: 1, tongyeong: 1, ulsan: 1, snu: 1, cheonan: 1, dolmun: 1, gwangju: 1, gbforest: 1, sooltema: 1, jnagri: 1, busanpo: 1, jejufolk: 1, nmdaegu: 1, songpa: 1, hwaseong: 1, cwfolk: 1, chuncheon: 1, samcheok: 1, sosu: 1, nmjeonju: 1, hanbat: 1, ojukheon: 1, nmjeju: 1, dgcity: 1, daegwallyeong: 1, eunpyeong: 1, haenyeo: 1, unjoru: 1, jeonjuhist: 1, dgmodern: 1, hanlim: 1, cheongsong: 1, yeungnam: 1, sookmyung: 1, dgedu: 1, yeongcheon: 1, changnyeong: 1, ghfolk: 1, masan: 1, miryang: 1, nmjinju: 1 };
   const KEY = (window.MOKGAGU_KAKAO_KEY || 'c9f47b5a6780c5bb506586cda58fab6e');   // 카카오 JavaScript 키(도메인 jungmono.github.io 에만 허용됨)
   const LS = 'mokgagu_bmap_desc_v1';
   const S1 = '조선후기 경상도·전라도 반닫이 비교 연구', S2 = '반닫이 장석문양의 상징적 의미(경상도)', S3 = '선의 미감 목가구', S4 = '목가구의 미감 선·선·선';
