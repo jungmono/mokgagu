@@ -3,18 +3,25 @@ items.json = [{k, org, pid, no, nm, era, wood, size, lic}, ...]  (e뮤지엄 상
  · 소장품번호(no)의 앞말이 다른 기관과 겹치면(구입·기증·민속 등) 기관 짧은 이름을 앞에 붙여 키가 겹치지 않게 한다.
  · 이미 있는 기관(k)이면 그 서가에 없는 기물만 보탠다.
 emuseum-data.js·emu-photos.js·emu-info.js 에 보태고, 큰 사진(mokgagu-photos)과 썸네일(thumbs/emu)을 만든다."""
-import json, subprocess, sys, os, re
+import json, subprocess, sys, os, re, unicodedata
 from PIL import Image, ImageOps
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 items = json.load(open(sys.argv[1], encoding='utf8')); raw = sys.argv[2]
 PHOTOS = os.path.join(os.path.dirname(ROOT), 'mokgagu-photos', 'photos', 'emuseum')
 SHORT = lambda org: re.sub(r'(박물관|역사관|민속관|전시관|유물전시관)$', '', org).replace('강릉시 ', '').replace('구례군립', '구례').replace('대학교', '대')
-FIX = {'統營二層籠': '통영 이층농', '統營欌': '통영장', '二層籠': '이층농'}
+FIX = {'統營二層籠': '통영 이층농', '統營欌': '통영장', '二層籠': '이층농',   # 한자 이름 → 한글(MONO 2026-12-21: 한자로 남기지 않음)
+       '삼함(三函)': '삼함', '欌': '장', '찬장(饌欌)': '찬장', '書案': '서안', '衣桁': '횃대', '螺鈿玳瑁漆蓮唐草文箱子': '나전 대모 연당초문 상자',
+       '螺鈿漆花鳥竹文函': '나전 화조죽문 함', '文匣': '문갑', '三層欌': '삼층장', '慶尙道二層籠': '경상도 이층농', '墨柹木三層籠': '먹감나무 삼층농',
+       '高飛': '고비', '竹張三層籠': '죽장 삼층농', '木製二層饌卓': '이층 찬탁', '千眼廚': '가께수리', '蓮花蝙蝠衣巨里欌': '의걸이장',
+       '紅漆禮裝函': '홍칠 예장함', '螺鈿漆花鳥竹蟲文硯床': '나전 화조죽충문 연상', '雙龍二層의걸이 欌': '쌍룡 이층 의걸이장',
+       '龍木앞다지': '용목 반닫이', '雙囍반다지': '쌍희 반닫이', '螺鈿函': '나전함', '螺鈿長生文文匣': '나전 장생문 문갑',
+       '木製三層饌卓': '삼층 찬탁', '竹張二層籠': '죽장 이층농'}
+FIX = {unicodedata.normalize('NFKC', k): v for k, v in FIX.items()}
 def kind(n):
     if re.search(r'반닫이|반다지|앞다지|궤|살레', n): return 0
     if re.search(r'함|합|상자|연상|연갑|고리짝|필함|가께수리|각게수리', n) and not re.search(r'장$|농$', n): return 6
-    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상|고비|책장|책꽂이', n): return 3
+    if re.search(r'서안|문갑|탁자|서탁|찬탁|책상|경상(?!도)|고비|책장|책꽂이', n): return 3
     if re.search(r'농|籠|롱', n): return 2
     if re.search(r'장|欌', n): return 1
     if re.search(r'뒤주', n): return 5
@@ -38,7 +45,7 @@ for it in items:
     pre = pre0 if mine or (used.get(pre0) == {k} and len(pre0) > 2) else s + pre0
     key = pre + ' ' + num
     if key in P: print('중복 키', key, k); continue
-    nm = FIX.get(it['nm'], it['nm'])
+    nm = FIX.get(unicodedata.normalize('NFKC', it['nm']), it['nm'])
     if nm not in E_['names']: E_['names'].append(nm)
     if pre not in E_['prefs']: E_['prefs'].append(pre)
     if k not in orgs: orgs[k] = {'k': k, 'n': it['org'], 'rows': []}; E_['orgs'].append(orgs[k])
