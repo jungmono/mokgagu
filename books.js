@@ -94,4 +94,5 @@ window.MOKGAGU_BOOKS = [
   { path: 'nmjinju', title: '국립진주박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 12점', items: 12, icon: 'yakjang', tone: 'hwang', added: '2026-12-21', group: 'museum' },
   { path: 'daegwallyeong', title: '대관령박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 25점', items: 25, icon: 'ham', tone: 'jjok', added: '2026-12-21', group: 'museum' },
   { path: 'yeongcheon', title: '영천역사박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 14점', items: 14, icon: 'takja', tone: 'jaju', added: '2026-12-21', group: 'museum' },
+  { path: 'onyang', title: '온양민속박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 52점', items: 52, icon: 'ham', tone: 'cheong', added: '2026-12-21', group: 'museum' },
 ];

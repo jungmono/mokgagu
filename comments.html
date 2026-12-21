@@ -75,7 +75,7 @@ select{font:inherit;font-size:13px;border:1px solid #d9d4cc;border-radius:8px;pa
   <div class="count" id="count"></div>
   <div class="list" id="list"><p class="empty">불러오는 중…</p></div>
 </div>
-<script src="books.js?v=202612211025"></script><script src="site.js"></script>
+<script src="books.js?v=202612211049"></script><script src="site.js"></script>
 <script src="comments.js?v=20261213"></script>
 <script>
 (function () {
@@ -113,7 +113,7 @@ select{font:inherit;font-size:13px;border:1px solid #d9d4cc;border-radius:8px;pa
     var cls = c.author === '거믄' ? 'g' : c.author === '힌' ? 'h' : 'o';
     var label = c.author === '벗' ? (c.name ? '벗 · ' + c.name : '벗') : c.author;
     var pub = C.isPub(c), fam = c.author === '거믄' || c.author === '힌';
-    var ph = r.t ? '<img loading="lazy" src="' + (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg') + '" alt="">' : '<span>사진 없음</span>';
+    var ph = r.t ? '<img loading="lazy" src="' + (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg') + '" alt="">' : '<span>사진 없음</span>';
     var acts = '';
     if (editing === c.id) {
       return '<div class="cl-card editing' + (pub ? '' : ' priv') + '" data-cid="' + C.esc(c.cid) + '" data-no-star="1">' +
