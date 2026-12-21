@@ -224,15 +224,15 @@
   }, { passive: true });
 })();
 
-/* 터치패드 두 손가락 벌리기·오므리기(Ctrl+휠) = 이 페이지만 확대·축소, 더블클릭 = 어디서든 원래 크기로 (2026-10-29)
-   브라우저 자체 확대는 코드로 되돌릴 수 없어서, 이 페이지 안에서 직접 확대를 처리하고
-   이미 브라우저 확대가 걸려 있으면 반대로 줄여서 보이는 크기를 100%로 맞춘다. */
+/* 터치패드 두 손가락 벌리기·오므리기(Ctrl+휠) = 이 페이지만 확대(1~3배), 더블클릭 = 원래 크기로 (2026-10-29, 2026-12-21 고침)
+   브라우저 자체 확대(Ctrl + +/-)는 건드리지 않는다. */
 (function () {
   if (window.MOKGAGU_PZ) return; window.MOKGAGU_PZ = 1;
   var de = document.documentElement, z = 1;
-  var br = function () { var r = (window.outerWidth || 0) / (window.innerWidth || 1); return r > 0.3 && r < 6 ? (Math.abs(r - 1) < 0.04 ? 1 : r) : 1; };   /* 브라우저 확대 배율 추정 */
+  /* 2026-12-21: 예전에는 outerWidth/innerWidth 로 브라우저 확대를 짐작해 거꾸로 맞췄는데, 창을 화면 일부만 쓰거나
+     개발자도구·옆 창이 열리면 비율이 틀어져 더블클릭 한 번에 화면 배율이 망가졌다 — 짐작은 빼고 이 페이지가 직접 건 확대만 다룬다 */
   function setZ(nz, px, py) {
-    nz = Math.max(0.2, Math.min(6, nz)); if (Math.abs(nz - z) < 0.001) return;
+    nz = Math.max(1, Math.min(3, nz)); if (Math.abs(nz - z) < 0.001) return;
     var sx = window.scrollX, sy = window.scrollY, k = nz / z;
     de.style.zoom = Math.abs(nz - 1) < 0.001 ? '' : String(nz); z = nz;
     window.scrollTo((sx + px) * k - px, (sy + py) * k - py);
@@ -241,11 +241,11 @@
     if (!e.ctrlKey) return;
     if (e.target && e.target.closest && e.target.closest('#zv,.zoomable,[data-zoom],.kmap')) return;   /* 지도(.kmap)는 지도가 직접 확대 */
     e.preventDefault();
-    var b = br(); setZ(Math.max(1 / b, Math.min(3 / b, z * Math.exp(-e.deltaY * 0.01))), e.clientX, e.clientY);
+    setZ(z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
   }, { passive: false });
   document.addEventListener('dblclick', function (e) {
+    if (z === 1) return;   /* 이 페이지가 확대한 적이 없으면 아무것도 하지 않는다 */
     if (e.target && e.target.closest && e.target.closest('#zv')) return;
-    var eff = br() * z; if (Math.abs(eff - 1) < 0.04) return;
-    setZ(z / eff, e.clientX, e.clientY);
+    setZ(1, e.clientX, e.clientY);
   });
 })();
