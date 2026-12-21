@@ -111,6 +111,18 @@ def save_cache(name, d):
     json.dump(d, open(os.path.join(CACHE, name + '.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 
 
+REQUIRED = {'uid', 'source', 'inst_code', 'object_id', 'title', 'museum', 'license', 'url', 'collected_at'}
+DESC_MAX = 200  # 화면은 설명 앞부분만 — 파일을 가볍게(전문은 원문 링크)
+
+
+def _lean(x):
+    """빈 칸은 빼고(필수 칸은 남김) 설명은 앞 200자만 — GitHub Pages에서 빨리 받게."""
+    d = x.get('description') or ''
+    if len(d) > DESC_MAX:
+        x = dict(x, description=d[:DESC_MAX].rstrip() + '…')
+    return {k: v for k, v in x.items() if k in REQUIRED or v}
+
+
 def write_source(src, items, meta):
     """data/museums/<src>.json 저장. 받기에 실패해 0점이면 이전 파일을 지우지 않는다."""
     os.makedirs(OUT, exist_ok=True)
@@ -118,7 +130,7 @@ def write_source(src, items, meta):
     if not items and os.path.exists(p):
         print(f'[{src}] 0점 — 이전 파일 유지')
         return False
-    items = sorted(dedupe(items), key=lambda x: (x['museum'], x['kind'], x['title'], x['uid']))
+    items = sorted((_lean(x) for x in dedupe(items)), key=lambda x: (x['museum'], x.get('kind', ''), x['title'], x['uid']))
     doc = dict(source=src, updated=TODAY, count=len(items), **meta, items=items)
     json.dump(doc, open(p, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print(f'[{src}] {len(items)}점 → {os.path.relpath(p, ROOT)}')
