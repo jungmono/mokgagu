@@ -620,7 +620,7 @@ function openSeen() {
   const m = location.hash.match(/^#see=([^/]+)\/(.+)$/); if (!m) return;
   const b = decodeURIComponent(m[1]), pid = decodeURIComponent(m[2]);
   if (!window.SEARCH) { loadIdx().then(() => { if (window.SEARCH) openSeen(); }); return; }   // 색인이 아직 없으면 불러온 뒤 다시
-  const r = window.SEARCH.find((x) => x.b === b && String(x.pid) === pid);
+  const r = window.SEARCH.find((x) => (x.b === b || (b === 'emuseum' && /^PS01/.test(x.pid))) && String(x.pid) === pid);   /* emuseum/<relicId> 는 서가와 상관없이 relicId 로 찾음 */
   history.replaceState(null, '', location.pathname + location.search);
   if (!r) return;
   /* 기물 이야기 모아보기에서 왔으면 그 목록 순서대로 좌우로 넘겨 볼 수 있게 */
