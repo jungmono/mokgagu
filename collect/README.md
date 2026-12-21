@@ -21,7 +21,7 @@ GitHub Actions: `.github/workflows/collect-museums.yml` — 매달 말일(한국
 ## 소스
 | 소스 | 방식 | 키 | 라이선스 표시 | 비고 |
 |---|---|---|---|---|
-| `emuseum` e뮤지엄 | 기관 필터 없이 세부 명칭 32종(`terms.py`)마다 끝 페이지까지 → 목록+「검색결과 다운로드」 엑셀로 분류·재질 → 재질·분류로 거름 → 상세에서 공공누리 | 없음 (`EMUSEUM_API_KEY` 있으면 오픈 API 사용) | 상세 쪽의 공공누리 제N유형, 없으면 표시 안 함 | 국립고궁박물관 소장품도 여기로 들어옴. 상세 결과는 `_cache/emuseum_detail.json`에 남겨 다음엔 새 것만 엶 |
+| `emuseum` e뮤지엄 | 기관 필터 없이 세부 명칭 32종(`terms.py`)마다 끝 페이지까지 → 목록+「검색결과 다운로드」 엑셀로 분류·재질 → 재질·분류로 거름 → 상세에서 공공누리 | 없음 (`EMUSEUM_API_KEY` 있으면 오픈 API 사용) | 상세 쪽의 공공누리 제N유형, 없으면 표시 안 함 | 국립고궁박물관 소장품도 여기로 들어옴. 상세 쪽은 한 쪽에 수 초라 3개씩, `EMUSEUM_DETAIL_MINUTES`(기본 60분) 안에서만 열고 `_cache/emuseum_detail.json`에 쌓아 다음엔 새 것만 엶. 사진은 포털이 이미 받아 둔 것(thumbs/emu)만 보임 |
 | `khs` 국가유산청 | `/cha/SearchKindOpenapiList.do` → `Dt.do` | 없음 | 응답에 공공누리 없음 → 출처만 | **해외 접속 차단** → 클라우드·Actions에선 `data/museums/_import/khs_*.json`(한국에서 받아 둔 것)을 씀 |
 | `seoulhm` 서울역사박물관 | 서울 열린데이터광장 `historyMuseumItem` | **`SEOUL_API_KEY`** | 데이터셋 표시 공공누리 제2유형 | 사진·유물별 주소가 API에 없음. 서울 서버도 해외 차단일 수 있음 |
 | `gogung` 국립고궁박물관 | `openApiYumulLst.do` | 없음 | 공공누리 제1유형 | 2026-12-21 현재 이 API가 유물 칸을 비워 0점 → e뮤지엄으로 수집 |
