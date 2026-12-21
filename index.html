@@ -102,7 +102,7 @@ h1 .ttl-ico.ttl-angwe{height:clamp(30px,4.8vw,55px)}
 .r-head h2 b{color:var(--brand)}
 .r-chips{display:flex;flex-wrap:wrap;gap:6px}
 .r-gp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}.r-gl{font-size:12.5px;font-weight:800;color:#555;min-width:52px}.r-more{font:inherit;font-size:13px;border:1px dashed #999;background:#fff;color:#444;border-radius:999px;padding:5px 12px;cursor:pointer}.r-srt{display:flex;gap:6px;width:100%;justify-content:flex-end}
-.mini-sort{display:flex;gap:6px;width:100%;margin-bottom:4px}.mini-sort button,.mini-more{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}.mini-sort button[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}.mini-more{border-style:dashed}
+.mini-sort{display:flex;gap:6px;width:100%;margin-bottom:4px}.mini-sort button,.mini-more{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}.mini-sort button[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}.mini-more{border-style:dashed}.mini-rg{width:100%;font-size:12.5px;font-weight:800;color:#555;margin:6px 0 0}.mini-sort button:nth-child(3){}
 .own-box{margin:2px 0 16px;padding:12px 14px 14px;border:1.5px solid #111;border-radius:16px;background:#fff}.own-box>b{display:block;font-size:15px;margin-bottom:10px}a.r-item.own{display:block;text-decoration:none;color:inherit}
 .r-chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
 .r-chip[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
@@ -396,14 +396,20 @@ function buildTools() {
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
 const SHORT = window.MOKGAGU_SHORT;
+const MREG = {}; [['국립', 'nmk nfm gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram gyeongun tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
+const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '기타'], mRegOf = (path) => MREG[path] || '기타';
 let MINI_SORT = 'n'; const MINI_MORE = {}, MINI_TOP = 8;
 function miniHtml(k, L) {
   const A = L.slice().sort(MINI_SORT === 'a' ? (a, b) => (SHORT[a.path] || a.title).localeCompare(SHORT[b.path] || b.title, 'ko') : (a, b) => b.items - a.items || (SHORT[a.path] || a.title).localeCompare(SHORT[b.path] || b.title, 'ko'));
-  const cut = k === 'museum' && !MINI_MORE[k] && A.length > MINI_TOP + 2, V = cut ? A.slice(0, MINI_TOP) : A;
+  const byReg = k === 'museum' && MINI_SORT === 'r';
+  if (byReg) { A.sort((a, b) => b.items - a.items); }
+  const cut = k === 'museum' && !byReg && !MINI_MORE[k] && A.length > MINI_TOP + 2, V = cut ? A.slice(0, MINI_TOP) : A;
+  const aOf = (d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small></a>`;
+  const regHtml = () => MREG_ORDER.map((g) => { const X = A.filter((d) => mRegOf(d.path) === g); return X.length ? `<div class="mini-rg">${g} <small>${X.length}곳</small></div>` + X.map(aOf).join('') : ''; }).join('');
   const tot = L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
-  return (L.length > 3 ? `<div class="mini-sort"><button type="button" data-msort="n" aria-pressed="${MINI_SORT === 'n'}">건수순</button><button type="button" data-msort="a" aria-pressed="${MINI_SORT === 'a'}">가나다순</button></div>` : '') +
-    V.map((d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small></a>`).join('') +
-    (k === 'museum' && A.length > MINI_TOP + 2 ? `<button type="button" class="mini-more" data-mmore="1">${cut ? `더 보기 (${A.length - MINI_TOP}곳)` : '접기'}</button>` : '') +
+  return (L.length > 3 ? `<div class="mini-sort"><button type="button" data-msort="n" aria-pressed="${MINI_SORT === 'n'}">건수순</button><button type="button" data-msort="a" aria-pressed="${MINI_SORT === 'a'}">가나다순</button>${k === 'museum' ? `<button type="button" data-msort="r" aria-pressed="${MINI_SORT === 'r'}">지역순</button>` : ''}</div>` : '') +
+    (byReg ? regHtml() : V.map((d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small></a>`).join('')) +
+    (k === 'museum' && !byReg && A.length > MINI_TOP + 2 ? `<button type="button" class="mini-more" data-mmore="1">${cut ? `더 보기 (${A.length - MINI_TOP}곳)` : '접기'}</button>` : '') +
     `<button type="button" class="all" data-all="${k}">전체 ${tot}건 보기 →</button>`;
 }
 const FOLD_DESC = { museum: '박물관·지정 문화유산 목공예', auction: '추정가와 낙찰가', ref: '전통 무늬 조사보고서' };
@@ -574,9 +580,13 @@ function drawResults(label) {
   const cmp = chipSort === 'a' ? (a, b) => a[1].localeCompare(b[1], 'ko') : (a, b) => b[2] - a[2] || a[1].localeCompare(b[1], 'ko');
   const GP = [['main', '도록'], ['auction', '경매'], ['museum', '박물관'], ['ref', '도움자료']];
   const btn = ([k, t, n]) => `<button class="r-chip" data-k="${k}" aria-pressed="${only === k}">${esc(t)}<small>${n}</small></button>`;
-  let h = `<div class="r-gp"><button class="r-chip" data-k="" aria-pressed="${only === ''}">전체<small>${hits.length}</small></button><span class="r-srt" style="width:auto;margin-left:auto"><button class="r-chip" data-srt="n" aria-pressed="${chipSort === 'n'}">건수순</button><button class="r-chip" data-srt="a" aria-pressed="${chipSort === 'a'}">가나다순</button></span></div>`;
+  let h = `<div class="r-gp"><button class="r-chip" data-k="" aria-pressed="${only === ''}">전체<small>${hits.length}</small></button><span class="r-srt" style="width:auto;margin-left:auto"><button class="r-chip" data-srt="n" aria-pressed="${chipSort === 'n'}">건수순</button><button class="r-chip" data-srt="a" aria-pressed="${chipSort === 'a'}">가나다순</button><button class="r-chip" data-srt="r" aria-pressed="${chipSort === 'r'}">지역순</button></span></div>`;
   GP.forEach(([g, lab]) => {
     const L = all.filter((c) => c[3] === g).sort(cmp); if (!L.length) return;
+    if (g === 'museum' && chipSort === 'r') {
+      h += `<div class="r-gp"><span class="r-gl">${lab} ${L.length}</span></div>` + MREG_ORDER.map((rg) => { const X = L.filter((c) => mRegOf(c[0]) === rg).sort((a, b) => b[2] - a[2]); return X.length ? `<div class="r-gp"><span class="r-gl" style="font-weight:600">${rg} ${X.length}</span>${X.map(btn).join('')}</div>` : ''; }).join('');
+      return;
+    }
     const lim = g === 'museum' && L.length > 10 && !chipMore, V = lim ? L.slice(0, 8).concat(L.slice(8).filter((c) => c[0] === only)) : L;
     h += `<div class="r-gp"><span class="r-gl">${lab} ${L.length}</span>${V.map(btn).join('')}${g === 'museum' && L.length > 10 ? `<button class="r-more" data-more="1">${lim ? `더 보기 (${L.length - V.length}곳)` : '접기'}</button>` : ''}</div>`;
   });
