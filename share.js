@@ -85,7 +85,7 @@ function attach(dlg){
     /* 지금 보는 기물의 도록·번호를 알아내 그 기물이 바로 열리는 링크를 만든다(못 알아내면 이 도록 주소) */
     var who=window.MOKGAGU_WHO?window.MOKGAGU_WHO(dlg):Promise.resolve(null);
     who.then(function(c){
-      var url=(c&&c.pid)?BASE+'index.html#see='+c.b+'/'+encodeURIComponent(c.pid):BASE+pg;
+      var url=(c&&c.b==='col'&&c.pid)?BASE+'collection.html#open='+encodeURIComponent(c.pid):(c&&c.pid)?BASE+'index.html#see='+c.b+'/'+encodeURIComponent(c.pid):BASE+pg;
       share('조선의 목가구',t,url);
     },function(){share('조선의 목가구',t,BASE+pg);});};
   dlg.appendChild(b);

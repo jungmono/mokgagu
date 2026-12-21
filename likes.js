@@ -406,7 +406,8 @@
           try { sessionStorage.setItem('mokgagu_see_list', JSON.stringify({ from: 'likes', list: ids })); } catch (x) {}
           var target = 'see=' + it.dataset.key.split('/').map(encodeURIComponent).join('/');
           closeCol();
-          if (/^(seoul|overseas)\//.test(it.dataset.key)) location.href = (it.dataset.key.indexOf('seoul') === 0 ? 'seoulauction.html' : 'overseas.html'); else if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) location.hash = target; else if (window.MOKGAGU_SEE) window.MOKGAGU_SEE(target.slice(4)); else location.href = 'index.html#' + target;
+          if (it.dataset.key.indexOf('col/') === 0) { if (/collection\.html$/.test(location.pathname) && window.MOKGAGU_COLOPEN) window.MOKGAGU_COLOPEN(it.dataset.key.slice(4)); else location.href = 'collection.html#open=' + encodeURIComponent(it.dataset.key.slice(4)); }
+          else if (/^(seoul|overseas)\//.test(it.dataset.key)) location.href = (it.dataset.key.indexOf('seoul') === 0 ? 'seoulauction.html' : 'overseas.html'); else if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) location.hash = target; else if (window.MOKGAGU_SEE) window.MOKGAGU_SEE(target.slice(4)); else location.href = 'index.html#' + target;
         }
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && colOpen) closeCol(); });
@@ -420,6 +421,7 @@
   function drawCol() {
     var m = state(), IX = {};
     (window.SEARCH || []).forEach(function (r) { IX[r.b + '/' + r.pid] = r; if (/^PS01/.test(r.pid)) IX['emuseum/' + r.pid] = r; });   /* e뮤지엄 기물 창의 좋아요 키는 emuseum/<relicId> — 이름·서가가 바뀌어도 그대로 */
+    try { var CN = JSON.parse(localStorage.getItem('mokgagu_colnames') || '{}'); Object.keys(CN).forEach(function (id) { IX['col/' + id] = { b: 'col', pid: id, name: CN[id], cat: '우리 소장품', t: false }; }); } catch (e) {}   /* 소장품 좋아요(사진은 비공개라 이름만) */
     Object.keys(window.LK_EXTRA || {}).forEach(function (k) { var e = window.LK_EXTRA[k], p = k.split('/'); IX[k] = { b: p[0], pid: p[1], n: p[1], name: e[0], cat: e[1], t: true, x: 1, u: e[2] || '' }; });
     if (me() === '벗') return drawColBeot(m, IX);
     var count = function (f) { return Object.keys(m).filter(f).length; };

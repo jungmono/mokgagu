@@ -303,7 +303,7 @@
 })();
 
 /* 좋아요(빨간 별)와 「누구세요?」는 likes.js — 기물 이야기가 붙는 모든 페이지에 함께 불러온다 */
-(function () { if (document.querySelector('script[src$="likes.js"]')) return; var s = document.createElement('script'); s.src = 'likes.js?v=202612211103'; s.defer = true; document.head.appendChild(s); })();
+(function () { if (document.querySelector('script[src$="likes.js"]')) return; var s = document.createElement('script'); s.src = 'likes.js?v=202612211500'; s.defer = true; document.head.appendChild(s); })();
 
 /* 방문자 수(오늘/누적)는 visit.js */
 (function () { if (document.querySelector('script[src^="visit.js"]')) return; var s = document.createElement('script'); s.src = 'visit.js?v=20261019'; s.defer = true; document.head.appendChild(s); })();
@@ -311,6 +311,6 @@
 (function () { if (document.querySelector('script[src^="zoom.js"]')) return; var s = document.createElement('script'); s.src = 'zoom.js?v=20261024'; s.defer = true; document.head.appendChild(s); })();
 
 /* 기물 사진 창의 「실측도」「사람 옆에」 단추는 measure.js */
-(function () { if (document.querySelector('script[src^="measure.js"]')) return; var s = document.createElement('script'); s.src = 'measure.js?v=20261123'; s.defer = true; document.head.appendChild(s); })();
+(function () { if (document.querySelector('script[src^="measure.js"]')) return; var s = document.createElement('script'); s.src = 'measure.js?v=20261221'; s.defer = true; document.head.appendChild(s); })();
 /* 거믄에게 한마디(첫 화면 단추)·기물 정정 제보(사진 창 단추) — say.js */
 (function () { if (document.querySelector('script[src^="say.js"]')) return; var s = document.createElement('script'); s.src = 'say.js?v=20261220b'; s.defer = true; document.head.appendChild(s); })();
