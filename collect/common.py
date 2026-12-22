@@ -145,13 +145,26 @@ def open_key(src, object_id):
     return src + '-' + re.sub(r'[^\w.-]+', '-', str(object_id))
 
 
+MODERN_KO = re.compile(r'광복\s*이후|해방\s*이후|2000년\s*이후|현대|대한민국|^(아시아|아프리카|아메리카|유럽|중동|오세아니아|기타)\b')
+
+
+def is_modern(period):
+    """현대(1945년 이후) 또는 외국 기물인지. 국내: 광복이후·2000년 이후·현대·외국 지역, 해외: 시대에 적힌 첫 해가 1945 이상(post 1948, 2013, pre 1994 등).
+    「20th century」처럼 연도가 없으면 그대로 둔다(2026-12-22 MONO: 현대 목기물은 제외)."""
+    p = str(period or '').strip()
+    if MODERN_KO.search(p):
+        return True
+    y = re.search(r'(1[0-9]{3}|20[0-9]{2})', p)
+    return bool(y and int(y.group(1)) >= 1945 and not re.search(r'dynasty', p, re.I))
+
+
 def photo_only(src, items):
     """사진을 실을 수 있는 기물만 남긴다(2026-12-22 MONO 결정: 사진 없는 기물은 싣지 않음).
     이용조건(공공누리·CC0 등) 표시가 없거나 사진이 없으면 뺀다. 해외 소스는 mokgagu-photos 사본으로 주소를 바꾸고 사본이 없으면 뺀다."""
     out = []
     hosted = photos_repo_ids('open') if src in OPEN_HOSTED else None
     for x in items:
-        if not (x.get('license') or {}).get('code') or not x.get('image'):
+        if not (x.get('license') or {}).get('code') or not x.get('image') or is_modern(x.get('period')):
             continue
         if hosted is not None:
             k = open_key(src, x['object_id'])
@@ -168,7 +181,7 @@ def write_source(src, items, meta):
     p = os.path.join(OUT, src + '.json')
     n0 = len(items); items = photo_only(src, items)
     if n0 != len(items):
-        print(f'[{src}] 사진 없음·이용조건 없음 {n0 - len(items)}점 뺌')
+        print(f'[{src}] 사진 없음·이용조건 없음·현대 {n0 - len(items)}점 뺌')
     if not n0 and os.path.exists(p):
         print(f'[{src}] 0점 — 이전 파일 유지')
         return False
