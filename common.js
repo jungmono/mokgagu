@@ -108,11 +108,11 @@
   document.head.appendChild(s);
 })();
 
-/* 기물 나란히 비교(compare.js) — 모든 페이지에서 불러온다 */
+/* 기물 나란히 비교(compare.js)와 우리 집에 담기(basket.js) — 모든 페이지에서 불러온다 */
 (function () {
   var d = document;
   if (d.querySelector('script[src^="compare.js"]')) return;
-  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
+  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=20261222'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
 
