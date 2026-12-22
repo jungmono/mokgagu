@@ -516,7 +516,7 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
   /* ── 지금까지 수업 정리 (공부방 노트 + 선생님 말씀) ── */
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function loadStudy() {
-    SES = ls.json(K_SCACHE);
+    SES = ls.json(K_SCACHE); var part = false;
     var pw = ls.get(K_STUDY) || ls.get(K_CODE);
     if (!pw || !window.crypto || !crypto.subtle) return;
     var st = function () { return new Promise(function (r) { setTimeout(r, 400); }); };   // 첫 화면부터 그린 뒤에 푼다
@@ -525,10 +525,26 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
         return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(meta.salt), iterations: meta.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       });
     }).then(function (key) {
-      return fetch('study/data.bin', { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { var u = new Uint8Array(ab); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)); });
-    }).then(function (plain) {
-      var data = JSON.parse(new TextDecoder().decode(plain));
-      var S = (data.sessions || []).map(function (s) {
+      var open = function (url, k) {
+        return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+          .then(function (ab) { var u = new Uint8Array(ab); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12)); })
+          .then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+      };
+      return open('study/data.bin', key).then(function (data) {
+        /* 덧붙인 노트(2026-11-14 수업부터)도 공부방(study.html unlock)과 똑같이 합친다 — study/data2.bin = {add:[{k, notes}]} */
+        return open('study/data2.bin', key).then(function (d2) {
+          return Promise.all((d2.add || []).filter(function (a) { return a.notes; }).map(function (a) {
+            return crypto.subtle.importKey('raw', b64(a.k), 'AES-GCM', false, ['decrypt']).then(function (k) { return open(a.notes, k); }).catch(function () { part = true; return {}; });
+          }));
+        }).catch(function () { part = true; return []; }).then(function (adds) {
+          var L = data.sessions || [];
+          adds.forEach(function (x) { (x.sessions || []).forEach(function (n) { L = L.filter(function (o) { return !((o.owner || '거믄') === (n.owner || '거믄') && o.date === n.date); }); L.push(n); }); });
+          return L;
+        });
+      });
+    }).then(function (list) {
+      if (part && SES && SES.length > list.length) return;   // 덧붙인 노트를 다 못 받았으면 전에 받아 둔 목록을 그대로 둔다
+      var S = list.map(function (s) {
         var tmp = document.createElement('div'); tmp.innerHTML = s.body || '';
         var heads = [].slice.call(tmp.querySelectorAll('h3')).map(function (x) { return x.textContent.trim(); }).filter(Boolean).slice(0, 8);
         var stars = [].slice.call(tmp.querySelectorAll('.star')).map(function (x) { return x.textContent.replace(/^[★\s]+/, '').trim(); }).filter(Boolean).slice(0, 4);
