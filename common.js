@@ -101,11 +101,18 @@
   new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) lazy(n); }); }); }).observe(d.documentElement, { childList: true, subtree: true });
 })();
 
-/* 기물 나란히 비교(compare.js) — 모든 페이지에서 불러온다 */
+/* 목록 아래 「더 보기」 단추 공통 모양(2026-12-22) — 모든 서가·검색·박물관 자료가 같은 단추를 쓴다: <div class="mr-wrap"><button class="mr-btn">더 보기 (N점 남음)</button><small>S / T점을 보고 있어요</small></div> */
+(function () {
+  var s = document.createElement('style');
+  s.textContent = '.mr-wrap{display:block;text-align:center;margin:20px 0 6px;grid-column:1/-1}.mr-wrap[hidden]{display:none!important}.mr-btn{font-family:inherit;font-size:15px;font-weight:800;line-height:1.2;color:#111;background:#fff;border:2px solid #111;border-radius:999px;padding:11px 28px;min-height:44px;cursor:pointer}.mr-btn:hover{background:#111;color:#fff}.mr-wrap small{display:block;color:#6b665e;margin-top:6px;font-size:13px}';
+  document.head.appendChild(s);
+})();
+
+/* 기물 나란히 비교(compare.js)와 우리 집에 담기(basket.js) — 모든 페이지에서 불러온다 */
 (function () {
   var d = document;
   if (d.querySelector('script[src^="compare.js"]')) return;
-  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var m = d.createElement('script'); m.src = 'more.js?v=3'; m.defer = true; d.head.appendChild(m); }
+  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=20261222b'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
 
@@ -149,6 +156,9 @@
   document.head.appendChild(css);
   var MAP = [
     ['#d-prev', 'left', '이전'], ['#d-next', 'right', '다음', 1], ['#d-close', 'x', '닫기'],
+    ['#dlg-prev', 'left', '이전'], ['#dlg-next', 'right', '다음', 1], ['#dlg-close', 'x', '닫기'],   /* 2026-12-22: 도록(dlg-)·소장품/국가유산(v-)·공부방(lb-) 창도 같은 둥근 단추로 */
+    ['#v-prev', 'left', '이전'], ['#v-next', 'right', '다음', 1], ['#v-x', 'x', '닫기'],
+    ['#lb-prev', 'left', '이전'], ['#lb-next', 'right', '다음', 1],
     ['#st-prev', 'left', '이전'], ['#st-next', 'right', '다음', 1], ['#st-close', 'x', '닫기'],
     ['#lb-p', 'left', '이전'], ['#lb-n', 'right', '다음', 1], ['#lb-x', 'x', '닫기'],
     ['#cls', 'x', '닫기'], ['#cmp-share', 'share', '공유'], ['.shr', 'share', '공유'],
@@ -224,15 +234,15 @@
   }, { passive: true });
 })();
 
-/* 터치패드 두 손가락 벌리기·오므리기(Ctrl+휠) = 이 페이지만 확대·축소, 더블클릭 = 어디서든 원래 크기로 (2026-10-29)
-   브라우저 자체 확대는 코드로 되돌릴 수 없어서, 이 페이지 안에서 직접 확대를 처리하고
-   이미 브라우저 확대가 걸려 있으면 반대로 줄여서 보이는 크기를 100%로 맞춘다. */
+/* 터치패드 두 손가락 벌리기·오므리기(Ctrl+휠) = 이 페이지만 확대(1~3배), 더블클릭 = 원래 크기로 (2026-10-29, 2026-12-21 고침)
+   브라우저 자체 확대(Ctrl + +/-)는 건드리지 않는다. */
 (function () {
   if (window.MOKGAGU_PZ) return; window.MOKGAGU_PZ = 1;
   var de = document.documentElement, z = 1;
-  var br = function () { var r = (window.outerWidth || 0) / (window.innerWidth || 1); return r > 0.3 && r < 6 ? (Math.abs(r - 1) < 0.04 ? 1 : r) : 1; };   /* 브라우저 확대 배율 추정 */
+  /* 2026-12-21: 예전에는 outerWidth/innerWidth 로 브라우저 확대를 짐작해 거꾸로 맞췄는데, 창을 화면 일부만 쓰거나
+     개발자도구·옆 창이 열리면 비율이 틀어져 더블클릭 한 번에 화면 배율이 망가졌다 — 짐작은 빼고 이 페이지가 직접 건 확대만 다룬다 */
   function setZ(nz, px, py) {
-    nz = Math.max(0.2, Math.min(6, nz)); if (Math.abs(nz - z) < 0.001) return;
+    nz = Math.max(1, Math.min(3, nz)); if (Math.abs(nz - z) < 0.001) return;
     var sx = window.scrollX, sy = window.scrollY, k = nz / z;
     de.style.zoom = Math.abs(nz - 1) < 0.001 ? '' : String(nz); z = nz;
     window.scrollTo((sx + px) * k - px, (sy + py) * k - py);
@@ -241,11 +251,11 @@
     if (!e.ctrlKey) return;
     if (e.target && e.target.closest && e.target.closest('#zv,.zoomable,[data-zoom],.kmap')) return;   /* 지도(.kmap)는 지도가 직접 확대 */
     e.preventDefault();
-    var b = br(); setZ(Math.max(1 / b, Math.min(3 / b, z * Math.exp(-e.deltaY * 0.01))), e.clientX, e.clientY);
+    setZ(z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
   }, { passive: false });
   document.addEventListener('dblclick', function (e) {
+    if (z === 1) return;   /* 이 페이지가 확대한 적이 없으면 아무것도 하지 않는다 */
     if (e.target && e.target.closest && e.target.closest('#zv')) return;
-    var eff = br() * z; if (Math.abs(eff - 1) < 0.04) return;
-    setZ(z / eff, e.clientX, e.clientY);
+    setZ(1, e.clientX, e.clientY);
   });
 })();

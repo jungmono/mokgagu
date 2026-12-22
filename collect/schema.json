@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "박물관 공개자료 한 점 (data/museums/<source>.json 의 items[])",
+  "type": "object",
+  "required": ["uid", "source", "inst_code", "object_id", "title", "museum", "license", "url", "collected_at"],
+  "properties": {
+    "uid": {"type": "string", "description": "중복 제거 키 = inst_code + ':' + object_id"},
+    "source": {"enum": ["emuseum", "khs", "seoulhm", "gogung", "met", "vam", "aic", "cleveland"]},
+    "inst_code": {"type": "string", "description": "기관코드 — e뮤지엄은 유물 id 앞 10자(PS01xxxxxx), 해외는 met·vam·aic·cma"},
+    "object_id": {"type": "string", "description": "원 소스의 유물 id(relicId, objectID, systemNumber …)"},
+    "accession_no": {"type": "string", "description": "소장품 번호(박물관이 붙인 번호). 박물관+소장품번호로 2차 중복 제거"},
+    "title": {"type": "string"}, "title_alt": {"type": "string"},
+    "museum": {"type": "string", "description": "출처 박물관(한국어)"}, "museum_en": {"type": "string"},
+    "country": {"type": "string", "description": "소장 나라 ISO 2자"},
+    "kind": {"type": "string", "description": "기종 — 세부 명칭(반닫이·소반 …) 또는 해외 objectType"},
+    "classification": {"type": "string", "description": "원 소스 분류·용도(purposeName)"},
+    "material": {"type": "string"}, "period": {"type": "string"}, "dimensions": {"type": "string"},
+    "description": {"type": "string", "description": "설명 앞 400자"},
+    "image": {"type": ["string", "null"], "description": "작은 사진 주소(이용조건이 없으면 화면에 안 씀)"},
+    "image_full": {"type": ["string", "null"]},
+    "license": {"type": "object", "required": ["code", "label"], "properties": {
+      "code": {"type": ["string", "null"], "description": "CC0 · KOGL-1~4 · VA-TERMS · null(원문에 표시 없음)"},
+      "label": {"type": "string"}, "url": {"type": ["string", "null"]}}},
+    "rights_note": {"type": "string", "description": "기증·크레딧 줄 또는 이용조건 근거"},
+    "url": {"type": "string", "description": "원문 링크"},
+    "search_term": {"type": "string", "description": "이 유물을 찾은 검색어(쉼표로 여럿)"},
+    "collected_at": {"type": "string", "format": "date"}
+  }
+}

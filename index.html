@@ -103,9 +103,12 @@ h1 .ttl-ico.ttl-angwe{height:clamp(30px,4.8vw,55px)}
 .r-chips{display:flex;flex-wrap:wrap;gap:6px}
 .r-gp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}.r-gl{font-size:12.5px;font-weight:800;color:#555;min-width:52px}.r-more{font:inherit;font-size:13px;border:1px dashed #999;background:#fff;color:#444;border-radius:999px;padding:5px 12px;cursor:pointer}.r-srt{display:flex;gap:6px;width:100%;justify-content:flex-end}
 .mini-sort{display:flex;gap:6px;width:100%;margin-bottom:4px}.mini-sort button,.mini-more{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}.mini-sort button[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}.mini-more{border-style:dashed}.r-srt::before{content:"정렬";font-size:12px;font-weight:800;color:#1d3f99;align-self:center;margin-right:2px}
-.r-srt .r-chip,.mini-sort button{background:#eef3ff!important;border:1.5px solid #2f5fd0!important;color:#1d3f99!important;font-weight:700}
-.r-srt .r-chip[aria-pressed="true"],.mini-sort button[aria-pressed="true"]{background:#2f5fd0!important;color:#fff!important;border-color:#2f5fd0!important}
-.mini-sort::before{content:"정렬";font-size:12px;font-weight:800;color:#1d3f99;align-self:center;margin-right:2px}
+/* 정렬 단추: 걸러 보기 칩(한지색)과 다르게 먹선 테두리만 — 눌린 것은 먹 바탕 (2026-12-21) */
+.r-srt .r-chip,.mini-sort button,.r-isort button{background:#fff!important;border:1px solid #8c8270!important;color:#2b2418!important;font-weight:700;font-size:12.5px;padding:4px 11px}
+.r-srt .r-chip[aria-pressed="true"],.mini-sort button[aria-pressed="true"],.r-isort button[aria-pressed="true"]{background:#111!important;color:#fff!important;border-color:#111!important}
+.mini-sort::before{content:"정렬";font-size:12px;font-weight:800;color:#6b5d3f;align-self:center;margin-right:2px}
+.r-srt{align-items:center}.r-srt::before,.r-isort::before{font-size:12px;font-weight:800;color:#6b5d3f;margin-right:2px}.r-srt::before{content:"출처 정렬"}
+.r-isort[hidden]{display:none}.r-isort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}.r-isort::before{content:"유물 정렬"}.r-isort button{font-family:inherit;line-height:1.4;border-radius:999px;cursor:pointer}
 .mini-rg{width:100%;font-size:12.5px;font-weight:800;color:#555;margin:6px 0 0}.mini-sort button:nth-child(3){}
 .own-box{margin:2px 0 16px;padding:12px 14px 14px;border:1.5px solid #111;border-radius:16px;background:#fff}.own-box>b{display:block;font-size:15px;margin-bottom:10px}a.r-item.own{display:block;text-decoration:none;color:inherit}
 .r-chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -124,6 +127,13 @@ h1 .ttl-ico.ttl-angwe{height:clamp(30px,4.8vw,55px)}
 .r-item .mt{margin-top:2px;font-size:12px;color:var(--muted);line-height:1.4}
 .r-more{display:block;margin:18px auto 0;font:inherit;font-weight:700;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 28px;cursor:pointer}
 .r-empty{color:var(--muted);padding:30px 0;text-align:center}
+.r-grid>.r-empty{grid-column:1/-1}.r-empty .r-retry{display:inline-block;margin-top:12px;font:inherit;font-weight:700;font-size:15px;background:#111;color:#fff;border:0;border-radius:999px;padding:9px 22px;cursor:pointer}
+.r-loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #cfc6b2;border-top-color:#111;border-radius:50%;animation:r-spin .8s linear infinite}@keyframes r-spin{to{transform:rotate(360deg)}}
+.r-pg[hidden]{display:none}
+.r-home{font:inherit;font-size:13px;font-weight:700;color:#2b2418;background:#fff;border:1px solid #8c8270;border-radius:999px;padding:4px 12px;cursor:pointer}.r-home:hover{background:#111;color:#fff;border-color:#111}
+.r-item .tg{display:inline-block;margin-right:5px;padding:0 5px;border:1px solid #b39a6a;border-radius:4px;font-size:11px;font-weight:700;line-height:1.5;color:#6b5d3f;background:#faf5e8;vertical-align:1px}.r-item .tg.g-main{border-color:#111;color:#111;background:#fff}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hm-tile .t-ext{font-size:.85em;font-weight:700;margin-left:3px;color:#6d6551}.hm-tile .t-lock{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#111;border-radius:999px;padding:1px 8px}
 #dlg{border:none;border-radius:18px;padding:0;width:min(1100px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #dlg::backdrop{background:rgba(20,20,24,.55)}
 .d-body{display:flex;gap:24px;padding:22px;max-height:calc(92vh - 64px);overflow:auto}
@@ -188,6 +198,9 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 .bk-shelf .lb small{display:inline;margin:0 0 0 5px;font-size:12px}
 /* 2026-11-13 첫 화면: 가운데 큰 제목 삭제 · 위쪽 표시 글자 작게 · 세로 간격 줄임 */
 .since-top,.eyebrow.eb-top{font-size:clamp(10px,.95vw,12px)!important}
+/* 2026-12-21 위쪽 배지를 떠 있게(absolute) 두지 않고 인용구 위 한 줄로 — 좁은 폭에서도 겹치지 않게 */
+.top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0 8px}
+.top-row .since-top,.top-row .eyebrow.eb-top{position:static!important;top:auto!important;left:auto;right:auto;margin:0}
 .wrap{padding-top:0!important}
 .intro{margin-top:-4px!important}
 .intro{margin:0 auto 4px!important;padding:8px 10px 6px!important}
@@ -232,17 +245,17 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 @media (min-width:821px){#sec-home .hd{gap:10px;padding:10px 12px}#sec-home .hd .mark{width:40px;height:40px}#sec-home .hd .t{font-size:15px;white-space:nowrap}#sec-home .hd .t small{font-size:12px}#sec-home .row{padding:4px 6px}#sec-home .row .i{width:36px;height:36px}#sec-home .row .i svg{width:23px;height:23px}}
 @media (min-width:821px) and (max-width:1120px){#sec-home .hd .t small{display:none}#sec-home .hd .lk{display:none}}
 @media (max-width:820px){.hm-two{grid-template-columns:1fr}.bk-arr{display:none}}
-@media (max-width:560px){.hm-head h2{white-space:nowrap;font-size:18px}.hm-t{gap:2px 8px;flex-wrap:wrap;padding:7px 16px 7px 12px;min-width:0}.hm-head small{font-size:12px}.hm-head .more{white-space:nowrap;flex:none}.hm-home .hd{gap:8px;padding:10px 12px}.hm-home .hd .mark{width:38px;height:38px}.hm-home .hd .t{font-size:15px;white-space:nowrap}.hm-home .hd .t small,.hm-home .hd .lk{display:none}.hm-home .rows{gap:2px}.hm-home .row{padding:4px 6px}.hm-home .row .i{width:36px;height:36px}.bk-box{--cvh:128px}.bk-shelf a{width:96px}.bk-shelf .cv{width:96px;height:128px}.bk-shelf{gap:14px}.bk-shelf .bd{margin-right:-14px}
+@media (max-width:560px){.hm-head h2{white-space:nowrap;font-size:18px}.hm-t{gap:2px 8px;flex-wrap:wrap;padding:7px 16px 7px 12px;min-width:0}.hm-head small{font-size:12px}.hm-head .more{white-space:nowrap;flex:none}.hm-home .hd{gap:8px;padding:10px 12px}.hm-home .hd .mark{width:38px;height:38px}.hm-home .hd .t{font-size:15px;white-space:nowrap}.hm-home .hd .t small,.hm-home .hd .lk{display:none}.hm-home .rows{gap:2px}.hm-home .row{padding:4px 6px}.hm-home .row .i{width:36px;height:36px}.bk-box{--cvh:128px}.bk-shelf a{width:96px}.bk-shelf .cv{width:96px;height:128px}.bk-shelf{gap:14px}.bk-shelf .bd{margin-right:-14px}}
 @media (max-width:560px){.hm-home .hd{flex-wrap:wrap;padding-right:68px}.hm-home .hd .t{flex:1;min-width:0}.hm-home .hd .lk{order:2;margin-left:0}.hm-home .rows{order:3;width:100%;margin-left:0;justify-content:space-between;gap:4px}.hm-home .row{padding:4px 2px;flex:1}}/* 휴대폰: 방 아이콘 4개를 아래 줄로 내리고 오른쪽 떠 있는 창에 가리지 않게 (2026-11-02) */
 @media (max-width:720px){.hm-two{margin-bottom:12px}footer{margin-top:20px}html body .wrap{padding-bottom:12px}html body{padding-bottom:28px!important}}/* 휴대폰: 첫 화면 아래 빈 공간 줄임 (2026-11-16) */
-  .hm-fold{grid-template-columns:44px 72px 1fr;row-gap:2px}.hm-fold .i{width:44px;height:44px;grid-row:span 2}.hm-fold .i svg{width:30px;height:30px}.hm-fold em{grid-column:2/4;text-align:left}}
+@media (max-width:560px){.hm-fold{grid-template-columns:44px 72px 1fr;row-gap:2px}.hm-fold .i{width:44px;height:44px;grid-row:span 2}.hm-fold .i svg{width:30px;height:30px}.hm-fold em{grid-column:2/4;text-align:left}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="조선의 목가구">
-<script src="common.js?v=21" defer></script>
+<script src="common.js?v=22" defer></script>
 <style id="intro-css">@font-face{font-family:"YujiSub";src:url(yujiboku-sub.woff2) format("woff2");font-display:swap}
 .intro{margin:16px auto 6px;max-width:860px;padding:12px 10px 8px;color:#000;border-top:3px solid #000;border-bottom:3px solid #000}
 .intro .ig{display:flex;justify-content:center;flex-wrap:wrap;gap:6px clamp(12px,2.4vw,30px);text-align:center}
@@ -251,9 +264,9 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 .intro .by{text-align:right;font:700 13px system-ui,sans-serif;margin:4px 6px 0}</style>
 </head>
 <body>
-<div class="since-top"><span class="sc-blk">since</span><span class="sc-wht">2026.10.16.</span></div>
-<div class="eyebrow eb-top"><span class="ew-blk">거믄</span><span class="ew-wht">힌</span><span class="ew-rest">고미술공부방</span></div>
 <div class="wrap">
+  <h1 class="sr-only">조선의 목가구</h1>
+  <div class="top-row"><div class="eyebrow eb-top"><span class="ew-blk">거믄</span><span class="ew-wht">힌</span><span class="ew-rest">고미술공부방</span></div><div class="since-top"><span class="sc-blk">since</span><span class="sc-wht">2026.10.16.</span></div></div>
   <a id="home-link" href="index.html" hidden aria-hidden="true"></a>
   <div class="intro"><div class="ig"><div><div class="hj" lang="zh-Hant">知則爲眞愛</div><div class="kr">알면 사랑하게 되고</div></div><div><div class="hj" lang="zh-Hant">愛則爲眞看</div><div class="kr">사랑하면 보게 되고</div></div><div><div class="hj" lang="zh-Hant">看則畜之而非徒畜也</div><div class="kr">볼 줄 알면 모으게 된다.</div></div></div><div class="by">유한준(1732~1811)</div></div>
 
@@ -267,10 +280,12 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   <nav class="quick" id="quick" aria-label="기물로 바로 찾기"></nav>
 
   <section id="results" hidden>
-    <div class="r-head"><h2 id="r-title"></h2><div class="r-chips" id="r-chips"></div></div>
+    <div class="r-head"><h2 id="r-title"></h2><button type="button" class="r-home" id="r-home" title="검색을 닫고 첫 화면으로">✕ 홈으로</button><div class="r-chips" id="r-chips"></div></div>
     <div id="r-own"></div>
     <div id="r-fac" class="r-fac"></div>
+    <div class="r-isort" id="r-isort" hidden></div>
     <div class="r-grid" id="r-grid"></div>
+    <div class="r-pg mr-wrap" id="r-pg" hidden><button type="button" class="mr-btn" id="r-pgmore"></button><small id="r-pgsee"></small></div>
   </section>
 
   <div id="home">
@@ -300,7 +315,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   </footer>
 </div>
 
-<script src="menu-data.js?v=20261221"></script>
+<script src="menu-data.js?v=20261223"></script>
 <script src="books.js?v=202612211049"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
@@ -342,11 +357,11 @@ const newest = DASHBOARDS.filter((d) => d.added === latest.added);
 const MAIN = DASHBOARDS.filter((d) => !d.group), REFS = DASHBOARDS.filter((d) => d.group === 'ref'), AUCS = DASHBOARDS.filter((d) => d.group === 'auction'), MUSE = DASHBOARDS.filter((d) => d.group === 'museum');
 const FOLDERS = [['museum', '박물관자료', '박물관·지정된 문화유산 목공예 유물', MUSE], ['auction', '경매자료', '경매에 나온 목가구·목기<br>추정가와 낙찰가', AUCS], ['ref', '도움자료', '목가구 공부에 참고할 다른 분야 자료', REFS]];
 document.getElementById('n-books').textContent = MAIN.length;
-document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자료 <b>${MUSE.length}</b>` : '') + (AUCS.length ? ` · 경매자료 <b>${AUCS.length}</b>` : '') + (REFS.length ? ` · 도움자료 <b>${REFS.length}</b>권` : '');
+document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자료 <b>${MUSE.length}</b>곳` : '') + (AUCS.length ? ` · 경매자료 <b>${AUCS.length}</b>곳` : '') + (REFS.length ? ` · 도움자료 <b>${REFS.length}</b>권` : '');
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.21';
+const SITE_UPDATED='2026.12.22';
 document.getElementById('updated').textContent = fmt(SITE_UPDATED > latest.added ? SITE_UPDATED : latest.added) + '.';
 
 const grid = document.getElementById('grid');
@@ -394,8 +409,9 @@ const TOOL_ICO = {
   stats: T32('<path d="M4 27h24M4 27V5"/><path d="M7 22l6-6 5 4 8-10"/><circle cx="26" cy="10" r="1.4" fill="currentColor"/>'),
 };
 function buildTools() {
-  const T = window.MOKGAGU_TOOLS.map((x) => [x.href, x.k, x.n, x.d, x.ext]);
-  document.getElementById('hm-tiles').innerHTML = T.map(([h, k, n, d, ext]) => `<a class="hm-tile" href="${h}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="i">${k === 'map' ? `<span class="mp">${MAPICO}</span>` : TOOL_ICO[k]}</span><b>${n}</b><small>${d}</small></a>`).join('');
+  const T = window.MOKGAGU_TOOLS.map((x) => [x.href, x.k, x.n, x.d, x.ext, x.lock]);
+  /* 거믄·힌만 쓰는 도구는 🔒 거믄·힌 전용, 다른 사이트로 나가는 도구는 ↗ 를 이름 옆에 (2026-12-21) */
+  document.getElementById('hm-tiles').innerHTML = T.map(([h, k, n, d, ext, lock]) => `<a class="hm-tile" href="${h}"${ext ? ' target="_blank" rel="noopener"' : ''}${ext ? ' title="새 창(다른 사이트)으로 열립니다"' : ''}><span class="i">${k === 'map' ? `<span class="mp">${MAPICO}</span>` : TOOL_ICO[k]}</span><b>${n}${ext ? '<span class="t-ext" aria-label="(새 창)">↗</span>' : ''}</b>${lock ? '<em class="t-lock">🔒 거믄·힌 전용</em>' : ''}<small>${d}</small></a>`).join('');
 }
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
@@ -417,7 +433,7 @@ function miniHtml(k, L) {
     `<button type="button" class="all" data-all="${k}">전체 ${tot}건 보기 →</button>`;
 }
 const FOLD_DESC = { museum: '박물관·지정 문화유산 목공예', auction: '추정가와 낙찰가', ref: '전통 무늬 조사보고서' };
-document.getElementById('hm-folds').innerHTML = FOLDERS.filter((f) => f[3].length).map(([k, name, p, L]) => `<div class="hm-fg"><a class="hm-fold" href="#${k}" data-k="${k}"><span class="i">${FD_ICON[k] || FOLDER_SVG}</span><b>${name}</b><small>${FOLD_DESC[k] || ''}</small><em>${L.length}${k === 'ref' ? '권' : '개'} · ${L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR')}건 <span class="ar">▾</span></em></a><div class="hm-mini" data-k="${k}" hidden>${miniHtml(k, L)}</div></div>`).join('');
+document.getElementById('hm-folds').innerHTML = FOLDERS.filter((f) => f[3].length).map(([k, name, p, L]) => `<div class="hm-fg"><a class="hm-fold" href="#${k}" data-k="${k}"><span class="i">${FD_ICON[k] || FOLDER_SVG}</span><b>${name}</b><small>${FOLD_DESC[k] || ''}</small><em>${L.length}${k === 'ref' ? '권' : '곳'} · ${L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR')}건 <span class="ar">▾</span></em></a><div class="hm-mini" data-k="${k}" hidden>${miniHtml(k, L)}</div></div>`).join('');
 document.getElementById('hm-folds').addEventListener('click', (e) => {
   const t = e.target.closest('[data-msort],[data-mmore]'); if (!t) return;
   e.preventDefault(); e.stopPropagation(); const box = t.closest('.hm-mini'), k = box.dataset.k, f = FOLDERS.find((x) => x[0] === k);
@@ -515,8 +531,21 @@ function ownImgs(box) {
     } catch (e) {}
   });
 }
+/* 처음 검색할 때 색인(search.js 2MB)을 받는 동안 결과 칸을 먼저 열어 「불러오는 중」, 못 받으면 「다시 시도」 (2026-12-21) */
+function idxWait(again) {
+  $('results').hidden = false; $('home').hidden = true;
+  $('r-title').textContent = ''; $('r-chips').innerHTML = ''; $('r-fac').innerHTML = ''; $('r-own').innerHTML = ''; $('r-isort').hidden = true; $('r-pg').hidden = true;
+  if ($('r-share')) $('r-share').hidden = true;
+  $('r-grid').innerHTML = '<div class="r-empty r-loading">기물 목록을 불러오는 중…</div>';
+  loadIdx().then(() => {
+    if (window.SEARCH) { again(); return; }
+    $('r-grid').innerHTML = '<div class="r-empty">목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br><button type="button" class="r-retry">다시 시도</button></div>';
+    $('r-grid').querySelector('.r-retry').onclick = () => idxWait(again);
+  });
+}
+let idxWant = '';
 function search(raw) {
-  if (!window.SEARCH && raw && raw.trim()) { loadIdx().then(() => { if (window.SEARCH) search(raw); }); return; }
+  if (!window.SEARCH && raw && raw.trim()) { idxWant = raw; idxWait(() => { if (idxWant === raw) search(raw); }); return; }
   let terms = raw.split(/[·,]/).map(norm).filter(Boolean);   // '장·농' → 장 또는 농
   /* 같은 말 — 흔히 쓰는 다른 이름도 함께 찾는다(용어 사전의 「같은 말」과 같은 내용) */
   const SYN = [['반닫이', '반다지', '드닫이'], ['궤', '궤짝'], ['사방탁자', '책탁자'], ['뒤주', '쌀뒤주'], ['소반', '밥상', '개다리소반']];
@@ -569,12 +598,37 @@ function drawFacets(base) {
   $('r-fac').innerHTML = base.length > 1 ? out + (on ? '<button class="r-chip r-clr" data-clr="1">조건 풀기 ✕</button>' : '') : '';
 }
 let chipSort = 'n', chipMore = false;
+/* 유물 정렬(기본순·시대순·이름순)과 나눠 그리기 — 처음 PAGE 건만 그리고 「더 보기」 (2026-12-21) */
+const PAGE = 80; let itemSort = 'd', rLimit = PAGE;
+const GRP = Object.fromEntries(DASHBOARDS.map((d) => [d.path, d.group || 'main'])), GRP_LB = { main: '도록', museum: '박물관', auction: '경매', ref: '도움자료' };
+const eraKey = (r) => { const e = r.era || ''; if (!e || /미상/.test(e)) return 99; const c = e.match(/(\d{1,2})\s*세기/); if (c) return Number(c[1]) + (/말|후반|후기/.test(e.slice(c.index)) ? .6 : /초|전반|전기/.test(e.slice(c.index)) ? .1 : .3);
+  if (/려말|선초/.test(e)) return 14.5; if (/고려/.test(e)) return 12; if (/조선 전기/.test(e)) return 15.5; if (/조선 중기/.test(e)) return 17; if (/조선 후기/.test(e)) return 18.5; if (/조선 말|대한제국/.test(e)) return 19.8; if (/일제|근대/.test(e)) return 20.3; if (/조선/.test(e)) return 18.9; return 98; };
+const KO = new Intl.Collator('ko');
+function sortItems(L) {
+  if (itemSort === 'e') { const K = new Map(L.map((r) => [r, eraKey(r)])); return L.slice().sort((a, b) => K.get(a) - K.get(b)); }
+  if (itemSort === 'n') return L.slice().sort((a, b) => KO.compare(a.name || '', b.name || ''));
+  return L;
+}
+const itemHtml = (r, i) => `
+    <button class="r-item" data-i="${i}" data-cid="${esc(cidOf(r))}">
+      <div class="ph">${r.t ? `<img loading="lazy" decoding="async" src="${thOf(r)}" alt="">` : ''}</div>
+      <div class="tx"><div class="nm">${esc(r.name)}</div><div class="ct"><span class="tg g-${GRP[r.b] || 'main'}">${GRP_LB[GRP[r.b]] || '도록'}</span>${esc(r.cat.replace(/^우리나라 전통 무늬 \d+\s*/, ""))}</div>
+      <div class="mt">${esc([r.era, r.size, r.wood].filter(Boolean).join(' · '))}</div></div>
+    </button>`;
+function drawPage() {
+  const n = Math.min(rLimit, shown.length), have = $('r-grid').querySelectorAll('.r-item').length;
+  if (have < n) $('r-grid').insertAdjacentHTML('beforeend', shown.slice(have, n).map((r, k) => itemHtml(r, have + k)).join(''));
+  const left = shown.length - n; $('r-pg').hidden = left <= 0;
+  if (left > 0) { $('r-pgmore').textContent = `더 보기 (${left.toLocaleString('ko-KR')}점 남음)`; $('r-pgsee').textContent = `${n.toLocaleString('ko-KR')} / ${shown.length.toLocaleString('ko-KR')}점을 보고 있어요`; }
+}
+$('r-pgmore').addEventListener('click', () => { rLimit += PAGE; drawPage(); });
+$('r-isort').addEventListener('click', (e) => { const b = e.target.closest('[data-isrt]'); if (!b || b.dataset.isrt === itemSort) return; itemSort = b.dataset.isrt; drawResults(); });
 function drawResults(label) {
   const counts = {};
   hits.forEach((r) => (counts[r.b] = (counts[r.b] || 0) + 1));
   shown = only ? hits.filter((r) => r.b === only) : hits;
   const base = shown; drawFacets(base);
-  shown = base.filter((r) => facOk(r));
+  shown = sortItems(base.filter((r) => facOk(r))); rLimit = PAGE;
   const conds = Object.values(fa).filter(Boolean);
   if (label != null) lastLabel = label;
   drawOwn();
@@ -595,28 +649,27 @@ function drawResults(label) {
     h += `<div class="r-gp"><span class="r-gl">${lab} ${L.length}</span>${V.map(btn).join('')}${g === 'museum' && L.length > 10 ? `<button class="r-more" data-more="1">${lim ? `더 보기 (${L.length - V.length}곳)` : '접기'}</button>` : ''}</div>`;
   });
   $('r-chips').innerHTML = hits.length && all.length > 1 ? h : '';
-  $('r-grid').innerHTML = shown.length ? shown.map((r, i) => `
-    <button class="r-item" data-i="${i}" data-cid="${esc(cidOf(r))}">
-      <div class="ph">${r.t ? `<img loading="lazy" decoding="async" src="${thOf(r)}" alt="">` : ''}</div>
-      <div class="tx"><div class="nm">${esc(r.name)}</div><div class="ct">${esc(r.cat.replace(/^우리나라 전통 무늬 \d+\s*/, ""))}</div>
-      <div class="mt">${esc([r.era, r.size, r.wood].filter(Boolean).join(' · '))}</div></div>
-    </button>`).join('') : '<div class="r-empty">찾는 물건이 없어요. 다른 이름으로 찾아보세요.</div>';
+  $('r-isort').hidden = shown.length < 2;
+  $('r-isort').innerHTML = [['d', '기본순'], ['e', '시대순'], ['n', '이름순']].map(([k, t]) => `<button type="button" data-isrt="${k}" aria-pressed="${itemSort === k}">${t}</button>`).join('');
+  $('r-grid').innerHTML = shown.length ? '' : '<div class="r-empty">찾는 물건이 없어요. 다른 이름으로 찾아보세요.</div>';
+  drawPage();
 }
-$('r-fac').addEventListener('click', (e) => { const c = e.target.closest('.r-chip'); if (!c) return; if (c.dataset.clr) fa = {}; else fa[c.dataset.fk] = fa[c.dataset.fk] === c.dataset.fv ? '' : c.dataset.fv; drawResults(); });
-$('r-chips').addEventListener('click', (e) => { const m = e.target.closest('.r-more'); if (m) { chipMore = !chipMore; drawResults(); return; } const c = e.target.closest('.r-chip'); if (!c) return; if (c.dataset.srt) { chipSort = c.dataset.srt; drawResults(); return; } only = c.dataset.k; drawResults(); });
+$('r-fac').addEventListener('click', (e) => { const c = e.target.closest('.r-chip'); if (!c) return; srchMark(); if (c.dataset.clr) fa = {}; else fa[c.dataset.fk] = fa[c.dataset.fk] === c.dataset.fv ? '' : c.dataset.fv; drawResults(); });
+$('r-chips').addEventListener('click', (e) => { const m = e.target.closest('.r-more'); if (m) { chipMore = !chipMore; drawResults(); return; } const c = e.target.closest('.r-chip'); if (!c) return; if (c.dataset.srt) { chipSort = c.dataset.srt; drawResults(); return; } if (only !== c.dataset.k) srchMark(); only = c.dataset.k; drawResults(); });
 $('r-grid').addEventListener('click', (e) => { const c = e.target.closest('.r-item'); if (c) openItem(Number(c.dataset.i)); });
 
 /* 자료 묶음을 더블클릭하면 그 묶음의 기물을 한꺼번에 모아 보여 준다 */
 function showGroup(k) {
   const f = FOLDERS.find((x) => x[0] === k); if (!f) return;
   const paths = f[3].map((d) => d.path);
-  loadIdx().then(() => {
+  const go = () => {
     hits = (window.SEARCH || []).filter((r) => paths.includes(r.b));
     hits.sort((a, b) => ORDER.indexOf(a.b) - ORDER.indexOf(b.b) || a.n - b.n);
     only = ''; fa = {}; lastLabel = null; seqFrom = ''; seqLabel = ''; seqBack = ''; seqNotes = null;
     $('results').hidden = false; $('home').hidden = true;
     drawResults(f[1] + ' 전체'); window.scrollTo({ top: 0 });
-  });
+  };
+  if (window.SEARCH) go(); else { idxWant = ''; idxWait(go); }
 }
 document.getElementById('hm-folds').addEventListener('dblclick', (e) => { const a = e.target.closest('.hm-fold'); if (!a) return; e.preventDefault(); history.replaceState(null, '', location.pathname); render(); showGroup(a.dataset.k); });
 
@@ -697,16 +750,25 @@ const syncQuick = () => document.querySelectorAll('#quick button').forEach((b) =
 $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const w = $('q').value.trim() === b.dataset.w ? '' : b.dataset.w;
-  $('q').value = w; search(w); syncQuick();
+  srchMark(); $('q').value = w; search(w); syncQuick();
   if (w) $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 $('home-link').addEventListener('click', (e) => {
   e.preventDefault();
+  if (!$('results').hidden) srchMark();
   $('q').value = ''; search(''); syncQuick();
   if ($('dlg').open) $('dlg').close();
   history.replaceState(null, '', location.pathname); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+$('r-home').addEventListener('click', () => $('home-link').click());
+/* 뒤로가기 자리 남기기: 지금 주소를 한 칸 더 쌓아 두고(pushState), 바뀐 검색은 그 위 칸에 적는다(replaceState).
+   글자를 치는 동안에는 처음 한 번만 쌓고, Enter·기물 단추·출처·걸러 보기를 누를 때마다 쌓는다 (2026-12-21) */
+let srchTyping = false;
+function srchMark() { srchTyping = false; if (document.documentElement.classList.contains('emb')) return; try { history.pushState({ mks: 1 }, '', location.href); } catch (e) {} }
+$('q').addEventListener('input', () => { if (!srchTyping) { srchMark(); srchTyping = true; } });
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') srchTyping = false; });
+$('q').addEventListener('change', () => { srchTyping = false; });
 let tmr; $('q').addEventListener('input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { search(e.target.value); syncQuick(); }, 150); });
 </script>
 <script>/* 검색 상태를 주소에 담기 — 검색어(q)·도록(b)·지역(r)·시대(e)·수종(w). 주소를 보내면 같은 결과가 열린다 */
@@ -722,13 +784,25 @@ let tmr; $('q').addEventListener('input', (e) => { clearTimeout(tmr); tmr = setT
     if (!q) ['b', 'r', 'e', 'w'].forEach((k) => u.delete(k));
     const s = u.toString(); return location.pathname + (s ? '?' + s : '') + location.hash;
   }
-  const keep = () => history.replaceState(null, '', url());
+  const keep = () => history.replaceState(history.state, '', url());
   const base = drawResults;
   drawResults = function (label) {
     if (pend) { if (pend.b && ORDER.includes(pend.b)) only = pend.b; fa = pend.fa; pend = null; }
     base(label); keep();
     if (!$('r-share')) { const b = document.createElement('button'); b.id = 'r-share'; b.type = 'button'; b.className = 'r-chip'; b.textContent = '🔗 이 검색 보내기'; b.onclick = () => { const full = location.origin + url(), t = '조선의 목가구 — ‘' + $('q').value.trim() + '’ 검색'; if (window.MOKGAGU_SHARE) window.MOKGAGU_SHARE('조선의 목가구', t, full); else if (navigator.clipboard) navigator.clipboard.writeText(full); }; $('r-title').after(b); }
+    $('r-share').hidden = !shown.length;
   };
+  /* 뒤로·앞으로: 주소의 검색 상태로 되돌린다. 사진 창만 닫힌 경우(주소 같음)는 그대로 둔다 */
+  window.addEventListener('popstate', () => {
+    srchTyping = false;
+    const now = $('results').hidden ? location.pathname : url().split('#')[0];   /* 지금 화면에 그려진 검색 상태 */
+    if (location.pathname + location.search === now) return;
+    const P2 = new URLSearchParams(location.search), q = P2.get('q') || '';
+    $('q').value = q;
+    pend = q ? { b: P2.get('b') || '', fa: Object.fromEntries(Object.entries(KEYS).map(([k, n]) => [n, P2.get(k) || '']).filter(([, v]) => v)) } : null;
+    search(q); syncQuick();
+    if (!q) render();
+  });
   $('q').addEventListener('input', () => setTimeout(keep, 400));
 })();
 </script>
@@ -806,5 +880,5 @@ d.addEventListener('close',reset);
   });
 })();
 </script>
-<script src="homebtn.js?v=20261217" defer></script></body>
+<script src="homebtn.js?v=20261221" defer></script></body>
 </html>

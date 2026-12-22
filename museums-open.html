@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><title>박물관 공개자료 모음 — 조선의 목가구</title>
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="catalog-ref.css?v=20261110"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="조선의 목가구">
+<script src="common.js?v=22" defer></script>
+<script src="photozoom.js?v=20261217"></script>
+<style>.tile.src .v{font-size:20px}.filters select,.filters input{font:inherit;font-size:15px;border:1px solid #ccc;border-radius:8px;padding:6px 10px;background:#fff}.filters input{min-width:220px;flex:1 1 220px}.card .mu{font-size:13px;color:var(--accent);font-weight:700}.d-info .src{margin-top:14px;padding:10px 12px;background:#f6f4ef;border-radius:10px;font-size:13px;line-height:1.7;color:#444}.d-info .src a{color:#1e4fd8}.d-info .ds{font-size:14px;line-height:1.75;color:#333}</style></head>
+<body>
+<div class="sa-top"><a class="sa-home" href="index.html" aria-label="홈으로" title="홈으로"><img src="mark_angwe.png" alt="" width="328" height="200"></a></div>
+<div class="wrap">
+  <h1>박물관 공개자료 모음</h1>
+  <ul class="lead"><li>e뮤지엄(전국 국립·공립·대학 박물관)과 해외 메트로폴리탄·V&amp;A·시카고·클리블랜드 미술관 공개 자료에서 모은 목가구·목칠공예입니다.</li><li>기관코드+유물번호로 중복을 지웠고, 기물마다 소장 박물관·이용조건·원문 링크를 붙였습니다.</li><li>공공누리·CC0 등 이용조건이 표시된 사진을 받아 실었습니다. 사진을 받을 수 없는 기물은 싣지 않았습니다. 위 출처 칸을 누르면 그 출처 자료만 봅니다.</li></ul>
+  <div class="tiles" id="srcs"></div>
+  <div class="filters"><span class="lab">찾기</span><input type="search" id="q" placeholder="이름·박물관·재질·소장번호 — 예: 반닫이, lacquer"><select id="mu" aria-label="박물관"><option value="">모든 박물관</option></select><select id="li" aria-label="이용조건"><option value="">모든 이용조건</option><option value="CC0">CC0</option><option value="KOGL">공공누리</option></select><span id="cnt" style="margin-left:6px;color:#777">불러오는 중…</span></div>
+  <div class="filters" id="kinds"></div>
+  <div class="grid" id="grid"></div><div class="mr-wrap" id="more" hidden></div>
+</div>
+<div class="sa-foot"><span class="ft-mark"><span class="ew-blk">거믄</span><span class="ew-wht">힌</span></span>사진과 자료의 저작권은 각 소장처에 있으며, 표시된 이용조건(공공누리·CC0 등)에 따라 씁니다.<img class="ft-icon" src="mark_eonyang_white.png" width="400" height="243" alt="언양반닫이"></div>
+
+<dialog id="dlg" aria-label="자세히 보기">
+  <div class="d-body">
+    <div class="d-img">
+      <div class="d-main" id="d-main"><img id="d-img" alt="" draggable="false"><button class="d-arrow l" id="p-prev" aria-label="이전 사진" hidden>‹</button><button class="d-arrow r" id="p-next" aria-label="다음 사진" hidden>›</button><span class="zhint" id="zhint"></span></div>
+      <div class="d-cap" id="d-cap"></div>
+      <div class="d-strip" id="d-strip"></div>
+    </div>
+    <div class="d-info" id="d-info"></div>
+  </div>
+  <div class="d-foot"><button id="d-prev">← 이전</button><span id="d-pos" style="font-size:13px;color:var(--muted)"></span><span><button id="d-next">다음 →</button> <button id="d-close">닫기</button></span></div>
+</dialog>
+<script src="museums-open.js?v=20261222c"></script>
+<script id="ft-top">document.querySelectorAll('.ft-icon').forEach(function(i){i.style.cursor='pointer';i.title='맨 위로';i.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});});</script>
+<script src="recent.js" defer></script><script src="glossary.js?v=20261118c" defer></script><script src="share.js" defer></script>
+<script src="books.js?v=202612211049" defer></script><script src="site.js" defer></script><script src="comments.js?v=20261213" defer></script>
+<script src="mklink.js?v=5" defer></script>
+<script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
+</body></html>

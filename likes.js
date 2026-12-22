@@ -402,6 +402,7 @@
         if (e.target === colDlg || e.target.closest('.lc-x')) { closeCol(); return; }
         var c = e.target.closest('[data-v]'); if (c) { colView = c.dataset.v; drawCol(); return; }
         var it = e.target.closest('.lc-it'); if (it) {
+          if (window.MOKGAGU_ROOM) { var pn = it.querySelector('.hb-pin'); if (pn) pn.click(); return; }   /* 방에서 연 창은 고르기만 한다 */
           var ids = [].map.call(colDlg.querySelectorAll('.lc-it'), function (x) { return x.dataset.key; });
           try { sessionStorage.setItem('mokgagu_see_list', JSON.stringify({ from: 'likes', list: ids })); } catch (x) {}
           var target = 'see=' + it.dataset.key.split('/').map(encodeURIComponent).join('/');
@@ -423,6 +424,9 @@
     (window.SEARCH || []).forEach(function (r) { IX[r.b + '/' + r.pid] = r; if (/^PS01/.test(r.pid)) IX['emuseum/' + r.pid] = r; });   /* e뮤지엄 기물 창의 좋아요 키는 emuseum/<relicId> — 이름·서가가 바뀌어도 그대로 */
     try { var CN = JSON.parse(localStorage.getItem('mokgagu_colnames') || '{}'); Object.keys(CN).forEach(function (id) { IX['col/' + id] = { b: 'col', pid: id, name: CN[id], cat: '우리 소장품', t: false }; }); } catch (e) {}   /* 소장품 좋아요(사진은 비공개라 이름만) */
     Object.keys(window.LK_EXTRA || {}).forEach(function (k) { var e = window.LK_EXTRA[k], p = k.split('/'); IX[k] = { b: p[0], pid: p[1], n: p[1], name: e[0], cat: e[1], t: true, x: 1, u: e[2] || '' }; });
+    /* 방에서 연 창에는 담을 수 있는 기물(반닫이·장·농·탁자)만 — basket.js */
+    var pick = window.MOKGAGU_ROOM && window.MOKGAGU_BASKET, can = function (k) { var r = IX[k]; return !pick || !!r && r.b !== 'col' && (pick.fits(r.name, r.size) || !!pick.get(k)); };
+    Object.keys(m).forEach(function (k) { if (!can(k)) delete m[k]; });
     if (me() === '벗') return drawColBeot(m, IX);
     var count = function (f) { return Object.keys(m).filter(f).length; };
     var fG = function (k) { return m[k]['거믄']; }, fH = function (k) { return m[k]['힌']; };
@@ -435,28 +439,30 @@
     var html = '<div class="lc-hd"><h2>' + star('거믄') + '좋아요 모아보기</h2><div class="lc-chips">' +
       chip('all', '전체', count(F.all)) + chip('거믄', '거믄', count(fG), star('거믄')) + chip('힌', '힌', count(fH), star('힌')) + chip('both', '둘 다', count(F.both)) +
       '</div><button type="button" class="lc-x">닫기</button></div><div class="lc-body">';
-    if (!keys.length) html += '<p class="lc-empty">' + (colView === 'both' ? '둘 다 별을 단 기물이 아직 없어요.' : '아직 별을 단 기물이 없어요. 사진 왼쪽 위 ☆을 눌러 보세요.') + '</p>';
+    if (!keys.length) html += '<p class="lc-empty">' + (pick ? '좋아요한 기물 가운데 반닫이, 장, 농, 탁자가 없어요.' : colView === 'both' ? '둘 다 별을 단 기물이 아직 없어요.' : '아직 별을 단 기물이 없어요. 사진 왼쪽 위 ☆을 눌러 보세요.') + '</p>';
     else html += '<div class="lc-grid">' + keys.map(function (k) {
       var r = IX[k], s = m[k];
       var st = (s['거믄'] ? star('거믄') : '') + (s['힌'] ? star('힌') : '');
       return '<button type="button" class="lc-it" data-key="' + esc(r && /^emuseum\//.test(k) ? r.b + '/' + r.pid : k) + '"><div class="lc-ph">' + (r && r.t ? '<img decoding="async" width="300" height="300" referrerpolicy="no-referrer" src="' + (r.u || (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg')) + '" alt="" onerror="this.remove()">' : '') +
-        '<span class="lc-stars">' + st + '</span></div><div class="lc-tx"><div class="lc-nm">' + esc(r ? r.name : k) + '</div><div class="lc-ct">' + esc(r ? r.cat : '') + '</div></div></button>';
+        '<span class="lc-stars">' + st + '</span></div><div class="lc-tx"><div class="lc-nm">' + esc(r ? r.name : k) + '</div><div class="lc-ct">' + esc(r ? r.cat : '') + '</div>' + (r && r.size ? '<div class="lc-ct">' + esc(r.size) + '</div>' : '') + '</div></button>';
     }).join('') + '</div>';
     if (pend.length) html += '<p class="lc-note">' + (serverOk ? '별 ' + pend.length + '개를 시트에 올리는 중이에요.' : '별 ' + pend.length + '개가 아직 이 기기에만 있어요. 시트 연결이 열리면 저절로 올라가요.') + '</p>';
     var keepTop = colPanel.querySelector('.lc-body') ? colPanel.querySelector('.lc-body').scrollTop : 0;
     colPanel.innerHTML = html + '</div>';
     colPanel.querySelector('.lc-body').scrollTop = keepTop;
+    if (window.MOKGAGU_BASKET) window.MOKGAGU_BASKET.paint();   /* 우리 집에 담기(basket.js) */
   }
 
   function drawColBeot(m, IX) {
-    var keys = Object.keys(beot).sort(function (a, b) { return String(beot[b]).localeCompare(String(beot[a])); });
+    var keys = Object.keys(beot).filter(function (k) { return m[k]; }).sort(function (a, b) { return String(beot[b]).localeCompare(String(beot[a])); });
     var html = '<div class="lc-hd"><h2>' + star('벗') + '벗의 좋아요</h2><button type="button" class="lc-x">닫기</button></div><div class="lc-body">';
     html += keys.length ? '<div class="lc-grid">' + keys.map(function (k) { var r = IX[k];
       return '<button type="button" class="lc-it" data-key="' + esc(r && /^emuseum\//.test(k) ? r.b + '/' + r.pid : k) + '"><div class="lc-ph">' + (r && r.t ? '<img decoding="async" width="300" height="300" referrerpolicy="no-referrer" src="' + (r.u || (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg')) + '" alt="" onerror="this.remove()">' : '') +
-        '<span class="lc-stars">' + star('벗') + '</span></div><div class="lc-tx"><div class="lc-nm">' + esc(r ? r.name : k) + '</div><div class="lc-ct">' + esc(r ? r.cat : '') + '</div></div></button>'; }).join('') + '</div>'
-      : '<p class="lc-empty">아직 좋아요 한 기물이 없어요. 사진 왼쪽 위 말풍선을 눌러 보세요.</p>';
+        '<span class="lc-stars">' + star('벗') + '</span></div><div class="lc-tx"><div class="lc-nm">' + esc(r ? r.name : k) + '</div><div class="lc-ct">' + esc(r ? r.cat : '') + '</div>' + (r && r.size ? '<div class="lc-ct">' + esc(r.size) + '</div>' : '') + '</div></button>'; }).join('') + '</div>'
+      : '<p class="lc-empty">' + (window.MOKGAGU_ROOM ? '좋아요한 기물 가운데 반닫이, 장, 농, 탁자가 없어요.' : '아직 좋아요 한 기물이 없어요. 사진 왼쪽 위 말풍선을 눌러 보세요.') + '</p>';
     html += '<p class="lc-note">벗의 좋아요는 이 기기에만 담겨요.</p>';
     colPanel.innerHTML = html + '</div>';
+    if (window.MOKGAGU_BASKET) window.MOKGAGU_BASKET.paint();
   }
 
   /* ── 다시 그리기 ── */

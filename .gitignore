@@ -3,3 +3,7 @@
 
 # 논문 재현 결과(『조선의 궤』 치수가 들어갈 수 있음) — 저장소에 올리지 않는다
 /tools/paper/out/
+
+# 수집기 캐시(상세 쪽 공공누리·목록) — 저장소에는 상세 캐시만 둔다
+/data/museums/_cache/emuseum_list.json
+__pycache__/

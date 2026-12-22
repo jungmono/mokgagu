@@ -68,6 +68,7 @@
     '#ub-m h6{margin:10px 10px 4px;font-size:12px;font-weight:700;color:#857f75}',
     '#ub-m a,#ub-m button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px;border:0;border-radius:10px;background:none;color:#111;font:inherit;font-size:15px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}',
     '#ub-m a:hover,#ub-m button:hover{background:#f3f0e9}#ub-m a.on{background:#111;color:#fff}',
+    '#ub-m .ub-tag{margin-left:auto;font-size:11px;font-weight:800;color:#fff;background:#111;border-radius:999px;padding:1px 8px;white-space:nowrap}#ub-m .ub-ext{margin-left:auto;font-size:13px;color:#857f75}#ub-m .ub-tag+.ub-ext{margin-left:6px}',
     '#ub-m svg{width:22px;height:22px;flex:none}',
     '#ub-m details{margin:0}#ub-m summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}#ub-m summary::-webkit-details-marker{display:none}',
     '#ub-m summary:hover{background:#f3f0e9}#ub-m summary small{margin-left:auto;color:#857f75;font-size:12px;font-weight:700}#ub-m summary::after{content:"▾";color:#857f75;font-size:12px}#ub-m details[open] summary::after{content:"▴"}',
@@ -86,7 +87,7 @@
   function link(h, ic, t) { return '<a href="' + h + '"' + (h === P ? ' class="on" aria-current="page"' : '') + '>' + IC[ic] + t + '</a>'; }
   /* 목록은 menu-data.js 한 곳에서 읽는다(화면마다 따로 불러오지 않아도 되게 여기서 불러옴) */
   (function () { var g = d.createElement('script'); g.src = 'ga.js?v=1'; d.head.appendChild(g); })();   /* 방문 지역 통계(손님만) */
-  ['menu-data.js?v=20261221', 'books.js?v=202612211049'].forEach(function (f) { var n = f.split('?')[0]; if ((n === 'menu-data.js' ? window.MOKGAGU_TOOLS : window.MOKGAGU_BOOKS) || d.querySelector('script[src^="' + n + '"]')) return; var sc = d.createElement('script'); sc.src = f; d.head.appendChild(sc); });
+  ['menu-data.js?v=20261223', 'books.js?v=202612211049'].forEach(function (f) { var n = f.split('?')[0]; if ((n === 'menu-data.js' ? window.MOKGAGU_TOOLS : window.MOKGAGU_BOOKS) || d.querySelector('script[src^="' + n + '"]')) return; var sc = d.createElement('script'); sc.src = f; d.head.appendChild(sc); });
   var TOOL_IC = { room: 'house', map: 'plan', find: 'search', ruler: 'ruler', quiz: 'star', auction: 'chart', docent: 'talk' };
   function foldHTML() {
     var B = window.MOKGAGU_BOOKS, F = window.MOKGAGU_FOLDERS, SH = window.MOKGAGU_SHORT || {};
@@ -102,7 +103,7 @@
     var T = window.MOKGAGU_TOOLS || [];
     var h = '<h6>조선의 목가구</h6>' + link('index.html#q', 'search', '기물 찾기') + link('index.html', 'home', '홈') + link('index.html#sec-books', 'book', '도록 서가') +
       link('comments.html', 'talk', '기물 이야기') + link('glossary.html', 'dict', '목가구 용어 사전');
-    h += '<h6>탐색 도구</h6>' + (T.length ? T.map(function (x) { return x.ext ? '<a href="' + x.href + '" target="_blank" rel="noopener">' + IC[TOOL_IC[x.k] || 'tools'] + x.n + '</a>' : link(x.href, TOOL_IC[x.k] || 'tools', x.n); }).join('') : link('index.html#sec-tools', 'tools', '탐색 도구'));
+    h += '<h6>탐색 도구</h6>' + (T.length ? T.map(function (x) { var tag = (x.lock ? '<small class="ub-tag">거믄·힌 전용</small>' : '') + (x.ext ? '<small class="ub-ext" aria-label="(새 창)">↗</small>' : ''); return x.ext ? '<a href="' + x.href + '" target="_blank" rel="noopener">' + IC[TOOL_IC[x.k] || 'tools'] + x.n + tag + '</a>' : link(x.href, TOOL_IC[x.k] || 'tools', x.n); }).join('') : link('index.html#sec-tools', 'tools', '탐색 도구'));
     h += '<h6>자료 묶음</h6>' + foldHTML();
     if (d.getElementById('rv-more')) h += '<h6>내 기록</h6><button type="button" data-ub="recent">' + IC.hist + '최근 본 기물 · 좋아요</button>';
     if (fam()) h += '<h6>거믄·힌의 방</h6>' + link('study.html', 'seoan', '공부방') + link('collection.html', 'box', '소장품') + link('stats.html', 'stats', '통계') + link('compare.html', 'cmp', '비교하기');
