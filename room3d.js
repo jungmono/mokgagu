@@ -12,11 +12,12 @@
   const objs = new Map(), ray = new T.Raycaster(), floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const R = () => window.MOKGAGU_ROOM;
   /* 3D에는 앞면 사진이 있는 기물과 기본 가구만 세운다(MONO 2026-12-22). 사진 없는 기물은 배치·평면도에는 그대로 있고,
-     「모양으로 보기」를 누르면 치수대로 빚은 모양으로 함께 선다 */
+     「모양으로 보기」를 누르면 치수대로 빚은 모양으로 함께 선다.
+     도록에서 담아 온 기물(o.k)은 사진이 있으므로 모양에 사진 이름표를 붙여 늘 세운다(basket.js) */
   let shapes = false; try { shapes = localStorage.getItem('mokgagu_room_shapes') === '1'; } catch (e) {}
   function S() {
-    const s = R().state(), cur = s.items[s.sel]; s.bare = s.items.filter(o => !o.home && !faceOf(o));
-    if (!shapes) s.items = s.items.filter(o => o.home || faceOf(o));
+    const s = R().state(), cur = s.items[s.sel]; s.bare = s.items.filter(o => !o.home && !o.k && !faceOf(o));
+    if (!shapes) s.items = s.items.filter(o => o.home || o.k || faceOf(o));
     s.up = o => R().base(o, p => s.items.includes(p)); s.sel = cur ? s.items.indexOf(cur) : -1; return s;
   }
 
@@ -218,7 +219,7 @@
   }
   let manTag;
   function paintTags(s) {
-    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); });
+    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.o.est ? ' (어림)' : '') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); const u = e.o.k && !faceOf(e.o) && R().thumb(e.o.k); if (u) { const i = new Image(); i.className = 'tb'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ask; i.onerror = () => i.remove(); i.src = u; e.tag.prepend(i); } });
     manTag.textContent = (s.sit ? '앉은 ' : '') + (s.who === 'w' ? '여인 ' : '선비 ') + s.man + 'cm'; manTag.className = 'r3t mn' + (manSel ? ' on' : '');
   }
   function paintBar(s) {
@@ -367,7 +368,7 @@
 
   /* ───── 화면 틀 ───── */
   const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v{user-select:none;-webkit-user-select:none}.r3v canvas:active{cursor:grabbing}' +
-    '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}' +
+    '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}.r3t .tb{width:30px;height:30px;object-fit:cover;border-radius:4px;margin:0 6px 0 -4px;vertical-align:middle}.r3t.on .tb{display:block;width:92px;height:92px;margin:3px auto 2px}@media(max-width:600px){.r3t{font-size:12px}.r3t .tb{width:24px;height:24px;margin-right:4px}}' +
     '.r3k{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;padding:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.25)}.r3k:active{cursor:grabbing;background:#111;color:#fff}.r3k[data-deg]:not([data-deg=""])::after{content:attr(data-deg);position:absolute;bottom:calc(100% + 6px);background:#111;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px}.r3k[hidden]{display:none}' +
     '.r3b{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fbfaf7;border-top:1px solid var(--line)}.r3b button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}.r3b button[aria-pressed=true]{background:#111;color:#fff}.r3b [hidden]{display:none!important}' +
     '.r3h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;width:100%;font-size:14px;color:#444}.r3h span{flex:1 1 200px}' +

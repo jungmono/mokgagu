@@ -245,6 +245,7 @@
     '.mz-row .mz-btn i{font-style:normal;font-size:18px;line-height:1}.mz-row .mz-btn span{display:block;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}'+
     '.mz-row{flex-wrap:nowrap}@media (max-width:480px){.mz-row{gap:6px}.mz-row .mz-btn{font-size:13px!important}}' +
     '.mz-row .mz-btn:hover,.mz-row .mz-btn:focus-visible{background:#111!important;color:#fff!important}' +
+    '.mz-row .hb-win:hover:not([aria-pressed=true]),.mz-row .hb-win:focus-visible:not([aria-pressed=true]){background:#fff!important;color:#111!important}.mz-row .hb-win[aria-pressed=true]{background:#111!important;color:#fff!important}.mz-row [hidden]{display:none!important}' +
     '.mz-btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border:1px solid #111;background:#fff;color:#111;border-radius:10px;cursor:pointer}' +
     '.mz-btn:hover,.mz-btn:focus-visible{background:#111;color:#fff}' +
     '#mz-dlg{border:0;padding:0;border-radius:14px;width:min(96vw,880px);max-height:94dvh;background:#fff;color:#111;font-family:"Noto Sans KR",sans-serif;overflow:auto}' +
@@ -263,11 +264,7 @@
     '#mz-dlg input[type=checkbox]{accent-color:#111;width:18px;height:18px}' +
     '#mz-dlg .mz-svg{overflow-x:auto;border:1px solid #e3dfd6;border-radius:10px;background:#fbfaf7;line-height:0}' +
     '#mz-dlg .mz-svg svg{display:block;margin:0 auto}' +
-    '#mz-dlg .mz-note{margin:10px 2px 0;font-size:13px;line-height:1.6;color:#6b6760}' +
-    '#mz-room{border:0;padding:0;border-radius:14px;width:min(96vw,880px);height:94dvh;max-height:94dvh;background:#fbf6ea;overflow:hidden}#mz-room::backdrop{background:rgba(0,0,0,.55)}' +
-    '#mz-room .rb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #e3dfd6;font:900 15px "Noto Sans KR",sans-serif;color:#111;height:54px;box-sizing:border-box}' +
-    '#mz-room .rb button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 16px;border:1px solid #bdb8ae;background:#fff;color:#111;border-radius:10px;cursor:pointer}' +
-    '#mz-room iframe{display:block;width:100%;height:calc(100% - 54px);border:0}';
+    '#mz-dlg .mz-note{margin:10px 2px 0;font-size:13px;line-height:1.6;color:#6b6760}';
   document.head.appendChild(css);
 
   var dlg, state = {};
@@ -349,17 +346,18 @@
     var c = ctxNow(); if (!c) return;
     var root = c.info || c.host && c.host.parentNode; if (!root) return;
     root.querySelectorAll('.mz-row').forEach(function (r) { r.remove(); });
-    if (c.size == null) return;
-    var o = parse(c.size); if (!o) return;
-    o.name = c.name || '기물';
+    var o = c.size == null ? null : parse(c.size), row = document.createElement('div'); row.className = 'mz-row';
+    if (o) o.name = c.name || '기물';
     var kd = kindOf(c.name); if (kd.k === 'generic') kd = kindOf(c.name + ' ' + c.kind);
-    if (kd.k === 'generic') return;   /* 모양을 모르면 그리지 않는다 */
-    var row = document.createElement('div'); row.className = 'mz-row';
-    var canPlan = !!(o.d && kd.k !== 'pot' && kd.k !== 'generic' && !o.round);
-    if (canPlan) row.innerHTML += '<button type="button" class="mz-btn" data-t="plan"><i>📐</i><span>실측도</span></button>';
-    row.innerHTML += '<button type="button" class="mz-btn" data-t="person"><i>🧍</i><span>사람 옆에</span></button>';
-    if (o.w && o.d && !o.round) row.innerHTML += '<a class="mz-btn mz-room" href="room.html?n=' + encodeURIComponent(o.name) + '&w=' + o.w + '&d=' + o.d + '&h=' + (o.h || '') + '"><i>🏠</i><span>우리 집에 놓기</span></a>';
-    row.addEventListener('click', function (e) { var b = e.target.closest('button.mz-btn'); if (b) open({ o: o, kd: kd }, b.getAttribute('data-t')); });
+    if (o && kd.k !== 'generic') {   /* 모양을 모르면 그리지 않는다 */
+      if (o.d && kd.k !== 'pot' && !o.round) row.innerHTML += '<button type="button" class="mz-btn" data-t="plan"><i>📐</i><span>실측도</span></button>';
+      row.innerHTML += '<button type="button" class="mz-btn" data-t="person"><i>🧍</i><span>사람 옆에</span></button>';
+    }
+    row.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) open({ o: o, kd: kd }, b.getAttribute('data-t')); });
+    /* 「우리 집에 담기」「놓아 보기」는 basket.js. 치수가 빠진 기물도 담을 때 물어보므로 단추를 둔다 */
+    var dg = root.closest('dialog'), cid = dg && dg.dataset.cid;
+    if (window.MOKGAGU_BASKET && cid && kd.k !== 'pot') window.MOKGAGU_BASKET.winRow(row, cid, { name: c.name, size: c.size || '' });
+    if (!row.firstChild) return;
     if (c.host && c.host.parentNode) c.host.parentNode.insertBefore(row, c.host.nextSibling); else c.info.appendChild(row);
   }
 
@@ -372,19 +370,5 @@
     if (a || b) later();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.mz-room'); if (!a) return;
-    e.preventDefault();
-    var rd = document.getElementById('mz-room');
-    if (!rd) {
-      rd = document.createElement('dialog'); rd.id = 'mz-room'; rd.setAttribute('data-noshare', ''); rd.setAttribute('aria-label', '우리 집에 놓아 보기');
-      rd.innerHTML = '<div class="rb"><span>🏠 우리 집에 놓아 보기</span><button type="button">닫기</button></div><iframe title="우리 집에 놓아 보기"></iframe>';
-      rd.querySelector('button').onclick = function () { rd.close(); };
-      rd.addEventListener('close', function () { rd.querySelector('iframe').src = 'about:blank'; });
-      document.body.appendChild(rd);
-    }
-    rd.querySelector('iframe').src = a.getAttribute('href') + '&embed=1';
-    rd.showModal();
-  });
   window.MOKGAGU_MEASURE = { parse: parse, kindOf: kindOf, drawPlan: drawPlan, drawPerson: drawPerson, open: open };
 })();

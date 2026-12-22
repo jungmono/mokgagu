@@ -31,7 +31,10 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 .msg{border:1.5px solid #111;background:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .msg a{color:#111;font-weight:700}.msg[hidden]{display:none}
 .seg{display:inline-flex;border:1.5px solid #111;border-radius:10px;overflow:hidden;margin-left:auto}.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:#fff;color:#111;padding:8px 14px;min-height:44px;cursor:pointer}.seg button[aria-pressed=true]{background:#111;color:#fff}.seg button:disabled{color:#aaa;cursor:default}
-.exs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}.exs button{font:inherit;font-size:14px;font-weight:700;border:1px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}
+.bk{border:1.5px solid #111;border-radius:12px;background:#fff;padding:12px;margin:0 0 12px}.bk>b{display:block;font-size:15px;margin-bottom:8px}
+.bi{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35;margin-bottom:7px}.bi img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #ddd;background:#f1efea;flex:none}.bi div{flex:1;min-width:0}.bi b{display:block;font-size:15px}.bi small{font-size:13px;color:#666}
+.bk button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;border-radius:9px;background:#fff;color:#111;min-height:44px;padding:4px 12px;cursor:pointer;white-space:nowrap}.bk button[aria-pressed=true]{background:#111;color:#fff}.bk .x{border-color:#ccc;padding:4px 10px}
+.bb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bb button{font-size:15px;min-height:48px;padding:8px 16px;border-radius:10px;display:inline-flex;align-items:center;gap:7px}.bb svg{width:20px;height:20px}
 [hidden]{display:none!important}
 .eopt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:15px}
 .eopt input{font:inherit;font-size:16px;width:80px;padding:6px 8px;border:1.5px solid #ccc;border-radius:8px}
@@ -47,6 +50,8 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <span class="note">네이버 부동산 평면도를 저장하거나 화면을 찍어 올리면 됩니다. 사진은 이 휴대폰 안에서만 쓰이고 어디에도 올라가지 않습니다.</span></div>
 <div id="g5cal" class="cal" hidden></div>
 <div class="step"><span class="no">2</span><b>기물 넣기</b></div>
+<div class="bk" id="bk"></div>
+<div class="note" style="margin:0 0 6px">도록에 없는 기물은 치수를 직접 넣습니다</div>
 <div class="ctl g5in"><input id="g5n" placeholder="이름 (예: 반닫이)"><input id="g5w" type="number" inputmode="decimal" placeholder="가로 cm"><input id="g5d" type="number" inputmode="decimal" placeholder="세로(깊이) cm"><input id="g5h" type="number" inputmode="decimal" placeholder="높이 cm"><button class="rbtn big" id="g5add">넣기</button></div>
 <div class="note" id="g5link" hidden></div>
 <div class="step" id="g5s3"><span class="no">3</span><b>끌어서 놓기</b> <small style="color:#888;font-weight:400">기물을 누르면 손잡이로 돌리기 · − 빼기</small><span class="seg"><button type="button" id="g5v3" aria-pressed="false">3D로 보기</button><button type="button" id="g5v2" aria-pressed="true">평면도</button></span></div>
@@ -54,7 +59,6 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="sheet" id="g5plan" style="touch-action:none"></div>
 <div id="g5three" hidden></div>
 <div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람, 또는 이름표를 한 번 누른 뒤 기물을 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 서안·함처럼 높이 60cm 이하의 작은 기물은 다른 기물 위로 끌면 올라갑니다. 평면도에도 그대로 남습니다.</div>
-<div class="exs" id="g5ex" hidden><span>앞면 사진이 있는 기물 넣어 보기</span></div>
 <div class="selbar" id="g5sel"></div>
 <div class="step"><span class="no">4</span><b>벽에 세워 보기</b> <small style="color:#888;font-weight:400">빨간 선 벽 앞에 놓인 기물을 높이까지 봅니다</small></div>
 <div class="pick" id="g5wall"></div>
@@ -65,7 +69,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
 <div id="g5out"></div>
 </div></main>
-<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script>
+<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261222"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -110,12 +114,13 @@ function place(){const W=world();items.forEach(o=>{if(!o.home||o.moved)return;co
   if(o.kind==='sofa'){o.cx=f.w/2;o.cy=W.d/2;} else if(o.kind==='tv'){o.cx=W.w-f.w/2;o.cy=W.d/2;} else {o.cx=W.w/2;o.cy=f.d/2;}});});}
 
 /* ───── 이 기기에 배치 남기기 ───── */
-function pack(){return {r:[R.w,R.d,rt],i:items.map(o=>[o.n,o.w,o.d,o.h||0,o.r,Math.round(o.cx),Math.round(o.cy),o.home?o.hk:'',o.moved?1:0].concat(par(o)?[items.indexOf(par(o))+1]:[]))};}
+/* 도록에서 담아 온 기물은 열쇠(k)와 어림 표(est)를 11·12번째 칸에. 링크에는 열쇠 대신 1만 싣는다 */
+function pack(link){return {r:[R.w,R.d,rt],i:items.map(o=>[o.n,o.w,o.d,o.h||0,o.r,Math.round(o.cx),Math.round(o.cy),o.home?o.hk:'',o.moved?1:0].concat(par(o)||o.k?[items.indexOf(par(o))+1]:[],o.k?[link?1:o.k,o.est?1:0]:[]))};}
 function unpack(s){if(!s||!Array.isArray(s.r)||!Array.isArray(s.i))return false;
   const w=+s.r[0],d=+s.r[1];if(!(w>=200&&w<=800&&d>=200&&d<=800))return false;
   R={w,d};rt=['living','bed','small'].includes(s.r[2])?s.r[2]:'living';items=[];
   const at=[];s.i.slice(0,40).forEach((a,i)=>{const hk=HOME[a[7]]?a[7]:'',o={id:++uid,n:String(a[0]||'기물').slice(0,30),w:+a[1],d:+a[2],h:+a[3]||0,r:((+a[4]||0)%360+360)%360,cx:+a[5]||0,cy:+a[6]||0};
-    if(!(o.w>0&&o.d>0&&o.w<=800&&o.d<=800))return; if(hk){o.home=1;o.hk=hk;o.kind=HOME[hk].kind;o.moved=a[8]?1:0;} items.push(o);at[i]=o;});
+    if(!(o.w>0&&o.d>0&&o.w<=800&&o.d<=800))return; if(hk){o.home=1;o.hk=hk;o.kind=HOME[hk].kind;o.moved=a[8]?1:0;} if(a[10]){o.k=String(a[10]);o.est=a[11]?1:0;} items.push(o);at[i]=o;});
   items.forEach(clamp);s.i.slice(0,40).forEach((a,i)=>{const o=at[i],p=at[a[9]-1];if(o&&p&&can(o,p)&&inside(o,p))o.on=p.id;});return true;}
 function keep(){if(bg||shared)return;try{localStorage.setItem(KEY,JSON.stringify(pack()));}catch(e){}}
 function roomOn(){document.querySelectorAll('#g5room button').forEach((x,i)=>x.classList.toggle('on',!bg&&PRE[i].w===R.w&&PRE[i].d===R.d&&PRE[i].t===rt));}
@@ -220,7 +225,7 @@ sv.addEventListener('pointerdown',e=>{const p=pt(e);
   const a=e.target.closest('[data-act]'), o=items[sel];
   if(a&&a.dataset.act==='room'){e.preventDefault();const v=sv.viewBox.baseVal;act={t:'room',ax:+a.dataset.ax,ay:+a.dataset.ay,vb0:[v.x,v.y,v.width,v.height],f:1,x0:e.clientX,y0:e.clientY,w0:R.w,d0:R.d,u:v.width/sv.getBoundingClientRect().width};sv.setPointerCapture(e.pointerId);return;}
   if(a&&o){e.preventDefault();
-    if(a.dataset.act==='del'){items.splice(sel,1);sel=-1;draw();keep();return;}
+    if(a.dataset.act==='del'){items.splice(sel,1);sel=-1;draw();keep();bkDraw();return;}
     if(a.dataset.act==='rot') act={t:'rot',o,a0:Math.atan2(p.y-o.cy,p.x-o.cx)*180/Math.PI-o.r};
     else {const sx=+a.dataset.sx,sy=+a.dataset.sy,v=rot(-sx*o.w/2,-sy*o.d/2,o.r);act={t:'rs',o,sx,sy,fx:o.cx+v[0],fy:o.cy+v[1]};}
     sv.setPointerCapture(e.pointerId);return;}
@@ -275,12 +280,12 @@ $('g5save').onclick=()=>{const W=world(),S=Math.min(4,1600/Math.max(W.w,W.d)),c=
 /* 이 배치 QR·링크 — 방 크기와 놓은 기물 전부를 주소에 담는다 */
 $('g5qr').onclick=()=>{if(bg){$('g5out').innerHTML='<p class="note">평면도 사진 위의 배치는 링크로 보낼 수 없습니다. 「그림으로 남기기」를 써 주세요.</p>';return;}
   if(!items.some(o=>!o.home)){$('g5out').innerHTML='<p class="note">먼저 기물을 넣어 주세요.</p>';return;}
-  const url='https://jungmono.github.io/mokgagu/room.html?L='+encodeURIComponent(JSON.stringify(pack())),us=items.filter(o=>!o.home);
+  const url='https://jungmono.github.io/mokgagu/room.html?L='+encodeURIComponent(JSON.stringify(pack(true))),us=items.filter(o=>!o.home);
   $('g5out').innerHTML='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1.5px solid #111;border-radius:12px;padding:12px;max-width:520px;background:#fff"><div id="g5qrc"></div><div style="flex:1;min-width:180px"><b style="font-size:16px">'+us.map(o=>esc(o.n)).join(' · ')+'</b><br><small style="color:#666">방 '+R.w+'×'+R.d+'cm에 놓은 그대로 열립니다.</small><br><button class="rbtn w" id="g5cp" style="margin-top:8px">링크 복사</button> <span id="g5cpm" class="note"></span></div></div>';
   $('g5cp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$('g5cpm').textContent='복사했습니다';},()=>{prompt('아래 주소를 복사하세요',url);});};
   try{new QRCode($('g5qrc'),{text:url,width:150,height:150,colorDark:'#111',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.L});}catch(e){$('g5qrc').innerHTML='<small class="note">기물이 많아 QR로는 담지 못했습니다.<br>링크 복사를 써 주세요.</small>';}};
 $('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 지우고 처음 방으로 돌아갈까요?'))return;try{localStorage.removeItem(KEY);}catch(e){}
-  R={w:410,d:560};rt='living';bg=null;shared=false;items=[];sel=-1;wall='';pend=[];$('g5msg').hidden=true;$('g5out').innerHTML='';$('g5cal').hidden=true;homeSet();roomOn();draw();};
+  R={w:410,d:560};rt='living';bg=null;shared=false;items=[];sel=-1;wall='';pend=[];$('g5msg').hidden=true;$('g5out').innerHTML='';$('g5cal').hidden=true;homeSet();roomOn();draw();bkDraw();};
 
 /* ───── 3D로 보기: 누를 때만 three.js를 불러오고, 배치는 여기 것을 그대로 쓴다(room3d.js) ───── */
 window.MOKGAGU_ROOM={
@@ -293,18 +298,43 @@ window.MOKGAGU_ROOM={
   down(){const o=items[sel];if(!o)return;const b=freeSpot(o,o.cx,o.cy);shift(o,()=>{if(b){o.cx=b.x;o.cy=b.y;}});o.on=0;draw();keep();},
   turn(a){const o=items[sel];if(!o)return;o.moved=1;shift(o,()=>{o.r=((o.r+a)%360+360)%360;});draw();keep();},
   spin(id,a){const o=items.find(q=>q.id===id);if(!o)return;o.moved=1;shift(o,()=>{o.r=a;});draw();},
-  remove(){if(!items[sel])return;items.splice(sel,1);sel=-1;draw();keep();},
+  remove(){if(!items[sel])return;items.splice(sel,1);sel=-1;draw();keep();bkDraw();},
+  thumb(k){const x=BK()&&BK().get(k);return x?x.u:'';},
   done(){keep();}};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(src));};document.head.appendChild(s);});
 let ready3=null;
 function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').setAttribute('aria-pressed',on);
-  $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5ex').hidden=!on;
+  $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=!on;
   if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
   if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="height:min(68vh,560px);margin:0;padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
-  ready3=ready3||load('faces/faces.js?v=20261222').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261222d')).then(()=>{
-    window.MOKGAGU_FACES.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.n+' '+f.w+'×'+f.d+'×'+f.h;b.onclick=()=>{putItem(f.n,f.w,f.d,f.h);draw();keep();};$('g5ex').appendChild(b);});});
+  ready3=ready3||load('faces/faces.js?v=20261222').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261222e'));
   ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
 $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
+
+/* ───── 도록·좋아요에서 담아 온 기물(basket.js) ───── */
+const BK=()=>window.MOKGAGU_BASKET, inRoom=k=>items.findIndex(o=>o.k===k);
+function drop(k){const i=inRoom(k);if(i<0)return;const c=items[sel];items.splice(i,1);sel=items.indexOf(c);}
+/* 큰 기물(높이 60cm 넘음)은 벽에 등을 대고 앞을 50cm 비운다: 위쪽 벽 왼쪽부터, 모자라면 오른쪽·왼쪽·아래쪽 벽. 작은 기물은 가운데 가까운 빈자리. 자리가 없으면 놓지 않는다 */
+function putBasket(x){const W=world(),o={id:++uid,n:x.n,w:x.w,d:x.d,h:x.h,r:0,k:x.k,est:x.est};let p=null;
+  const at=(r,t)=>{const m=o.d/2+1;return r===0?[t,m]:r===90?[W.w-m,t]:r===270?[m,t]:[t,W.d-m];};
+  const free=(r,t)=>{const c=at(r,t),v=rot(0,25,r),q={w:o.w+8,d:o.d+50,r,cx:c[0]+v[0],cy:c[1]+v[1]};return !items.some(i=>overlap(q,i));};
+  if(o.h>60&&!bg)for(const r of [0,90,270,180]){const len=r%180?W.d:W.w;for(let t=o.w/2+6;t<=len-o.w/2-6&&!p;t+=5)if(free(r,t)){const c=at(r,t);o.r=r;p={x:c[0],y:c[1]};}if(p)break;}
+  if(!p)p=freeSpot(Object.assign({},o,{w:o.w+8,d:o.d+8}),W.w/2,W.d*.55);
+  if(!p)return false;o.cx=p.x;o.cy=p.y;clamp(o);items.push(o);sel=-1;wall='';return true;}
+function placeWaiting(){if(shared||bg&&!bg.cmpp)return;const L=BK().list().filter(x=>x.wait);if(!L.length)return;L.forEach(x=>{if(inRoom(x.k)<0)x.full=putBasket(x)?0:1;x.wait=0;});draw();keep();BK().save();}
+function bkDraw(){const L=BK()?BK().list():[],b=$('bk');
+  b.innerHTML='<b>담아 온 기물 '+L.length+'점</b>'+(L.length?L.map(x=>{const on=inRoom(x.k)>=0;return '<div class="bi"><img alt="" referrerpolicy="no-referrer" src="'+esc(x.u)+'"><div><b>'+esc(x.n)+'</b><small>가로 '+x.w+' × 깊이 '+x.d+' × 높이 '+x.h+'cm'+(x.est?' (어림 있음)':'')+(x.full&&!on?'<br>방에 빈자리가 없습니다':'')+'</small></div><button type="button" data-put="'+esc(x.k)+'" aria-pressed="'+on+'">'+(on?'놓음':'놓기')+'</button><button type="button" class="x" data-out="'+esc(x.k)+'" aria-label="'+esc(x.n)+' 담은 것에서 빼기">×</button></div>';}).join(''):'<span class="note" style="margin:0">도록이나 좋아요에서 집 단추를 누르면 여기에 담깁니다.</span>')+
+    '<div class="bb"><button type="button" data-likes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#d0312d"/></svg>좋아요에서 가져오기</button><button type="button" data-more>도록에서 더 담기</button></div>';}
+$('bk').onclick=e=>{const b=e.target.closest('button'),K=BK();if(!b||!K)return;
+  if('more' in b.dataset){if(window.parent!==window&&window.parent.MOKGAGU_BASKET)window.parent.MOKGAGU_BASKET.close();else location.href='index.html';return;}
+  if('likes' in b.dataset){(window.MOKGAGU_LIKES?Promise.resolve():load('likes.js?v=20261222')).then(()=>{const L=window.MOKGAGU_LIKES;L.me()||L.fam()?L.open():L.ask();}).catch(()=>K.say('좋아요를 불러오지 못했습니다'));return;}
+  if(b.dataset.out){K.toggle(b.dataset.out);return;}
+  const x=K.get(b.dataset.put);if(!x)return;if(bg&&!bg.cmpp){K.say('먼저 평면도의 축척을 맞춰 주세요');return;}
+  if(inRoom(x.k)>=0)drop(x.k);else{x.full=putBasket(x)?0:1;if(x.full)K.say('방에 빈자리가 없습니다');}draw();keep();K.save();};
+/* 담은 것에서 빠진 기물은 방에서도 뺀다. 받은 배치는 건드리지 않는다 */
+function bkSync(){if(!shared){const gone=items.filter(o=>o.k&&!BK().get(o.k));if(gone.length){gone.forEach(o=>drop(o.k));draw();keep();}}bkDraw();}
+document.addEventListener('mokgagu-basket',bkSync);
+document.addEventListener('mokgagu-basket-go',()=>{const c=document.querySelector('#lk-col .lc-x');if(c)c.click();placeWaiting();$('g5s3').scrollIntoView({block:'start'});});
 
 /* ───── 처음 열 때: 받은 배치(?L) → 이 기기 배치 → 사진 창에서 넘어온 기물(?n&w&d&h) ───── */
 (function(){let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}
@@ -322,6 +352,7 @@ $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
     $('g5msg').hidden=false;$('g5msg').innerHTML='<span><b>「'+esc(n)+'」</b>을(를) 놓았습니다. 끌어서 옮기고 아래에서 벽에 세운 모습도 볼 수 있습니다.</span><a href="#g5s1" id="g5up">방 바꾸기 ↑</a>';
     $('g5up').onclick=e=>{e.preventDefault();$('g5s1').scrollIntoView({behavior:'smooth'});};
     requestAnimationFrame(()=>setTimeout(()=>$('g5s3').scrollIntoView({block:'start'}),60));}
+  const had=BK().list().some(x=>x.wait);bkSync();placeWaiting();if(had&&!shared)setTimeout(()=>$('g5s3').scrollIntoView({block:'start'}),80);
   roomOn();draw();to3(true);})();   /* 처음부터 3D로 연다. 평면도는 단추로 */
 window.addEventListener('resize',()=>{clearTimeout(window.__g5r);window.__g5r=setTimeout(draw,150);});
 })();
