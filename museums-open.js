@@ -30,6 +30,7 @@
   function render() {
     view = ALL.filter(match); shown = 0; $('grid').innerHTML = '';
     $('cnt').textContent = view.length.toLocaleString() + '점 / 전체 ' + ALL.length.toLocaleString() + '점';
+    if (!view.length) { $('more').hidden = true; $('grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px 10px;color:#6b665e">고른 조건에 맞는 기물이 없어요.<br><button type="button" class="mr-btn" id="reset" style="margin-top:14px">전체 보기</button></div>'; return; }
     more();
   }
   function more() {
@@ -68,15 +69,23 @@
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   let tm; $('q').oninput = () => { clearTimeout(tm); tm = setTimeout(render, 200); };
   $('mu').onchange = render; $('li').onchange = render;
-  $('srcs').onclick = (e) => { const b = e.target.closest('.tile'); if (!b) return; src = src === b.dataset.s ? '' : b.dataset.s; [].forEach.call($('srcs').children, (t) => t.classList.toggle('on', t.dataset.s === src)); render(); };
+  $('srcs').onclick = (e) => { const b = e.target.closest('.tile'); if (!b) return; src = src === b.dataset.s ? '' : b.dataset.s; kind = ''; [].forEach.call($('srcs').children, (t) => t.classList.toggle('on', t.dataset.s === src)); drawFilters(); render(); };
   $('kinds').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; kind = b.dataset.k; [].forEach.call($('kinds').querySelectorAll('.chip'), (c) => c.classList.toggle('on', c === b)); render(); };
-  function setup() {
-    const m = {}, k = {};
-    ALL.forEach((o) => { const x = mus(o); if (x) m[x] = (m[x] || 0) + 1; if (o.kind) k[o.kind] = (k[o.kind] || 0) + 1; });
-    $('mu').insertAdjacentHTML('beforeend', Object.keys(m).sort((a, b) => m[b] - m[a]).map((x) => `<option value="${esc(x)}">${esc(x)} (${m[x]})</option>`).join(''));
-    $('kinds').innerHTML = '<span class="lab">종류</span><button type="button" class="chip on" data-k="">전체</button>' + Object.keys(k).filter((x) => k[x] >= 3).sort((a, b) => k[b] - k[a]).slice(0, 30).map((x) => `<button type="button" class="chip" data-k="${esc(x)}">${esc(x)}<span class="n">${k[x]}</span></button>`).join('');
-    render();
+  /* 박물관 고르기·종류 단추는 고른 출처 안에서 센다(0점은 숨김) */
+  function drawFilters() {
+    const m = {}, k = {}, base = ALL.filter((o) => !src || o.source === src);
+    base.forEach((o) => { const x = mus(o); if (x) m[x] = (m[x] || 0) + 1; if (o.kind) k[o.kind] = (k[o.kind] || 0) + 1; });
+    $('mu').innerHTML = '<option value="">모든 박물관</option>' + Object.keys(m).sort((a, b) => m[b] - m[a]).map((x) => `<option value="${esc(x)}">${esc(x)} (${m[x]})</option>`).join('');
+    const min = base.length > 300 ? 3 : 1;
+    $('kinds').innerHTML = '<span class="lab">종류</span><button type="button" class="chip on" data-k="">전체</button>' + Object.keys(k).filter((x) => k[x] >= min).sort((a, b) => k[b] - k[a]).slice(0, 30).map((x) => `<button type="button" class="chip" data-k="${esc(x)}">${esc(x)}<span class="n">${k[x]}</span></button>`).join('');
   }
+  function resetAll() {
+    src = ''; kind = ''; $('q').value = ''; $('li').value = '';
+    [].forEach.call($('srcs').children, (t) => t.classList.toggle('on', t.dataset.s === ''));
+    drawFilters(); render();
+  }
+  $('grid').addEventListener('click', (e) => { if (e.target.closest('#reset')) resetAll(); });
+  function setup() { drawFilters(); render(); }
   fetch('data/museums/index.json', { cache: 'no-cache' }).then((r) => r.json()).then((ix) => {
     $('srcs').innerHTML = `<button type="button" class="tile src on" data-s=""><div class="k">전체</div><div class="v">${ix.count.toLocaleString()}<small>점</small></div><div class="s">출처 ${ix.sources.length}곳</div></button>` + ix.sources.filter((s) => s.count).map((s) => { const n = Object.keys(s.museums || {}).length; return `<button type="button" class="tile src" data-s="${esc(s.source)}"><div class="k">${esc(SRC[s.source] || s.name)}</div><div class="v">${s.count.toLocaleString()}<small>점</small></div><div class="s">${n > 1 ? '박물관 ' + n + '곳 · ' : ''}${esc(SRCLIC[s.source] || '')}</div></button>`; }).join('');
     return Promise.all(ix.sources.map((s) => fetch('data/museums/' + s.file, { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ items: [] }))));
