@@ -182,7 +182,7 @@
     const sc = sun.shadow.camera, q = L * .95; sc.left = sc.bottom = -q; sc.right = sc.top = q; sc.near = .1; sc.far = L * 4 + 4; sc.updateProjectionMatrix();
   }
 
-  /* ───── 사람: 평면도 아래 「벽에 세워 보기」와 같은 그림·같은 키 ───── */
+  /* ───── 사람: room.html의 「사람 키」·「사람」 설정대로 ───── */
   let manSig = '';
   function buildPerson(s) {
     const P = window.MOKGAGU_PERSON, sig = [s.man, s.who, s.sit].join(); if (!P || sig === manSig) return; manSig = sig;
