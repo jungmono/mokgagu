@@ -129,7 +129,7 @@ h1 .ttl-ico.ttl-angwe{height:clamp(30px,4.8vw,55px)}
 .r-empty{color:var(--muted);padding:30px 0;text-align:center}
 .r-grid>.r-empty{grid-column:1/-1}.r-empty .r-retry{display:inline-block;margin-top:12px;font:inherit;font-weight:700;font-size:15px;background:#111;color:#fff;border:0;border-radius:999px;padding:9px 22px;cursor:pointer}
 .r-loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #cfc6b2;border-top-color:#111;border-radius:50%;animation:r-spin .8s linear infinite}@keyframes r-spin{to{transform:rotate(360deg)}}
-.r-pg{display:flex;justify-content:center;margin:18px 0 0}.r-pg[hidden]{display:none}.r-pg button{font:inherit;font-weight:700;font-size:15px;background:#fff;color:#111;border:1.5px solid #111;border-radius:999px;padding:10px 28px;cursor:pointer}.r-pg button:hover{background:#111;color:#fff}
+.r-pg[hidden]{display:none}
 .r-home{font:inherit;font-size:13px;font-weight:700;color:#2b2418;background:#fff;border:1px solid #8c8270;border-radius:999px;padding:4px 12px;cursor:pointer}.r-home:hover{background:#111;color:#fff;border-color:#111}
 .r-item .tg{display:inline-block;margin-right:5px;padding:0 5px;border:1px solid #b39a6a;border-radius:4px;font-size:11px;font-weight:700;line-height:1.5;color:#6b5d3f;background:#faf5e8;vertical-align:1px}.r-item .tg.g-main{border-color:#111;color:#111;background:#fff}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -285,7 +285,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
     <div id="r-fac" class="r-fac"></div>
     <div class="r-isort" id="r-isort" hidden></div>
     <div class="r-grid" id="r-grid"></div>
-    <div class="r-pg" id="r-pg" hidden><button type="button" id="r-pgmore"></button></div>
+    <div class="r-pg mr-wrap" id="r-pg" hidden><button type="button" class="mr-btn" id="r-pgmore"></button><small id="r-pgsee"></small></div>
   </section>
 
   <div id="home">
@@ -619,7 +619,7 @@ function drawPage() {
   const n = Math.min(rLimit, shown.length), have = $('r-grid').querySelectorAll('.r-item').length;
   if (have < n) $('r-grid').insertAdjacentHTML('beforeend', shown.slice(have, n).map((r, k) => itemHtml(r, have + k)).join(''));
   const left = shown.length - n; $('r-pg').hidden = left <= 0;
-  if (left > 0) $('r-pgmore').textContent = `더 보기 (남은 ${left.toLocaleString('ko-KR')}건)`;
+  if (left > 0) { $('r-pgmore').textContent = `더 보기 (${left.toLocaleString('ko-KR')}점 남음)`; $('r-pgsee').textContent = `${n.toLocaleString('ko-KR')} / ${shown.length.toLocaleString('ko-KR')}점을 보고 있어요`; }
 }
 $('r-pgmore').addEventListener('click', () => { rLimit += PAGE; drawPage(); });
 $('r-isort').addEventListener('click', (e) => { const b = e.target.closest('[data-isrt]'); if (!b || b.dataset.isrt === itemSort) return; itemSort = b.dataset.isrt; drawResults(); });

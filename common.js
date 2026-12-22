@@ -101,11 +101,18 @@
   new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) lazy(n); }); }); }).observe(d.documentElement, { childList: true, subtree: true });
 })();
 
+/* 목록 아래 「더 보기」 단추 공통 모양(2026-12-22) — 모든 서가·검색·박물관 자료가 같은 단추를 쓴다: <div class="mr-wrap"><button class="mr-btn">더 보기 (N점 남음)</button><small>S / T점을 보고 있어요</small></div> */
+(function () {
+  var s = document.createElement('style');
+  s.textContent = '.mr-wrap{display:block;text-align:center;margin:20px 0 6px;grid-column:1/-1}.mr-wrap[hidden]{display:none!important}.mr-btn{font-family:inherit;font-size:15px;font-weight:800;line-height:1.2;color:#111;background:#fff;border:2px solid #111;border-radius:999px;padding:11px 28px;min-height:44px;cursor:pointer}.mr-btn:hover{background:#111;color:#fff}.mr-wrap small{display:block;color:#6b665e;margin-top:6px;font-size:13px}';
+  document.head.appendChild(s);
+})();
+
 /* 기물 나란히 비교(compare.js) — 모든 페이지에서 불러온다 */
 (function () {
   var d = document;
   if (d.querySelector('script[src^="compare.js"]')) return;
-  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var m = d.createElement('script'); m.src = 'more.js?v=3'; m.defer = true; d.head.appendChild(m); }
+  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
 

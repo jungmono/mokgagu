@@ -71,7 +71,7 @@ circle.pt{cursor:pointer}circle.pt.sel{fill-opacity:1!important;stroke:#111;stro
 #dlg img{-webkit-user-drag:none;user-select:none}#dlg{touch-action:pan-y}#dlg *{touch-action:pan-y}
 
 </style>
-<script src="common.js?v=21" defer></script></head><body><main>
+<script src="common.js?v=22" defer></script></head><body><main>
 <script src="menu-data.js?v=20261223"></script><script src="tools-head.js?v=20261221" data-k="ruler"></script>
 <div class="card"><div class="in">
 <label>가로 (cm)<input id="w" type="number" inputmode="decimal" min="30" max="160"></label>
@@ -243,7 +243,7 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
     const L = PS.filter((p) => p.g === selReg).sort((x, y) => x.w / x.h - y.w / y.h), q = L.map((p) => p.w / p.h);
     window.__regKeys = L.map((p) => p.r.b + '/' + p.r.pid);
     const CARDS = L.map((p) => { const r = p.r; return `<a data-see="${r.b}/${esc(String(r.pid))}" data-reg="1" href="index.html#see=${r.b}/${encodeURIComponent(r.pid)}"><img loading="lazy" src="${tu(r)}" alt="${esc(r.name)}" onerror="this.style.visibility='hidden'"><div>${esc(r.name)}<br>가로 ${p.w} · 세로 <span class="hv">${p.h}</span> · <b>${(p.w / p.h).toFixed(2)}</b><br><span class="sr">${esc(r.owner || r.cat || r.b)}</span></div></a>`; }), FIRST = 12;   /* 처음엔 12점만, 나머지는 단추로 */
-    const cards = CARDS.slice(0, FIRST).join('') + (CARDS.length > FIRST ? `<button type="button" id="reg-more" style="grid-column:1/-1;font:inherit;font-weight:700;border:1px solid #2b2418;background:#fff;border-radius:999px;padding:9px;cursor:pointer">나머지 ${CARDS.length - FIRST}점 더 보기</button>` : '');
+    const cards = CARDS.slice(0, FIRST).join('') + (CARDS.length > FIRST ? `<div class="mr-wrap" id="reg-more"><button type="button" class="mr-btn">더 보기 (${CARDS.length - FIRST}점 남음)</button><small>${FIRST} / ${CARDS.length}점을 보고 있어요</small></div>` : '');
     box.innerHTML = `<div class="card"><div class="hd" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b><span class="rg" style="display:inline-block;color:#fff;background:${COL[selReg]};border-radius:999px;padding:1px 10px;margin-right:4px">${selReg}</span>반닫이 ${L.length}점</b><small style="color:#8a7f66">가로:세로 중앙값 ${med(q).toFixed(2)} · 가운데 절반 ${qs(q, .25).toFixed(2)}~${qs(q, .75).toFixed(2)} · 높은 것부터</small><button type="button" id="reg-x" style="margin-left:auto;font:inherit;font-size:13px;font-weight:700;border:1px solid #e3d6b8;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer">닫기</button></div><div class="bl">${cards}</div></div>`;
     const mb = $('reg-more'); if (mb) mb.onclick = () => { mb.insertAdjacentHTML('beforebegin', CARDS.slice(FIRST).join('')); mb.remove(); };
     $('reg-x').onclick = () => { const b = $('leg').querySelector(`button[data-reg="${selReg}"]`); if (b) b.click(); };

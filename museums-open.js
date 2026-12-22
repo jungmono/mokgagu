@@ -36,6 +36,7 @@
     let h = ''; const end = Math.min(shown + PAGE, view.length);
     for (let i = shown; i < end; i++) h += card(view[i], i);
     $('grid').insertAdjacentHTML('beforeend', h); shown = end; $('more').hidden = shown >= view.length;
+    $('more').innerHTML = shown < view.length ? `<button type="button" class="mr-btn">더 보기 (${(view.length - shown).toLocaleString('ko-KR')}점 남음)</button><small>${shown.toLocaleString('ko-KR')} / ${view.length.toLocaleString('ko-KR')}점을 보고 있어요</small>` : '';
   }
   const dlg = $('dlg');
   const row = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '');
@@ -58,7 +59,7 @@
     if (!dlg.open) dlg.showModal();
   }
   $('grid').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) open_(+c.dataset.n); });
-  $('more').onclick = more;
+  $('more').onclick = (e) => { if (e.target.closest('.mr-btn')) more(); };
   if (window.MOKGAGU_PHOTOZOOM) MOKGAGU_PHOTOZOOM.attach({ dialog: dlg, area: $('d-main'), next: () => open_(cur + 1), prev: () => open_(cur - 1), canNext: () => view.length > 1, canPrev: () => view.length > 1 });
   $('d-prev').onclick = () => open_(cur - 1);
   $('d-next').onclick = () => open_(cur + 1);

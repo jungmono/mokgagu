@@ -71,7 +71,6 @@
     '.st-it:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,24,60,.06),0 14px 34px rgba(20,24,60,.12)}',
     '.st-it .ph{aspect-ratio:1;background:#f6f6f4;display:grid;place-items:center}.st-it img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}',
     '.st-it .tx{padding:10px 12px 12px}.st-it .nm{font-weight:700;font-size:15px;letter-spacing:-.02em;line-height:1.3}.st-it .mt{margin-top:3px;font-size:12px;color:#6b7183;line-height:1.4}',
-    '.st-more{display:block;margin:16px auto 0;font:inherit;font-weight:700;font-size:15px;background:#fff;border:1px solid #e6e8f0;border-radius:999px;padding:10px 28px;cursor:pointer}',
     '.st-empty{color:#6b7183;padding:24px 0;text-align:center}',
     '#st-dlg{border:none;border-radius:18px;padding:0;width:min(1100px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1f2433}',
     '#st-dlg::backdrop{background:rgba(20,20,24,.55)}',
@@ -128,7 +127,7 @@
       else h += '<div class="st-grid">' + hits.slice(0, limit).map(function (r, i) {
         return '<button type="button" class="st-it" data-i="' + i + '" data-cid="' + esc(r.b + '/' + r.pid) + '"><div class="ph">' + (r.t ? '<img loading="lazy" src="' + (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg') + '" alt="">' : '') + '</div>' +
           '<div class="tx"><div class="nm">' + esc(r.name) + '</div><div class="mt">' + esc([r.era, r.size].filter(Boolean).join(' · ')) + '</div></div></button>';
-      }).join('') + '</div>' + (hits.length > limit ? '<button type="button" class="st-more" data-more="1">더 보기 (' + (hits.length - limit).toLocaleString('ko-KR') + '건 더)</button>' : '');
+      }).join('') + '</div>' + (hits.length > limit ? '<div class="mr-wrap"><button type="button" class="st-more mr-btn" data-more="1">더 보기 (' + (hits.length - limit).toLocaleString('ko-KR') + '점 남음)</button><small>' + limit.toLocaleString('ko-KR') + ' / ' + hits.length.toLocaleString('ko-KR') + '점을 보고 있어요</small></div>' : '');
       res.innerHTML = h;
     }
     res.addEventListener('click', function (e) {
