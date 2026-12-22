@@ -36,6 +36,7 @@
   /* 지금 사진 창이 보여 주는 기물: 큰 사진(…/photos/<도록>/<번호>.jpg)이거나 작은 사진(thumbs/<도록>/<순번>.jpg) 주소에서 읽는다 */
   function parse(dlg) {
     if (dlg.id === 'vw' && window.MOKGAGU_COLCUR) { var x = window.MOKGAGU_COLCUR(); return x ? { col: x, pid: String(x.id), b: 'col', u: '' } : null; }
+    if (dlg.id === 'hv' && window.MOKGAGU_HPCUR) { var h = window.MOKGAGU_HPCUR(); return h ? { hp: h.o, pid: h.pid, b: 'hpt', u: h.u } : null; }
     var ims = dlg.querySelectorAll('img'), th = null;
     for (var i = 0; i < ims.length; i++) {
       var src = ims[i].currentSrc || ims[i].src || '', m = src.match(/\/photos\/([^\/]+)\/([^\/?#]+)\.jpg/);
@@ -84,6 +85,7 @@
             if (c.b === 'col') { var x = window.MOKGAGU_COLCUR(), im = dlg.querySelector('#v-main img');
               ent.rec = { name: x.name, kind: x.kind || '', era: x.era || '', size: x.size || '', wood: x.wood || '', owner: '우리 소장품', cat: '우리 소장품' };
               try { var cv = document.createElement('canvas'), w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, 220 / Math.max(w, h)); cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ent.u = cv.toDataURL('image/jpeg', .7); } catch (e) { ent.u = ''; } }
+            if (c.b === 'hpt') { var hh = window.MOKGAGU_HPCUR().o; ent.rec = { name: hh.n, kind: '', era: hh.e || '', size: hh.s || '', wood: '', owner: hh.h || '', cat: '국가유산포털 목가구' }; }
             a.push(ent); save(a); say(a.length + '점 담았어요' + (a.length > 1 ? ' — 아래 「비교하기」' : ''));
           }
           paint(); sync(dlg);
