@@ -215,6 +215,7 @@
     });
     objs.forEach((e, id) => { if (!seen.has(id)) { drop(e.g); e.tag.remove(); objs.delete(id); } });
     buildPerson(s); placeMan(s); if (person) person.position.set(man.x * U, 0, man.y * U);
+    if (walkIn && !fresh && !tween) { const y = eyeH(view, s) * U, d = y - eyeY; if (d) { eyeY = y; cam.position.y += d; ctl.target.y += d; } }
     paintTags(s); paintBar(s); if (fresh) go(view, true); ask();
   }
   let manTag;
@@ -228,6 +229,7 @@
     if (s.bare.length) { h.querySelector('span').textContent = shapes ? '사진이 없는 기물은 치수대로 빚은 모양입니다.' : '앞면 사진이 없어 3D에서 뺀 기물: ' + s.bare.map(q => q.n).join(', ') + ' (평면도에는 그대로 있습니다)'; h.querySelector('button').textContent = shapes ? '사진 없는 기물 빼기' : '모양으로 보기'; }
     b.hidden = !o && !manSel; const on = o && R().par(o); b.querySelectorAll('button').forEach(x => { x.hidden = !o || x.dataset.a === 'down' && !on; });
     b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = on ? on.n + ' 위에 올려 두었습니다' : o ? '끌면 옮기기 · 다시 누르면 겹친 다음 기물' : '누른 채 끌면 옮겨집니다';
+    const e = host.querySelector('.r3e'); e.hidden = !walkIn; if (walkIn) e.innerHTML = '<b>' + EYES[view].t + ' ' + eyeH(view, s) + 'cm</b>끌면 둘러보고, ' + (matchMedia('(pointer:coarse)').matches ? '두 손가락을 벌리면' : '바퀴를 굴리면') + ' 다가갑니다';
     bar.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
   }
 
@@ -247,11 +249,11 @@
   }
   function frame(t) {
     queued = 0; if (!opened) return; let more = false;
-    if (tween) { const k = Math.min(1, (t - (tween.t0 = tween.t0 || t)) / 600), e = 1 - Math.pow(1 - k, 3); cam.position.lerpVectors(tween.p0, tween.p1, e); ctl.target.lerpVectors(tween.c0, tween.c1, e); cam.fov = tween.f0 + (tween.f1 - tween.f0) * e; cam.updateProjectionMatrix(); if (k < 1) more = true; else tween = null; }
+    if (tween) { const k = Math.min(1, (t - (tween.t0 = tween.t0 || t)) / 600), e = 1 - Math.pow(1 - k, 3); cam.position.lerpVectors(tween.p0, tween.p1, e); ctl.target.lerpVectors(tween.c0, tween.c1, e); cam.fov = tween.f0 + (tween.f1 - tween.f0) * e; cam.updateProjectionMatrix(); if (k < 1) more = true; else { tween = null; limits(); } }
     if (ctl.update()) more = true;
     /* 보는 쪽을 가리는 벽은 걷는다 */
     walls.forEach(g => { const u = g.userData; g.visible = (cam.position.x - u.x) * u.nx + (cam.position.z - u.z) * u.nz > 0; });
-    if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = ctl.getPolarAngle() > .4; }   /* 눈높이는 내가 서서 보는 자리라 사람을 뺀다 */
+    if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = ctl.getPolarAngle() > .4; }   /* 사람의 눈으로 볼 때는 내가 그 자리라 사람을 뺀다 */
     if (person) person.rotation.y = Math.atan2(cam.position.x - person.position.x, cam.position.z - person.position.z);
     ren.render(scene, cam);
     const s = S(), sel = s.items[s.sel];
@@ -263,9 +265,46 @@
   }
 
   /* ───── 보는 자리 ───── */
+  /* 선비는 서서, 여인은 바닥에 앉아서 본다. 눈높이(cm)는 사람 키에 견준 값 */
+  const EYES = { m: { t: '서서 보는 선비의 눈높이', k: .935 }, w: { t: '앉아서 보는 여인의 눈높이', k: .47 } }, ARM = .05;
+  let eyeY = 0;
+  const eyeH = (v, s) => Math.round(s.man * EYES[v].k);
+  /* 눈으로 볼 때는 눈 바로 앞(ARM)을 축으로 돌려 고개를 돌리는 것처럼 보이게 하고, 나머지는 방 가운데를 축으로 돈다 */
+  function limits() {
+    ctl.minDistance = walkIn ? ARM : .6; ctl.maxDistance = walkIn ? ARM : 25; ctl.minPolarAngle = walkIn ? .7 : 0; ctl.maxPolarAngle = walkIn ? 2.3 : Math.PI / 2 - .02;
+    ctl.enableZoom = ctl.enablePan = !walkIn;
+  }
+  const loose = () => { ctl.minDistance = 0; ctl.maxDistance = Infinity; ctl.minPolarAngle = 0; ctl.maxPolarAngle = Math.PI; };
+  const stand = (s, x, y) => x >= 25 && y >= 25 && x <= s.W.w - 25 && y <= s.W.d - 25 && !s.items.some(o => R().overlap(manFoot(x, y), o));
+  /* 설 자리와 볼 곳: 고른 기물, 없으면 가장 많은 기물이 놓인 벽 쪽을 마주 본다. 사람을 끌어다 놓았으면 그 자리에서 본다 */
+  function eyeSpot(s, half) {
+    const W = s.W, all = s.items.filter(o => !o.home), pick = s.items[s.sel], group = r => all.filter(o => o.r === r), L = pick && !pick.home ? [pick] : all.map(o => group(o.r)).sort((a, b) => b.length - a.length)[0] || [];
+    if (!L.length) return { x: W.w / 2, y: W.d - 25, cx: W.w / 2, cy: 0, h: 120 };
+    const a = L[0].r * Math.PI / 180, nx = -Math.sin(a), ny = Math.cos(a), along = L.map(o => o.cx * ny - o.cy * nx), lo = Math.min(...L.map((o, i) => along[i] - o.w / 2)), hi = Math.max(...L.map((o, i) => along[i] + o.w / 2)), mid = (lo + hi) / 2;
+    const front = Math.max(...L.map(o => o.cx * nx + o.cy * ny + o.d / 2)), h = Math.max(...L.map(o => s.up(o) + (o.h || 40))), at = d => ({ x: mid * ny + (front + d) * nx, y: -mid * nx + (front + d) * ny }), c = at(0);
+    if (man && man.own) return { x: man.x, y: man.y, cx: c.x, cy: c.y, h };
+    const want = at(Math.max(200, ((hi - lo) / 2 + 30) / half)), x0 = Math.max(25, Math.min(W.w - 25, want.x)), y0 = Math.max(25, Math.min(W.d - 25, want.y)); let best = null;
+    /* 소파·침대 같은 다른 것이 앞을 가리는 자리는 피한다: 기물의 앞 양 끝까지 곧은 길이 막히는지 본다 */
+    const rest = s.items.filter(o => !L.includes(o)), ends = [lo + 5, mid, hi - 5].map(t => ({ x: t * ny + (front + 5) * nx, y: -t * nx + (front + 5) * ny }));
+    const blocked = (x, y) => ends.filter(q => { const dx = q.x - x, dy = q.y - y; return rest.some(o => R().overlap({ cx: x + dx / 2, cy: y + dy / 2, w: Math.hypot(dx, dy), d: 8, r: Math.atan2(dy, dx) * 180 / Math.PI }, o)); }).length;
+    for (let y = 25; y <= W.d - 25; y += 10) for (let x = 25; x <= W.w - 25; x += 10) {
+      if ((x - c.x) * nx + (y - c.y) * ny < 20 || !stand(s, x, y)) continue; let q = Math.hypot(x - x0, y - y0); if (best && q >= best.q) continue; q += 80 * blocked(x, y); if (!best || q < best.q) best = { x, y, q };
+    }
+    return { x: best ? best.x : x0, y: best ? best.y : y0, cx: c.x, cy: c.y, h };
+  }
+  /* 바퀴나 두 손가락으로 보는 쪽으로 다가가고 물러난다. 기물과 벽은 뚫지 않는다 */
+  function step(m) {
+    const s = S(), d = ctl.target.clone().sub(cam.position).setY(0); if (d.length() < 1e-4) return; d.normalize().multiplyScalar(m);
+    const x = cam.position.x / U, y = cam.position.z / U, nx = x + d.x / U, ny = y + d.z / U; if (!stand(s, nx, ny) && stand(s, x, y)) return;
+    d.x = Math.max(.25, Math.min(s.W.w * U - .25, nx * U)) - cam.position.x; d.z = Math.max(.25, Math.min(s.W.d * U - .25, ny * U)) - cam.position.z;
+    tween = null; limits(); cam.position.add(d); ctl.target.add(d); ask();
+  }
   function go(v, now) {
-    view = v; walkIn = v === 'eye'; const s = S(), W = s.W.w * U, D = s.W.d * U, asp = cam.aspect, p = new T.Vector3(), c = new T.Vector3(W / 2, .45, D / 2); let f = 38;
-    if (v === 'eye') { f = asp < 1 ? 78 : 60; p.set(W / 2, 1.55, D - .15); c.set(W / 2, .85, Math.max(.3, D - 2.6)); }
+    view = v; walkIn = !!EYES[v]; const s = S(), W = s.W.w * U, D = s.W.d * U, asp = cam.aspect, p = new T.Vector3(), c = new T.Vector3(W / 2, .45, D / 2); let f = 38;
+    if (walkIn) {
+      f = asp < 1 ? 78 : 60; const q = eyeSpot(s, Math.tan(f * Math.PI / 360) * asp); eyeY = eyeH(v, s) * U; p.set(q.x * U, eyeY, q.y * U);
+      c.set(q.cx * U, eyeY + (q.h * .5 * U - eyeY) * .6, q.cy * U).sub(p).normalize().multiplyScalar(ARM).add(p);
+    }
     else if (v === 'near') {
       const o = s.items[s.sel] || s.items.filter(q => !q.home).pop(); if (!o) return go('all', now);
       if (person && !man.own) { man = null; placeMan(s); person.position.set(man.x * U, 0, man.y * U); }
@@ -279,8 +318,8 @@
       for (const x of [0, W]) for (const y of [0, H]) for (const z of [0, D]) { if (v !== 'top' && y && x && z) continue; /* 앞쪽 모서리의 벽은 걷혀 있다 */ const q = new T.Vector3(x, y, z).sub(c), dep = q.dot(dir); far = Math.max(far, dep + Math.abs(q.dot(rt)) / Math.tan(hf), dep + Math.abs(q.dot(up)) / Math.tan(vf)); }
       p.copy(c).addScaledVector(dir, far * 1.05);
     }
-    if (now || still) { tween = null; cam.position.copy(p); ctl.target.copy(c); cam.fov = f; cam.updateProjectionMatrix(); }
-    else tween = { p0: cam.position.clone(), p1: p, c0: ctl.target.clone(), c1: c, f0: cam.fov, f1: f };
+    if (now || still) { tween = null; limits(); cam.position.copy(p); ctl.target.copy(c); cam.fov = f; cam.updateProjectionMatrix(); }
+    else { loose(); tween = { p0: cam.position.clone(), p1: p, c0: ctl.target.clone(), c1: c, f0: cam.fov, f1: f }; }
     paintBar(s); ask();
   }
 
@@ -325,7 +364,7 @@
     if (mine) {   /* 손끝과 밑면 가운데의 화면 거리를 지키며 끈다 */
       const b = cur === 'man' ? new T.Vector3(man.x * U, 0, man.y * U) : new T.Vector3(sel.cx * U, s.up(sel) * U, sel.cy * U); b.project(cam); const n = ndc(e); press.drag = { x: b.x - n.x, y: b.y - n.y }; ctl.enabled = false; cv.setPointerCapture(e.pointerId); }
   }
-  function moved() { if (view) { view = ''; paintBar(S()); } }   /* 손으로 돌리거나 확대하면 보기 단추의 눌림을 푼다 */
+  function moved() { if (walkIn) { if (tween) { tween = null; limits(); } return; } if (view) { view = ''; paintBar(S()); } }   /* 손으로 돌리거나 확대하면 보기 단추의 눌림을 푼다 */
   function moveP(e) {
     if (!press || e.pointerId !== press.p) return; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.far = true; if (!press.drag) moved(); }
     if (!press.drag || !press.far) return; const s = S(), n = ndc(e); n.x += press.drag.x; n.y += press.drag.y;
@@ -370,6 +409,7 @@
   const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v{user-select:none;-webkit-user-select:none}.r3v canvas:active{cursor:grabbing}' +
     '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}.r3t .tb{width:30px;height:30px;object-fit:cover;border-radius:4px;margin:0 6px 0 -4px;vertical-align:middle}.r3t.on .tb{display:block;width:92px;height:92px;margin:3px auto 2px}@media(max-width:600px){.r3t{font-size:12px}.r3t .tb{width:24px;height:24px;margin-right:4px}}' +
     '.r3k{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;padding:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.25)}.r3k:active{cursor:grabbing;background:#111;color:#fff}.r3k[data-deg]:not([data-deg=""])::after{content:attr(data-deg);position:absolute;bottom:calc(100% + 6px);background:#111;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px}.r3k[hidden]{display:none}' +
+    '.r3e{position:absolute;left:10px;top:10px;right:10px;font-size:13px;line-height:1.4;color:#444;pointer-events:none}.r3e b{display:block;font-size:14px;color:#111}.r3e[hidden]{display:none}' +
     '.r3b{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fbfaf7;border-top:1px solid var(--line)}.r3b button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}.r3b button[aria-pressed=true]{background:#111;color:#fff}.r3b [hidden]{display:none!important}' +
     '.r3h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;width:100%;font-size:14px;color:#444}.r3h span{flex:1 1 200px}' +
     '.r3s{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;width:100%;font-size:14px}.r3s div{flex:1;min-width:0;line-height:1.35}.r3s span{display:block;font-size:13px;color:#666}' +
@@ -377,9 +417,9 @@
   function full(on) { host.classList.toggle('full', on); document.documentElement.style.overflow = on ? 'hidden' : ''; const b = bar.querySelector('[data-a=full]'); b.textContent = on ? '작게 보기' : '크게 보기'; }
   function setup(el) {
     host = el; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); host.classList.add('r3');
-    host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
+    host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><div class="r3e" hidden></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
       '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="down">내리기</button><button data-a="del">빼기</button></div>' +
-      '<button data-v="all">방 전체</button><button data-v="eye">눈높이</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
+      '<button data-v="all">방 전체</button><button data-v="m">선비의 눈</button><button data-v="w">여인의 눈</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
     cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
     scene = new T.Scene(); scene.background = new T.Color(0xefe9db); cam = new T.PerspectiveCamera(38, 1, .05, 80);
@@ -387,8 +427,12 @@
     ring = new T.Mesh(new T.RingGeometry(.975, 1, 72), new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: .45, depthWrite: false })); ring.geometry.rotateX(-Math.PI / 2); ring.visible = false; scene.add(ring);
     knob = host.querySelector('.r3k'); knob.addEventListener('pointerdown', knobDown); knob.addEventListener('pointermove', knobMove); knob.addEventListener('pointerup', knobUp); knob.addEventListener('pointercancel', knobUp);
     knob.addEventListener('keydown', e => { const a = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (a) { e.preventDefault(); R().turn(a); } });
-    const w = host.querySelector('.r3v'); w.addEventListener('pointerdown', down, true); w.addEventListener('wheel', moved, { passive: true }); w.addEventListener('pointermove', moveP); w.addEventListener('pointerup', upP); w.addEventListener('pointercancel', upP);
-    ctl = new T.OrbitControls(cam, cv); ctl.enableDamping = !still; ctl.dampingFactor = .12; ctl.minDistance = .6; ctl.maxDistance = 25; ctl.maxPolarAngle = Math.PI / 2 - .02; ctl.addEventListener('change', ask);
+    const w = host.querySelector('.r3v'); w.addEventListener('pointerdown', down, true); w.addEventListener('wheel', e => { if (!walkIn) return moved(); e.preventDefault(); step(-Math.sign(e.deltaY) * Math.min(.25, Math.abs(e.deltaY) * .0025 + .03)); }, { passive: false });
+    const tips = new Map(); let gap = 0; const span = () => { const [a, b] = [...tips.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, lift = e => { tips.delete(e.pointerId); gap = 0; };
+    w.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { tips.set(e.pointerId, { x: e.clientX, y: e.clientY }); gap = tips.size === 2 ? span() : 0; } }, true);
+    w.addEventListener('pointermove', e => { if (!tips.has(e.pointerId)) return; tips.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (walkIn && gap && tips.size === 2) { const g = span(); step((g - gap) * .005); gap = g; } });
+    window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift); w.addEventListener('pointermove', moveP); w.addEventListener('pointerup', upP); w.addEventListener('pointercancel', upP);
+    ctl = new T.OrbitControls(cam, cv); ctl.enableDamping = !still; ctl.dampingFactor = .12; limits(); ctl.addEventListener('change', ask);
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) return go(b.dataset.v); const a = b.dataset.a;
       if (a === 'names') { names = !names; b.setAttribute('aria-pressed', names); ask(); } else if (a === 'full') full(!host.classList.contains('full'));
@@ -397,7 +441,7 @@
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('full')) full(false); });
     let was = 0;
-    new ResizeObserver(() => { const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return; ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (view && Math.abs(cam.aspect - was) > .02) go(view, true); was = cam.aspect; ask(); }).observe(w);
+    new ResizeObserver(() => { const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return; ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (view && Math.abs(cam.aspect - was) > .02) { if (walkIn && !tween) { cam.fov = cam.aspect < 1 ? 78 : 60; cam.updateProjectionMatrix(); } else go(view, true); } was = cam.aspect; ask(); }).observe(w);
   }
   window.MOKGAGU_3D = {
     open(el) { if (!host) setup(el); opened = true; sync(); },
