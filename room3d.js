@@ -216,7 +216,7 @@
   function paintBar(s) {
     const o = s.items[s.sel], b = bar.querySelector('.r3s');
     b.hidden = !o && !manSel; b.querySelectorAll('button').forEach(x => { x.hidden = !o; });
-    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = '누른 채 끌면 옮겨집니다';
+    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = o ? '↻를 끌면 돌아갑니다' : '누른 채 끌면 옮겨집니다';
     bar.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
   }
 
@@ -247,6 +247,7 @@
     objs.forEach(e => put(e.tag, e.g.position.x, ((e.o.kind === 'tv' ? 60 + e.o.w * .45 : e.o.h || 40) + 3) * U, e.g.position.z, e.o === sel || names && !e.o.home));
     if (person) put(manTag, person.position.x, (window.MOKGAGU_PERSON.top(s.man, s.who, s.sit) + 4) * U, person.position.z, !walkIn && (names || manSel));
     spread();
+    paintKnob(sel);
     if (more) ask();
   }
 
@@ -281,6 +282,7 @@
   }
   const ground = e => { ray.setFromCamera(ndc(e), cam); return ray.ray.intersectPlane(floorPlane, new T.Vector3()); };
   function down(e) {
+    if (e.target.closest('.r3k')) return;
     if (press) { press.many = true; return; }
     tween = null; const id = hit(e), s = R().state(), sel = s.items[s.sel]; press = { x: e.clientX, y: e.clientY, id, p: e.pointerId };
     const mine = id !== null && (id === 'man' ? manSel : sel && sel.id === id), q = mine && ground(e);
@@ -298,22 +300,49 @@
     if (p.far || p.many || e.type === 'pointercancel') return; manSel = p.id === 'man'; R().select(p.id === 'man' ? null : p.id);
   }
 
+  /* ───── 돌리기 손잡이: 고른 기물의 앞 바닥에 뜬다. 잡고 끌면 앞면이 손끝을 따라 돈다 ───── */
+  let knob, ring, turning = null;
+  const reach = o => Math.hypot(o.w, o.d) / 2 + 16;
+  function paintKnob(sel) {
+    ring.visible = !!sel; if (!sel) { knob.hidden = true; return; }
+    const q = reach(sel), a = sel.r * Math.PI / 180, x = sel.cx - Math.sin(a) * q, y = sel.cy + Math.cos(a) * q;
+    ring.position.set(sel.cx * U, .006, sel.cy * U); ring.scale.set(q * U, 1, q * U);
+    v3.set(x * U, .01, y * U).project(cam); knob.hidden = v3.z >= 1; if (knob.hidden) return;
+    const W = cv.clientWidth, H = cv.clientHeight, m = 26, px = Math.max(m, Math.min(W - m, (v3.x + 1) / 2 * W)), py = Math.max(m, Math.min(H - m, (1 - v3.y) / 2 * H));   /* 화면 밖이면 가장자리에 */
+    knob.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) translate(-50%,-50%)'; knob.dataset.deg = turning ? sel.r + '°' : '';
+  }
+  function aim(e, o) { const q = ground(e); return q ? Math.atan2(-(q.x / U - o.cx), q.z / U - o.cy) * 180 / Math.PI : null; }
+  function knobDown(e) {
+    e.preventDefault(); e.stopPropagation(); if (turning) return; const s = R().state(), o = s.items[s.sel]; if (!o) return; const a = aim(e, o); if (a === null) return;
+    tween = null; turning = { id: o.id, p: e.pointerId, off: o.r - a }; knob.setPointerCapture(e.pointerId); ask();
+  }
+  function knobMove(e) {
+    if (!turning || e.pointerId !== turning.p) return; e.stopPropagation(); const o = R().state().items.find(q => q.id === turning.id), a = o && aim(e, o); if (a === null || a === undefined) return;
+    let d = ((a + turning.off) % 360 + 360) % 360; const n = Math.round(d / 90) * 90; if (Math.abs(d - n) < 4) d = n % 360;   /* 벽과 나란한 자리에는 착 붙는다 */
+    R().spin(o.id, Math.round(d) % 360);
+  }
+  function knobUp(e) { if (!turning || e.pointerId !== turning.p) return; e.stopPropagation(); turning = null; R().done(); ask(); }
+
   /* ───── 화면 틀 ───── */
   const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v canvas:active{cursor:grabbing}' +
     '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}' +
+    '.r3k{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;padding:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.25)}.r3k:active{cursor:grabbing;background:#111;color:#fff}.r3k[data-deg]:not([data-deg=""])::after{content:attr(data-deg);position:absolute;bottom:calc(100% + 6px);background:#111;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px}.r3k[hidden]{display:none}' +
     '.r3b{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fbfaf7;border-top:1px solid var(--line)}.r3b button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}.r3b button[aria-pressed=true]{background:#111;color:#fff}.r3b [hidden]{display:none!important}' +
     '.r3s{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;width:100%;font-size:14px}.r3s div{flex:1;min-width:0;line-height:1.35}.r3s span{display:block;font-size:13px;color:#666}' +
     '.r3.full{position:fixed;inset:0;z-index:2147482500;border:0;border-radius:0;display:flex;flex-direction:column}.r3.full .r3v{flex:1;height:auto;min-height:0}.r3.full .r3b{padding-bottom:calc(10px + env(safe-area-inset-bottom))}';
   function full(on) { host.classList.toggle('full', on); document.documentElement.style.overflow = on ? 'hidden' : ''; const b = bar.querySelector('[data-a=full]'); b.textContent = on ? '작게 보기' : '크게 보기'; }
   function setup(el) {
     host = el; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); host.classList.add('r3');
-    host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div></div>' +
+    host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
       '<div class="r3b"><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="del">빼기</button></div>' +
       '<button data-v="all">방 전체</button><button data-v="eye">눈높이</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
     cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
     scene = new T.Scene(); scene.background = new T.Color(0xefe9db); cam = new T.PerspectiveCamera(38, 1, .05, 80);
     scene.add(new T.HemisphereLight(0xffffff, 0xd2ccc0, 2.1)); sun = new T.DirectionalLight(0xfffaf0, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4; scene.add(sun, sun.target);
+    ring = new T.Mesh(new T.RingGeometry(.975, 1, 72), new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: .45, depthWrite: false })); ring.geometry.rotateX(-Math.PI / 2); ring.visible = false; scene.add(ring);
+    knob = host.querySelector('.r3k'); knob.addEventListener('pointerdown', knobDown); knob.addEventListener('pointermove', knobMove); knob.addEventListener('pointerup', knobUp); knob.addEventListener('pointercancel', knobUp);
+    knob.addEventListener('keydown', e => { const a = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (a) { e.preventDefault(); R().turn(a); } });
     const w = host.querySelector('.r3v'); w.addEventListener('pointerdown', down, true); w.addEventListener('pointermove', moveP); w.addEventListener('pointerup', upP); w.addEventListener('pointercancel', upP);
     ctl = new T.OrbitControls(cam, cv); ctl.enableDamping = !still; ctl.dampingFactor = .12; ctl.minDistance = .6; ctl.maxDistance = 25; ctl.maxPolarAngle = Math.PI / 2 - .02; ctl.addEventListener('change', ask);
     ctl.addEventListener('start', () => { view = ''; paintBar(R().state()); });

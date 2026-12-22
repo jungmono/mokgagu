@@ -6,7 +6,7 @@ T=$(mktemp -d); cd "$T"
 npm init -y >/dev/null
 npm i -s three@0.187.0 esbuild@0.24.0
 cat > entry.js <<'JS'
-export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LineSegments, BoxGeometry, PlaneGeometry, CylinderGeometry, CircleGeometry,
+export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LineSegments, BoxGeometry, PlaneGeometry, CylinderGeometry, CircleGeometry, RingGeometry,
   EdgesGeometry, MeshStandardMaterial, MeshBasicMaterial, LineBasicMaterial, CanvasTexture, TextureLoader, SRGBColorSpace, RepeatWrapping,
   HemisphereLight, DirectionalLight, PCFShadowMap, Raycaster, Vector2, Vector3, Plane, Color, DoubleSide } from 'three';
 export { OrbitControls } from 'three/addons/controls/OrbitControls.js';

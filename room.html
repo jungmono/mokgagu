@@ -53,7 +53,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="msg" id="g5msg" hidden></div>
 <div class="sheet" id="g5plan" style="touch-action:none"></div>
 <div id="g5three" hidden></div>
-<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람을 한 번 누른 뒤 끌면 자리가 옮겨지고 평면도에도 그대로 남습니다.</div>
+<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람을 한 번 누른 뒤 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 평면도에도 그대로 남습니다.</div>
 <div class="exs" id="g5ex" hidden><span>앞면 사진이 있는 기물 넣어 보기</span></div>
 <div class="selbar" id="g5sel"></div>
 <div class="step"><span class="no">4</span><b>벽에 세워 보기</b> <small style="color:#888;font-weight:400">빨간 선 벽 앞에 놓인 기물을 높이까지 봅니다</small></div>
@@ -267,6 +267,7 @@ window.MOKGAGU_ROOM={
   select(id){const i=items.findIndex(o=>o.id===id);if(i>=0&&!items[i].home)wall='';sel=i;draw();},
   move(id,x,y){const o=items.find(q=>q.id===id);if(!o)return;o.moved=1;o.cx=x;o.cy=y;clamp(o);draw();},
   turn(a){const o=items[sel];if(!o)return;o.moved=1;o.r=((o.r+a)%360+360)%360;clamp(o);draw();keep();},
+  spin(id,a){const o=items.find(q=>q.id===id);if(!o)return;o.moved=1;o.r=a;clamp(o);draw();},
   remove(){if(!items[sel])return;items.splice(sel,1);sel=-1;draw();keep();},
   done(){keep();}};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(src));};document.head.appendChild(s);});
@@ -275,7 +276,7 @@ function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').set
   $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5ex').hidden=!on;
   if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
   if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
-  ready3=ready3||load('faces/faces.js?v=20261222').then(()=>load('three-room.min.js?v=187')).then(()=>load('room3d.js?v=20261222')).then(()=>{
+  ready3=ready3||load('faces/faces.js?v=20261222').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261222b')).then(()=>{
     window.MOKGAGU_FACES.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.n+' '+f.w+'×'+f.d+'×'+f.h;b.onclick=()=>{putItem(f.n,f.w,f.d,f.h);draw();keep();};$('g5ex').appendChild(b);});});
   ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
 $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
