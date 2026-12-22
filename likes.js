@@ -391,7 +391,7 @@
   var colDlg, colPanel, colOpen = false, colView = '';
   function needIndex() {
     var ld = function (src) { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); }); };
-    return Promise.all([window.SEARCH ? 0 : ld('search.js'), window.LK_EXTRA ? 0 : ld('likes-extra.js?v=20261024b')]);
+    return Promise.all([window.SEARCH ? 0 : ld('search.js'), window.LK_EXTRA ? 0 : ld('likes-extra.js?v=20261222')]);
   }
   function openCol() {
     if (!colDlg) {
@@ -407,7 +407,8 @@
           try { sessionStorage.setItem('mokgagu_see_list', JSON.stringify({ from: 'likes', list: ids })); } catch (x) {}
           var target = 'see=' + it.dataset.key.split('/').map(encodeURIComponent).join('/');
           closeCol();
-          if (it.dataset.key.indexOf('col/') === 0) { if (/collection\.html$/.test(location.pathname) && window.MOKGAGU_COLOPEN) window.MOKGAGU_COLOPEN(it.dataset.key.slice(4)); else location.href = 'collection.html#open=' + encodeURIComponent(it.dataset.key.slice(4)); }
+          if (it.dataset.key.indexOf('hpt/') === 0) { var hno = it.dataset.key.slice(4); if (/hpt\.html$/.test(location.pathname) && window.MOKGAGU_HPOPEN) window.MOKGAGU_HPOPEN(hno); else location.href = 'hpt.html#open=' + encodeURIComponent(hno); }
+          else if (it.dataset.key.indexOf('col/') === 0) { if (/collection\.html$/.test(location.pathname) && window.MOKGAGU_COLOPEN) window.MOKGAGU_COLOPEN(it.dataset.key.slice(4)); else location.href = 'collection.html#open=' + encodeURIComponent(it.dataset.key.slice(4)); }
           else if (/^(seoul|overseas)\//.test(it.dataset.key)) location.href = (it.dataset.key.indexOf('seoul') === 0 ? 'seoulauction.html' : 'overseas.html'); else if (window.RV_OPEN && /(^|\/)(index\.html)?$/.test(location.pathname)) location.hash = target; else if (window.MOKGAGU_SEE) window.MOKGAGU_SEE(target.slice(4)); else location.href = 'index.html#' + target;
         }
       });

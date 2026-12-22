@@ -133,7 +133,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
     h += row('수종', cols.map(function (c) { return c.r.wood || ''; }));
     if (cols.some(function (c) { return price(c.r.owner); })) h += row('낙찰가', cols.map(function (c) { return price(c.r.owner); }));
     h += row('출처', cols.map(function (c) { return (c.r.owner || '').replace(/\s*·\s*(낙찰|유찰).*$/, ''); }));
-    h += '<tr><th class="rh"></th>' + cols.map(function (c) { if (c.k.indexOf('col/') === 0) return '<td><a class="lk" href="collection.html#open=' + encodeURIComponent(c.k.slice(4)) + '">소장품에서 보기 →</a></td>'; return '<td><a class="lk" href="index.html#see=' + encodeURIComponent(c.r.b || c.k.split('/')[0]) + '/' + encodeURIComponent(c.r.pid || c.k.split('/').slice(1).join('/')) + '">도록에서 보기 →</a></td>'; }).join('') + '</tr>';
+    h += '<tr><th class="rh"></th>' + cols.map(function (c) { if (c.k.indexOf('hpt/') === 0) return '<td><a class="lk" href="hpt.html#open=' + parseInt(c.k.slice(4), 10) + '">국가유산포털 목가구에서 보기 →</a></td>'; if (c.k.indexOf('col/') === 0) return '<td><a class="lk" href="collection.html#open=' + encodeURIComponent(c.k.slice(4)) + '">소장품에서 보기 →</a></td>'; return '<td><a class="lk" href="index.html#see=' + encodeURIComponent(c.r.b || c.k.split('/')[0]) + '/' + encodeURIComponent(c.r.pid || c.k.split('/').slice(1).join('/')) + '">도록에서 보기 →</a></td>'; }).join('') + '</tr>';
     h += '</table>';
     /* 앞모습 비율을 같은 눈금으로 — 표 위에 크게 */
     /* 크기 기준: 서안·소반·안궤류 → 소장 안궤, 반닫이·책장·궤류 → 소장 언양 반닫이. 기준은 항상 빨간색 */
