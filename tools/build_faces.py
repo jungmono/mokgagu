@@ -15,7 +15,10 @@ FACES = [
     ('nmk/M7376', '머릿장', 87.3, 37, 77.2, [(547, 275), (1744, 312), (1735, 1430), (558, 1327)], .125, 0, (.075, .935, .888)),
     ('nmk/M7551', '이층농', 90, 41, 127.5, [(338, 590), (1336, 584), (1314, 1986), (326, 2055)], .15, 0, None),
     ('nmk/M36558077', '머릿장', 85, 39, 83, [(563, 379), (1597, 458), (1590, 1609), (578, 1445)], .075, 0, (.082, .925, .942)),
+    ('nmk/M7525', '삼층장', 113.3, 56, 171.1, [(341, 450), (1493, 457), (1470, 2172), (338, 2169)], .14, 0, None),
 ]
+# 사진마다 다르게 줄 값: light=다리 사이 배경으로 볼 밝기(어두운 다리에 구멍이 나면 올린다), maxw=가로 화소 한도
+OPT = {'nmk/M7525': dict(light=140, maxw=860)}
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'faces')
 
@@ -30,7 +33,8 @@ def homography(dst, src):
 index = []
 for path, name, w, d, h, quad, leg, inset, gap in FACES:
     im = Image.open(os.path.join(SRC, path + '.jpg')).convert('RGB')
-    W = min(1100, round(np.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1])))
+    opt = OPT.get(path, {})
+    W = min(opt.get('maxw', 1100), round(np.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1])))
     H = round(W * h / w)
     c = homography([(0, 0), (W, 0), (W, H), (0, H)], quad)
     face = im.transform((W, H), Image.Transform.PERSPECTIVE, tuple(c), Image.Resampling.BICUBIC)
@@ -40,7 +44,7 @@ for path, name, w, d, h, quad, leg, inset, gap in FACES:
     lum, sat = p16.max(axis=2), p16.max(axis=2) - p16.min(axis=2)
     yy, xx = np.mgrid[0:H, 0:W]
     edge = np.minimum(xx, W - 1 - xx) < W * .04
-    clear = (yy >= y0) & (lum > (150 if gap and gap[0] > .08 else 72)) & (sat < 34) | edge & (lum > 120) & (sat < 34)   # 회색 배경·그림자(놋쇠 장석은 남긴다)
+    clear = (yy >= y0) & (lum > opt.get('light', 150 if gap and gap[0] > .08 else 72)) & (sat < 34) | edge & (lum > 120) & (sat < 34)   # 회색 배경·그림자(놋쇠 장석은 남긴다)
     if inset:   # 몸통 아래 안쪽에 받친 발: 발 자리만 남긴다
         foot = np.abs(np.minimum(xx, W - 1 - xx) - W * inset) < W * .027
         clear = (yy >= y0) & ~foot
