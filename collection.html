@@ -294,6 +294,28 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     }, function () { ids.forEach(function (id) { var w = bulkWait[id] || []; delete bulkWait[id]; w.forEach(function (x) { x.ok(null); }); }); });
     if (bulkQ.length) setTimeout(bulkRun, 0);
   }
+  /* 큰 사진 미리 받아 두기 (2026-12-22): 사진은 이미 올릴 때 긴 변 1800px로 줄여 두었는데(화질 유지),
+     시트 스크립트를 거치면 크기와 상관없이 한 장에 2~3초가 걸린다. 그래서 목록을 연 뒤 뒤에서 큰 사진을
+     3장씩 묶어(cimgs) 이 기기에 담아 두고, 사진 창을 열 때는 담아 둔 것을 바로 보여 준다.
+     데이터 절약 모드·느린 통신(2g)에서는 하지 않는다. 사진은 이 기기(IndexedDB)에만 저장되어 비공개는 그대로다. */
+  function prefetchFull() {
+    var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    var want = []; shown.concat(items).forEach(function (x) { (x.photos || []).forEach(function (p) { if (p.f && !/^L/.test(p.f) && want.indexOf(p.f) < 0) want.push(p.f); }); });
+    Promise.all(want.map(function (id) { return urls[id] ? true : idb.get('img', id).then(function (b) { return !!b; }, function () { return false; }); })).then(function (have) {
+      var todo = want.filter(function (id, i) { return !have[i]; }), run = 0;
+      function next() {
+        if (!todo.length) return;
+        if ($('vw') && $('vw').open && run) return;   /* 사진 창이 열려 있으면 그 사진이 먼저 — 한 줄로만 받는다 */
+        var ids = todo.splice(0, 3); run++;
+        apiGet({ action: 'cimgs', ids: ids }).then(function (j) {
+          var g = j && j.ok && j.imgs; if (!g) { todo = []; return; }
+          ids.forEach(function (id) { var o = g[id]; if (o && !urls[id]) idb.put('img', new Blob([b64u(o.data)], { type: o.type || 'image/jpeg' }), id).catch(function () {}); });
+        }, function () {}).then(function () { run--; setTimeout(next, 50); });
+        if (run < 2) next();
+      }
+      next();
+    });
+  }
   var inflight = {};
   function imgURL(id, front, thumb) {
     if (!id) return Promise.resolve('');
@@ -362,6 +384,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       if (JSON.stringify(items) !== shownKey || note) { var y = window.scrollY; render(); if (shownKey) window.scrollTo(0, y); }
       if (mode === 'server' && loc.length) syncLocal(loc);
       openFromHash();
+      if (mode === 'server') { clearTimeout(prefetchFull.t); prefetchFull.t = setTimeout(prefetchFull, 2500); }
     }).catch(function (e) { lockView(e && e.message === 'code' ? '암호가 바뀌었어요. 다시 넣어 주세요.' : '불러오지 못했어요.'); });
   }
 
