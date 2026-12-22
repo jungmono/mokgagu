@@ -2,6 +2,7 @@
    · 목록과 좋아요: 사진 오른쪽 아래 집 단추. 사진 창: measure.js 의 「우리 집에 담기」.
    · 담은 것: localStorage mokgagu_room_basket = [{k:'도록/번호', n, u(작은 사진), w, d, h, est(어림값 있음), wait(아직 방에 안 놓음)}], 10점까지.
      열쇠(k)는 좋아요·기물 이야기의 cid 와 같다.
+   · 담는 것은 반닫이(궤 포함)·장·농·탁자뿐(MONO 2026-12-22). 이름으로 가리는 규칙은 fits() 한 곳에.
    · 치수: 검색 색인(search.js) → 화면에 적힌 글 차례로 읽는다. 빠진 치수는 비슷한 기물의 가운데값을 넣어 두고 묻는다.
    · common.js 가 모든 도록에, room.html 은 직접 불러온다. 도자기에는 붙이지 않는다. */
 (function () {
@@ -18,6 +19,15 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(k) { k = String(k || ''); return k.replace(/^[^\/]+\/(?=PS01)/, 'emuseum/'); }   /* e뮤지엄 기물은 어느 서가에서 담아도 하나로 */
   function get(k) { k = norm(k); return B.filter(function (x) { return x.k === k; })[0]; }
+  /* 담을 수 있는 기물인가: 반닫이·궤 / 장(층장·머릿장·의걸이장·책장·찬장·약장) / 농 / 탁자(사방탁자·탁자장·찬탁·책탁).
+     함·소반·서안·문갑·뒤주·책궤·문서궤, 애기장·휴대용 약장, 긴 변이 45cm에 못 미치는 작은 것은 뺀다 */
+  function fits(name, size) {
+    var s = String(name || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[\s①-⑩\d~-]+$/, '').replace(/\s*(Set|세트|한 ?쌍|일괄|\d+점.*)\s*$/i, '').trim(), t = s.replace(/\s+/g, '');
+    if (/애기|휴대용|소형|미니|모형|(연상|받침|함|감실|안장|담장)$/.test(t)) return false;
+    var ok = /반닫이|반다지|[윗앞업]닫이$|살레$/.test(t) || /궤(짝)?$/.test(t) && !/(책|문서|서류|서|인|경|안|약|연장|찬|당주|회계)궤/.test(t) || /(농|장롱)$/.test(t) || /탁자|찬탁|책탁$/.test(t) ||
+      /(층|머릿|머리|책|찬|약)장/.test(t) && !/문갑장$/.test(t) || /(^|\s)장$|(의걸이|의거리)$|(의걸이|옷|의|관복|양복|판복|버선|찻|이불|서랍|원앙|전주|통영|나전|자개|괴목|오동|먹감|용목|죽|화각|칠|무늬|문|화초|나비|공간|종이|한지|지|불경)장$/.test(s) && !/(문갑|뒤주)장$/.test(t);
+    var o = ok && size && window.MOKGAGU_MEASURE && window.MOKGAGU_MEASURE.parse(size); return ok && !(o && o.h && Math.max(o.w, o.h) < 45);
+  }
   function eul(s) { var c = String(s).slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 ? (c % 28 ? '을' : '를') : '을(를)'; }
 
   var css = d.createElement('style');
@@ -78,6 +88,7 @@
     if (busy[k]) return; busy[k] = 1;
     index().then(function () {
       var r = IX[k], M = window.MOKGAGU_MEASURE, size = r && r.size || src.size || '', name = (r && r.name || src.name || '기물').slice(0, 30), o = M.parse(size);
+      if (!fits(name, size) && !fits(src.name, size)) { say(fits(name) ? '작은 기물이라 담지 않습니다' : '반닫이, 장, 농, 탁자만 담을 수 있습니다'); return; }
       if (!o && src.texts) src.texts.some(function (t) { var q = M.parse(t); if (q) { o = q; size = t; } return q; });
       var it = { k: k, n: name, u: src.u || '' };
       if (o && o.w && o.d && o.h) { put(it, o); return; }
@@ -110,13 +121,17 @@
     layer().appendChild(a); a.showModal();
   }
 
+  /* 카드에 적힌 이름과 치수 글 */
+  function nameOf(c) { var n = c.querySelector('.nm,.lc-nm'), p = c.querySelector('.lk-cap'); return (n ? n.textContent : p && p.firstChild ? p.firstChild.textContent : c.getAttribute('aria-label') || '').trim(); }
+  function sizes(c) { return [].map.call(c.querySelectorAll('span,.lc-ct'), function (s) { return s.childElementCount ? '' : s.textContent.split(' · ').filter(function (z) { return /\d/.test(z) && /높이|[×xX]/.test(z); })[0] || ''; }).filter(Boolean); }
+
   /* ───── 그리기 ───── */
   var CARDS = '[data-cid],#lk-col .lc-it[data-key]', tray;
   function paint() {
     d.querySelectorAll(CARDS).forEach(function (el) {
       if (el.tagName === 'DIALOG' || el.closest('#rv')) return;
       var k = el.dataset.cid || el.dataset.key, ph = el.querySelector('.ph,.lk-ph,.lc-ph'); if (!ph) return;
-      var b = ph.querySelector(':scope > .hb-pin'); if (SKIP.test(k)) { if (b) b.remove(); return; }
+      var b = ph.querySelector(':scope > .hb-pin'); if (SKIP.test(k) || !get(k) && !fits(nameOf(el), sizes(el)[0])) { if (b) b.remove(); return; }   /* 전에 담아 둔 것은 뺄 수 있게 남긴다 */
       var on = !!get(k); if (b && b.getAttribute('aria-pressed') === String(on) && b.dataset.hb === k) return;
       if (!b) { b = d.createElement('span'); b.className = 'hb-pin'; b.setAttribute('role', 'button'); b.tabIndex = 0; ph.appendChild(b); }   /* 카드가 button 이라 안에는 span 으로 */
       b.dataset.hb = k; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? '우리 집에 담은 것 빼기' : '우리 집에 담기'); b.title = on ? '담은 것 빼기' : '우리 집에 담기'; b.innerHTML = on ? OK : HOUSE;
@@ -170,8 +185,8 @@
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute('data-hbgo')) return open(); if (t.hasAttribute('data-hbclr')) { B = []; save(); return; }
     if (!t.classList.contains('hb-pin')) return toggle(t.dataset.hb);
-    var c = t.closest('[data-cid],[data-key]'), im = c.querySelector('img'), nm = c.querySelector('.nm,.lc-nm'), cap = c.querySelector('.lk-cap');
-    toggle(t.dataset.hb, { u: im && im.getAttribute('src'), name: (nm ? nm.textContent : cap && cap.firstChild ? cap.firstChild.textContent : c.getAttribute('aria-label') || '').trim(), texts: [].map.call(c.querySelectorAll('span'), function (s) { return s.childElementCount ? '' : s.textContent.split(' · ').filter(function (z) { return /\d/.test(z) && /높이|[×xX]/.test(z); })[0] || ''; }) });
+    var c = t.closest('[data-cid],[data-key]'), im = c.querySelector('img');
+    toggle(t.dataset.hb, { u: im && im.getAttribute('src'), name: nameOf(c), texts: sizes(c) });
   }
   d.addEventListener('click', press, true);
   d.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('hb-pin')) press(e); }, true);
@@ -183,11 +198,11 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) { B = read(); changed(); } });
   }
   window.MOKGAGU_BASKET = {
-    list: function () { return B; }, get: get, toggle: toggle, save: save, paint: paint, say: say, open: open,
+    list: function () { return B; }, get: get, fits: fits, toggle: toggle, save: save, paint: paint, say: say, open: open,
     close: function () { var x = d.getElementById('hb-room'); if (x) x.close(); },
     /* 사진 창에 단추 두 개를 놓는다. ctx = {name, size, kind} */
     winRow: function (row, k, ctx) {
-      if (/^(dojagi|open)\//.test(k)) return; var b = d.createElement('button'), g = d.createElement('button'); b.type = g.type = 'button'; b.className = 'mz-btn hb-win'; g.className = 'mz-btn hb-see'; b.dataset.hb = k;
+      if (/^(dojagi|open)\//.test(k) || !get(k) && !fits(ctx.name, ctx.size)) return; var b = d.createElement('button'), g = d.createElement('button'); b.type = g.type = 'button'; b.className = 'mz-btn hb-win'; g.className = 'mz-btn hb-see'; b.dataset.hb = k;
       b.onclick = function (e) { e.stopPropagation(); toggle(k, { name: ctx.name, size: ctx.size, u: thumb(k, row.closest('dialog')) }); }; g.onclick = function (e) { e.stopPropagation(); open(); };
       row.appendChild(b); row.appendChild(g); win(b);
     }
