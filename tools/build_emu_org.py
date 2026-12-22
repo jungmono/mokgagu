@@ -54,6 +54,7 @@ orgs = {o['k']: o for o in E_['orgs']}; added = {}
 for it in items:
     k, pid = it['k'], it['pid']
     if pid in pids: continue
+    if re.search(r'광복\s*이후|해방\s*이후|2000년\s*이후|현대', it.get('era', '')): continue   # 현대 목기물은 싣지 않음(2026-12-22 MONO)
     pre0, num = split(it['no'])
     s = SHORT(it['org'])
     mine = k in orgs and any(E_['prefs'][r[1]] == pre0 for r in orgs[k]['rows'])   # 이미 그 기관이 쓰는 앞말은 그대로
