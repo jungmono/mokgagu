@@ -156,6 +156,9 @@
   document.head.appendChild(css);
   var MAP = [
     ['#d-prev', 'left', '이전'], ['#d-next', 'right', '다음', 1], ['#d-close', 'x', '닫기'],
+    ['#dlg-prev', 'left', '이전'], ['#dlg-next', 'right', '다음', 1], ['#dlg-close', 'x', '닫기'],   /* 2026-12-22: 도록(dlg-)·소장품/국가유산(v-)·공부방(lb-) 창도 같은 둥근 단추로 */
+    ['#v-prev', 'left', '이전'], ['#v-next', 'right', '다음', 1], ['#v-x', 'x', '닫기'],
+    ['#lb-prev', 'left', '이전'], ['#lb-next', 'right', '다음', 1],
     ['#st-prev', 'left', '이전'], ['#st-next', 'right', '다음', 1], ['#st-close', 'x', '닫기'],
     ['#lb-p', 'left', '이전'], ['#lb-n', 'right', '다음', 1], ['#lb-x', 'x', '닫기'],
     ['#cls', 'x', '닫기'], ['#cmp-share', 'share', '공유'], ['.shr', 'share', '공유'],
