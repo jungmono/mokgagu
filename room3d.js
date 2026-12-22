@@ -11,6 +11,14 @@
   let walkIn = false, roomSig = '', walls = [], man = null, manSel = false;
   const objs = new Map(), ray = new T.Raycaster(), floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const R = () => window.MOKGAGU_ROOM;
+  /* 3D에는 앞면 사진이 있는 기물과 기본 가구만 세운다(MONO 2026-12-22). 사진 없는 기물은 배치·평면도에는 그대로 있고,
+     「모양으로 보기」를 누르면 치수대로 빚은 모양으로 함께 선다 */
+  let shapes = false; try { shapes = localStorage.getItem('mokgagu_room_shapes') === '1'; } catch (e) {}
+  function S() {
+    const s = R().state(), cur = s.items[s.sel]; s.bare = s.items.filter(o => !o.home && !faceOf(o));
+    if (!shapes) s.items = s.items.filter(o => o.home || faceOf(o));
+    s.sel = cur ? s.items.indexOf(cur) : -1; return s;
+  }
 
   /* ───── 결(텍스처) ───── */
   function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -196,7 +204,7 @@
 
   /* ───── 배치 읽어 맞추기 ───── */
   function sync() {
-    if (!opened) return; const s = R().state();
+    if (!opened) return; const s = S();
     const sig = [s.W.w, s.W.d, s.ceil, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); }
     const seen = new Set();
     s.items.forEach(o => {
@@ -215,8 +223,10 @@
   }
   function paintBar(s) {
     const o = s.items[s.sel], b = bar.querySelector('.r3s');
+    const h = bar.querySelector('.r3h'); h.hidden = !s.bare.length;
+    if (s.bare.length) { h.querySelector('span').textContent = shapes ? '사진이 없는 기물은 치수대로 빚은 모양입니다.' : '앞면 사진이 없어 3D에서 뺀 기물: ' + s.bare.map(q => q.n).join(', ') + ' (평면도에는 그대로 있습니다)'; h.querySelector('button').textContent = shapes ? '사진 없는 기물 빼기' : '모양으로 보기'; }
     b.hidden = !o && !manSel; b.querySelectorAll('button').forEach(x => { x.hidden = !o; });
-    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = o ? '↻를 끌면 돌아갑니다' : '누른 채 끌면 옮겨집니다';
+    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = o ? '↻를 끌면 돌아가고, 같은 곳을 다시 누르면 겹친 다음 기물이 잡힙니다' : '누른 채 끌면 옮겨집니다';
     bar.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
   }
 
@@ -240,10 +250,10 @@
     if (ctl.update()) more = true;
     /* 보는 쪽을 가리는 벽은 걷는다 */
     walls.forEach(g => { const u = g.userData; g.visible = (cam.position.x - u.x) * u.nx + (cam.position.z - u.z) * u.nz > 0; });
-    if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = view !== 'top'; }   /* 눈높이는 내가 서서 보는 자리라 사람을 뺀다 */
+    if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = ctl.getPolarAngle() > .4; }   /* 눈높이는 내가 서서 보는 자리라 사람을 뺀다 */
     if (person) person.rotation.y = Math.atan2(cam.position.x - person.position.x, cam.position.z - person.position.z);
     ren.render(scene, cam);
-    const s = R().state(), sel = s.items[s.sel];
+    const s = S(), sel = s.items[s.sel];
     objs.forEach(e => put(e.tag, e.g.position.x, ((e.o.kind === 'tv' ? 60 + e.o.w * .45 : e.o.h || 40) + 3) * U, e.g.position.z, e.o === sel || names && !e.o.home));
     if (person) put(manTag, person.position.x, (window.MOKGAGU_PERSON.top(s.man, s.who, s.sit) + 4) * U, person.position.z, !walkIn && (names || manSel));
     spread();
@@ -253,7 +263,7 @@
 
   /* ───── 보는 자리 ───── */
   function go(v, now) {
-    view = v; walkIn = v === 'eye'; const s = R().state(), W = s.W.w * U, D = s.W.d * U, asp = cam.aspect, p = new T.Vector3(), c = new T.Vector3(W / 2, .45, D / 2); let f = 38;
+    view = v; walkIn = v === 'eye'; const s = S(), W = s.W.w * U, D = s.W.d * U, asp = cam.aspect, p = new T.Vector3(), c = new T.Vector3(W / 2, .45, D / 2); let f = 38;
     if (v === 'eye') { f = asp < 1 ? 78 : 60; p.set(W / 2, 1.55, D - .15); c.set(W / 2, .85, Math.max(.3, D - 2.6)); }
     else if (v === 'near') {
       const o = s.items[s.sel] || s.items.filter(q => !q.home).pop(); if (!o) return go('all', now);
@@ -276,29 +286,46 @@
   /* ───── 누르기·끌기: 고른 것만 끌리고, 나머지는 돌려 보기 ───── */
   let press = null;
   const ndc = e => { const b = cv.getBoundingClientRect(); return new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); };
-  function hit(e) {
-    ray.setFromCamera(ndc(e), cam); const list = [...objs.values()].map(x => x.g); if (person && person.visible) list.push(person);
-    for (const h of ray.intersectObjects(list, true)) { let m = h.object; while (m && m.userData.id === undefined) m = m.parent; if (m) return m.userData.id; } return null;
+  function cast(p) {   /* 한 점에서 앞에서부터 걸리는 것들의 id */
+    ray.setFromCamera(p, cam); const list = [...objs.values()].map(x => x.g), ids = []; if (person && person.visible) list.push(person);
+    for (const h of ray.intersectObjects(list, true)) { if (!h.object.isMesh) continue; /* 윤곽선은 1m 둘레까지 걸리므로 뺀다 */ let m = h.object; while (m && m.userData.id === undefined) m = m.parent; if (m && !ids.includes(m.userData.id)) ids.push(m.userData.id); } return ids;
+  }
+  /* 누른 자리의 후보를 고르기 좋은 차례로: 손끝 둘레나 서로 겹친 것 가운데 작은 것 → 앞에 있는 것 → 그 뒤에 가린 것.
+     near = 바로 끌 수 있는 것의 수(뒤에 가린 것은 빼고) */
+  function hits(e) {
+    const c = ndc(e), b = cv.getBoundingClientRect(), all = cast(c), first = all[0], g = e.pointerType === 'touch' ? 16 : 7, near = new Set(first === undefined ? [] : [first]);
+    const at = id => (objs.get(id) || {}).o, size = id => { const o = at(id); return o ? o.w * o.d * (o.h || 40) : 5e5; };
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4, id = cast(new T.Vector2(c.x + Math.cos(t) * g * 2 / b.width, c.y + Math.sin(t) * g * 2 / b.height))[0]; if (id !== undefined && (first === undefined || size(id) < size(first))) near.add(id); }
+    all.slice(1).forEach(id => { if (at(id) && [...near].some(k => at(k) && size(id) < size(k) && R().overlap(at(id), at(k)))) near.add(id); });
+    const ids = [...near].sort((p, q) => size(p) - size(q)); return { ids: ids.concat(all.filter(id => !near.has(id))), near: ids.length };
+  }
+  function tagAt(e) {   /* 누른 자리의 이름표. 이름표 위에서 끌면 방이 그대로 돌아가도록 이름표는 손길을 가로채지 않는다 */
+    const on = t => { if (t.hidden || t.classList.contains('on')) return false; const b = t.getBoundingClientRect(); return e.clientX > b.left - 3 && e.clientX < b.right + 3 && e.clientY > b.top - 5 && e.clientY < b.bottom + 5; };
+    const x = [...objs.values()].find(q => on(q.tag)); return x ? x.o.id : on(manTag) ? 'man' : null;
   }
   const ground = e => { ray.setFromCamera(ndc(e), cam); return ray.ray.intersectPlane(floorPlane, new T.Vector3()); };
   function down(e) {
     if (e.target.closest('.r3k')) return;
     if (press) { press.many = true; return; }
-    tween = null; const id = hit(e), s = R().state(), sel = s.items[s.sel]; press = { x: e.clientX, y: e.clientY, id, p: e.pointerId };
-    const mine = id !== null && (id === 'man' ? manSel : sel && sel.id === id), q = mine && ground(e);
-    if (q) { const at = id === 'man' ? { x: man.x, y: man.y } : { x: sel.cx, y: sel.cy }; press.drag = { dx: at.x - q.x / U, dy: at.y - q.z / U }; ctl.enabled = false; cv.setPointerCapture(e.pointerId); }
+    tween = null; const c = hits(e), s = S(), sel = s.items[s.sel], cur = manSel ? 'man' : sel ? sel.id : null, k = c.ids.indexOf(cur), mine = k >= 0 && k < c.near;
+    /* 이미 고른 것을 다시 누르면 그 자리의 다음 기물로 넘어간다 */
+    const tag = tagAt(e), id = tag !== null ? tag : c.ids.length ? c.ids[k >= 0 ? (k + 1) % c.ids.length : 0] : null; press = { x: e.clientX, y: e.clientY, id, cur, p: e.pointerId };
+    const q = mine && ground(e);
+    if (q) { const at = cur === 'man' ? { x: man.x, y: man.y } : { x: sel.cx, y: sel.cy }; press.drag = { dx: at.x - q.x / U, dy: at.y - q.z / U }; ctl.enabled = false; cv.setPointerCapture(e.pointerId); }
   }
+  function moved() { if (view) { view = ''; paintBar(S()); } }   /* 손으로 돌리거나 확대하면 보기 단추의 눌림을 푼다 */
   function moveP(e) {
-    if (!press || e.pointerId !== press.p) return; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) press.far = true;
-    if (!press.drag || !press.far) return; const q = ground(e); if (!q) return; const x = q.x / U + press.drag.dx, y = q.z / U + press.drag.dy, s = R().state();
-    if (press.id === 'man') { man = { x: Math.max(25, Math.min(s.W.w - 25, x)), y: Math.max(20, Math.min(s.W.d - 20, y)), own: 1 }; person.position.set(man.x * U, 0, man.y * U); ask(); }
-    else R().move(press.id, x, y);
+    if (!press || e.pointerId !== press.p) return; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.far = true; if (!press.drag) moved(); }
+    if (!press.drag || !press.far) return; const q = ground(e); if (!q) return; const x = q.x / U + press.drag.dx, y = q.z / U + press.drag.dy, s = S();
+    if (press.cur === 'man') { man = { x: Math.max(25, Math.min(s.W.w - 25, x)), y: Math.max(20, Math.min(s.W.d - 20, y)), own: 1 }; person.position.set(man.x * U, 0, man.y * U); ask(); }
+    else R().move(press.cur, x, y);
   }
   function upP(e) {
     if (!press || e.pointerId !== press.p) return; const p = press; press = null; ctl.enabled = true;
-    if (p.drag && p.far) { if (p.id !== 'man') R().done(); return; }
-    if (p.far || p.many || e.type === 'pointercancel') return; manSel = p.id === 'man'; R().select(p.id === 'man' ? null : p.id);
+    if (p.drag && p.far) { if (p.cur !== 'man') R().done(); return; }
+    if (p.far || p.many || e.type === 'pointercancel') return; pick(p.id);
   }
+  function pick(id) { manSel = id === 'man'; R().select(manSel ? null : id); }
 
   /* ───── 돌리기 손잡이: 고른 기물의 앞 바닥에 뜬다. 잡고 끌면 앞면이 손끝을 따라 돈다 ───── */
   let knob, ring, turning = null;
@@ -313,28 +340,29 @@
   }
   function aim(e, o) { const q = ground(e); return q ? Math.atan2(-(q.x / U - o.cx), q.z / U - o.cy) * 180 / Math.PI : null; }
   function knobDown(e) {
-    e.preventDefault(); e.stopPropagation(); if (turning) return; const s = R().state(), o = s.items[s.sel]; if (!o) return; const a = aim(e, o); if (a === null) return;
+    e.preventDefault(); e.stopPropagation(); if (turning) return; const s = S(), o = s.items[s.sel]; if (!o) return; const a = aim(e, o); if (a === null) return;
     tween = null; turning = { id: o.id, p: e.pointerId, off: o.r - a }; knob.setPointerCapture(e.pointerId); ask();
   }
   function knobMove(e) {
-    if (!turning || e.pointerId !== turning.p) return; e.stopPropagation(); const o = R().state().items.find(q => q.id === turning.id), a = o && aim(e, o); if (a === null || a === undefined) return;
+    if (!turning || e.pointerId !== turning.p) return; e.stopPropagation(); const o = S().items.find(q => q.id === turning.id), a = o && aim(e, o); if (a === null || a === undefined) return;
     let d = ((a + turning.off) % 360 + 360) % 360; const n = Math.round(d / 90) * 90; if (Math.abs(d - n) < 4) d = n % 360;   /* 벽과 나란한 자리에는 착 붙는다 */
     R().spin(o.id, Math.round(d) % 360);
   }
   function knobUp(e) { if (!turning || e.pointerId !== turning.p) return; e.stopPropagation(); turning = null; R().done(); ask(); }
 
   /* ───── 화면 틀 ───── */
-  const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v canvas:active{cursor:grabbing}' +
+  const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v{user-select:none;-webkit-user-select:none}.r3v canvas:active{cursor:grabbing}' +
     '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}' +
     '.r3k{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;padding:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.25)}.r3k:active{cursor:grabbing;background:#111;color:#fff}.r3k[data-deg]:not([data-deg=""])::after{content:attr(data-deg);position:absolute;bottom:calc(100% + 6px);background:#111;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px}.r3k[hidden]{display:none}' +
     '.r3b{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fbfaf7;border-top:1px solid var(--line)}.r3b button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}.r3b button[aria-pressed=true]{background:#111;color:#fff}.r3b [hidden]{display:none!important}' +
+    '.r3h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;width:100%;font-size:14px;color:#444}.r3h span{flex:1 1 200px}' +
     '.r3s{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;width:100%;font-size:14px}.r3s div{flex:1;min-width:0;line-height:1.35}.r3s span{display:block;font-size:13px;color:#666}' +
     '.r3.full{position:fixed;inset:0;z-index:2147482500;border:0;border-radius:0;display:flex;flex-direction:column}.r3.full .r3v{flex:1;height:auto;min-height:0}.r3.full .r3b{padding-bottom:calc(10px + env(safe-area-inset-bottom))}';
   function full(on) { host.classList.toggle('full', on); document.documentElement.style.overflow = on ? 'hidden' : ''; const b = bar.querySelector('[data-a=full]'); b.textContent = on ? '작게 보기' : '크게 보기'; }
   function setup(el) {
     host = el; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); host.classList.add('r3');
     host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
-      '<div class="r3b"><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="del">빼기</button></div>' +
+      '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="del">빼기</button></div>' +
       '<button data-v="all">방 전체</button><button data-v="eye">눈높이</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
     cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
@@ -343,12 +371,12 @@
     ring = new T.Mesh(new T.RingGeometry(.975, 1, 72), new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: .45, depthWrite: false })); ring.geometry.rotateX(-Math.PI / 2); ring.visible = false; scene.add(ring);
     knob = host.querySelector('.r3k'); knob.addEventListener('pointerdown', knobDown); knob.addEventListener('pointermove', knobMove); knob.addEventListener('pointerup', knobUp); knob.addEventListener('pointercancel', knobUp);
     knob.addEventListener('keydown', e => { const a = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (a) { e.preventDefault(); R().turn(a); } });
-    const w = host.querySelector('.r3v'); w.addEventListener('pointerdown', down, true); w.addEventListener('pointermove', moveP); w.addEventListener('pointerup', upP); w.addEventListener('pointercancel', upP);
+    const w = host.querySelector('.r3v'); w.addEventListener('pointerdown', down, true); w.addEventListener('wheel', moved, { passive: true }); w.addEventListener('pointermove', moveP); w.addEventListener('pointerup', upP); w.addEventListener('pointercancel', upP);
     ctl = new T.OrbitControls(cam, cv); ctl.enableDamping = !still; ctl.dampingFactor = .12; ctl.minDistance = .6; ctl.maxDistance = 25; ctl.maxPolarAngle = Math.PI / 2 - .02; ctl.addEventListener('change', ask);
-    ctl.addEventListener('start', () => { view = ''; paintBar(R().state()); });
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) return go(b.dataset.v); const a = b.dataset.a;
       if (a === 'names') { names = !names; b.setAttribute('aria-pressed', names); ask(); } else if (a === 'full') full(!host.classList.contains('full'));
+      else if (a === 'shapes') { shapes = !shapes; try { localStorage.setItem('mokgagu_room_shapes', shapes ? '1' : '0'); } catch (x) {} sync(); }
       else if (a === 'del') R().remove(); else R().turn(a === 'r' ? 15 : -15);
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('full')) full(false); });
