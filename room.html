@@ -69,7 +69,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
 <div id="g5out"></div>
 </div></main>
-<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261222"></script>
+<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261222b"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -323,11 +323,11 @@ function putBasket(x){const W=world(),o={id:++uid,n:x.n,w:x.w,d:x.d,h:x.h,r:0,k:
   if(!p)return false;o.cx=p.x;o.cy=p.y;clamp(o);items.push(o);sel=-1;wall='';return true;}
 function placeWaiting(){if(shared||bg&&!bg.cmpp)return;const L=BK().list().filter(x=>x.wait);if(!L.length)return;L.forEach(x=>{if(inRoom(x.k)<0)x.full=putBasket(x)?0:1;x.wait=0;});draw();keep();BK().save();}
 function bkDraw(){const L=BK()?BK().list():[],b=$('bk');
-  b.innerHTML='<b>담아 온 기물 '+L.length+'점</b>'+(L.length?L.map(x=>{const on=inRoom(x.k)>=0;return '<div class="bi"><img alt="" referrerpolicy="no-referrer" src="'+esc(x.u)+'"><div><b>'+esc(x.n)+'</b><small>가로 '+x.w+' × 깊이 '+x.d+' × 높이 '+x.h+'cm'+(x.est?' (어림 있음)':'')+(x.full&&!on?'<br>방에 빈자리가 없습니다':'')+'</small></div><button type="button" data-put="'+esc(x.k)+'" aria-pressed="'+on+'">'+(on?'놓음':'놓기')+'</button><button type="button" class="x" data-out="'+esc(x.k)+'" aria-label="'+esc(x.n)+' 담은 것에서 빼기">×</button></div>';}).join(''):'<span class="note" style="margin:0">도록이나 좋아요에서 집 단추를 누르면 여기에 담깁니다.</span>')+
+  b.innerHTML='<b>담아 온 기물 '+L.length+'점</b>'+(L.length?L.map(x=>{const on=inRoom(x.k)>=0;return '<div class="bi"><img alt="" referrerpolicy="no-referrer" src="'+esc(x.u)+'"><div><b>'+esc(x.n)+'</b><small>가로 '+x.w+' × 깊이 '+x.d+' × 높이 '+x.h+'cm'+(x.est?' (어림 있음)':'')+(x.full&&!on?'<br>방에 빈자리가 없습니다':'')+'</small></div><button type="button" data-put="'+esc(x.k)+'" aria-pressed="'+on+'">'+(on?'놓음':'놓기')+'</button><button type="button" class="x" data-out="'+esc(x.k)+'" aria-label="'+esc(x.n)+' 담은 것에서 빼기">×</button></div>';}).join(''):'<span class="note" style="margin:0">도록이나 좋아요에서 반닫이, 장, 농, 탁자의 집 단추를 누르면 여기에 담깁니다.</span>')+
     '<div class="bb"><button type="button" data-likes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#d0312d"/></svg>좋아요에서 가져오기</button><button type="button" data-more>도록에서 더 담기</button></div>';}
 $('bk').onclick=e=>{const b=e.target.closest('button'),K=BK();if(!b||!K)return;
   if('more' in b.dataset){if(window.parent!==window&&window.parent.MOKGAGU_BASKET)window.parent.MOKGAGU_BASKET.close();else location.href='index.html';return;}
-  if('likes' in b.dataset){(window.MOKGAGU_LIKES?Promise.resolve():load('likes.js?v=20261222')).then(()=>{const L=window.MOKGAGU_LIKES;L.me()||L.fam()?L.open():L.ask();}).catch(()=>K.say('좋아요를 불러오지 못했습니다'));return;}
+  if('likes' in b.dataset){(window.MOKGAGU_LIKES?Promise.resolve():load('likes.js?v=20261222b')).then(()=>{const L=window.MOKGAGU_LIKES;L.me()||L.fam()?L.open():L.ask();}).catch(()=>K.say('좋아요를 불러오지 못했습니다'));return;}
   if(b.dataset.out){K.toggle(b.dataset.out);return;}
   const x=K.get(b.dataset.put);if(!x)return;if(bg&&!bg.cmpp){K.say('먼저 평면도의 축척을 맞춰 주세요');return;}
   if(inRoom(x.k)>=0)drop(x.k);else{x.full=putBasket(x)?0:1;if(x.full)K.say('방에 빈자리가 없습니다');}draw();keep();K.save();};
