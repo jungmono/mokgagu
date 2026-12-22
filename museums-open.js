@@ -9,23 +9,23 @@
   const full = (o) => (code(o) ? safe(o.image_full) || safe(o.image) : '');
   const cid = (o) => (o.source === 'emuseum' ? 'emuseum/' + o.object_id : 'open/' + o.uid.replace(/[^\w.-]+/g, '-'));
   const mus = (o) => o.museum || o.museum_en || SRC[o.source] || '';
-  const licTxt = (o) => { const c = code(o); return !c ? '이용조건 원문 확인' : c === 'CC0' ? 'CC0(퍼블릭 도메인)' : c === 'VA-TERMS' ? 'V&A 이용조건(비상업)' : (o.license.label || c); };
-  let ALL = [], view = [], shown = 0, kind = '', cur = 0;
+  const licTxt = (o) => { const c = code(o); return c === 'CC0' ? 'CC0' : c === 'VA-TERMS' ? 'V&A 비상업' : /^KOGL-(\d)/.test(c) ? '공공누리 ' + c.slice(5) + '유형' : (o.license && o.license.label) || c; };
+  const SRCLIC = { emuseum: '공공누리', met: 'CC0(누구나 자유 이용)', aic: 'CC0(누구나 자유 이용)', cleveland: 'CC0(누구나 자유 이용)', vam: 'V&A 비상업 이용', khs: '출처 표시', seoulhm: '공공누리', gogung: '공공누리' };
+  let ALL = [], view = [], shown = 0, kind = '', src = '', cur = 0;
   const PAGE = 120;
   function match(o) {
     const q = $('q').value.trim().toLowerCase(), m = $('mu').value, l = $('li').value, c = code(o);
+    if (src && o.source !== src) return false;
     if (m && mus(o) !== m) return false;
-    if (l === 'ph' && !thumb(o)) return false;
     if (l === 'CC0' && c !== 'CC0') return false;
     if (l === 'KOGL' && !/^KOGL/.test(c)) return false;
-    if (l === 'none' && c) return false;
     if (kind && (o.kind || '') !== kind) return false;
     if (q && [o.title, o.title_alt, mus(o), o.museum_en, o.kind, o.material, o.classification, o.period, o.accession_no].join(' ').toLowerCase().indexOf(q) < 0) return false;
     return true;
   }
   function card(o, n) {
     const s = thumb(o);
-    return `<button type="button" class="card" data-n="${n}" data-cid="${esc(cid(o))}"><div class="ph">${s ? `<img loading="lazy" src="${esc(s)}" alt="${esc(o.title)}" onerror="this.outerHTML='<span class=no>사진 없음</span>'">` : '<span class="no">원문 링크만</span>'}</div><div class="bd">${o.kind ? `<span class="badge">${esc(o.kind)}</span>` : ''}<span class="nm">${esc(o.title)}</span><span class="mu">${esc(mus(o))}</span><span class="mt">${esc([o.accession_no, o.period].filter(Boolean).join(' · '))}</span></div></button>`;
+    return `<button type="button" class="card" data-n="${n}" data-cid="${esc(cid(o))}"><div class="ph"><img loading="lazy" src="${esc(s)}" alt="${esc(o.title)}" onerror="this.closest('.card').hidden=true"></div><div class="bd">${o.kind ? `<span class="badge">${esc(o.kind)}</span>` : ''}<span class="nm">${esc(o.title)}</span><span class="mu">${esc(mus(o))}</span><span class="mt">${esc([o.accession_no, o.period].filter(Boolean).join(' · '))}</span></div></button>`;
   }
   function render() {
     view = ALL.filter(match); shown = 0; $('grid').innerHTML = '';
@@ -48,13 +48,14 @@
     if (t || f) {
       im.hidden = false; im.alt = o.title; im.src = t || f;
       if (f && f !== t) { const hi = new Image(); hi.onload = () => { if (view[cur] === o) im.src = hi.src; }; hi.src = f; }
-      $('d-cap').textContent = ['1 / 1', licTxt(o), mus(o), SRC[o.source] || o.source].filter((v, i, a) => a.indexOf(v) === i).join(' · ');
+      $('d-cap').textContent = '';
     } else {
       im.removeAttribute('src'); im.hidden = true;
       $('d-cap').textContent = code(o) ? '원문에 사진이 없습니다.' : '이용조건이 원문에 없어 사진을 싣지 않았습니다. 원문 링크에서 보세요.';
     }
-    const L = o.license || {};
-    $('d-info').innerHTML = `${o.kind ? `<span class="badge">${esc(o.kind)}</span>` : ''}<h3>${esc(o.title)}</h3><div class="hj">${esc(o.title_alt || '')}</div><dl>${row('시대', o.period)}${row('재질', o.material)}${row('크기', o.dimensions)}${row('분류', o.classification)}${row('소장품번호', o.accession_no)}${row('소장', mus(o))}</dl>${o.description ? `<p class="ds">${esc(o.description)}</p>` : ''}<div class="src">출처: ${esc(SRC[o.source] || o.source)}${safe(o.url) ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">원문 보기</a>` : ''}<br>이용조건: ${L.url ? `<a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.label)}</a>` : esc(L.label || '원문 확인')}${o.rights_note ? '<br>' + esc(o.rights_note) : ''}</div>`;
+    const L = o.license || {}, lt = esc(licTxt(o));
+    const credit = [esc(mus(o)), esc(SRC[o.source] || o.source)].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ') + ' · ' + (L.url ? `<a href="${esc(L.url)}" target="_blank" rel="noopener">${lt}</a>` : lt) + (safe(o.url) ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">원문 보기</a>` : '');
+    $('d-info').innerHTML = `${o.kind ? `<span class="badge">${esc(o.kind)}</span>` : ''}<h3>${esc(o.title)}</h3><div class="hj">${esc(o.title_alt || '')}</div><dl>${row('시대', o.period)}${row('재질', o.material)}${row('크기', o.dimensions)}${row('분류', o.classification)}${row('소장품번호', o.accession_no)}${row('소장', mus(o))}</dl>${o.description ? `<p class="ds">${esc(o.description)}</p>` : ''}<div class="src">출처: ${credit}</div>`;
     $('d-pos').textContent = `${cur + 1} / ${view.length}`;
     if (!dlg.open) dlg.showModal();
   }
@@ -67,6 +68,7 @@
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   let tm; $('q').oninput = () => { clearTimeout(tm); tm = setTimeout(render, 200); };
   $('mu').onchange = render; $('li').onchange = render;
+  $('srcs').onclick = (e) => { const b = e.target.closest('.tile'); if (!b) return; src = src === b.dataset.s ? '' : b.dataset.s; [].forEach.call($('srcs').children, (t) => t.classList.toggle('on', t.dataset.s === src)); render(); };
   $('kinds').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; kind = b.dataset.k; [].forEach.call($('kinds').querySelectorAll('.chip'), (c) => c.classList.toggle('on', c === b)); render(); };
   function setup() {
     const m = {}, k = {};
@@ -76,7 +78,7 @@
     render();
   }
   fetch('data/museums/index.json', { cache: 'no-cache' }).then((r) => r.json()).then((ix) => {
-    $('srcs').innerHTML = ix.sources.map((s) => { const n = Object.keys(s.museums || {}).length; return `<div class="tile src"><div class="k">${esc(SRC[s.source] || s.name)}</div><div class="v">${s.count.toLocaleString()}<small>점</small></div><div class="s">${n > 1 ? '박물관 ' + n + '곳 · ' : ''}${esc(s.license || '')}</div></div>`; }).join('');
+    $('srcs').innerHTML = `<button type="button" class="tile src on" data-s=""><div class="k">전체</div><div class="v">${ix.count.toLocaleString()}<small>점</small></div><div class="s">출처 ${ix.sources.length}곳</div></button>` + ix.sources.filter((s) => s.count).map((s) => { const n = Object.keys(s.museums || {}).length; return `<button type="button" class="tile src" data-s="${esc(s.source)}"><div class="k">${esc(SRC[s.source] || s.name)}</div><div class="v">${s.count.toLocaleString()}<small>점</small></div><div class="s">${n > 1 ? '박물관 ' + n + '곳 · ' : ''}${esc(SRCLIC[s.source] || '')}</div></button>`; }).join('');
     return Promise.all(ix.sources.map((s) => fetch('data/museums/' + s.file, { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ items: [] }))));
   }).then((ds) => {
     const seen = {};
