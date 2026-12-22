@@ -41,3 +41,8 @@ GitHub Actions: `.github/workflows/collect-museums.yml` — 매달 말일(한국
 ## 목가구 거르는 규칙 (`collect/terms.py`)
 - 국내: 외국 유물·모형·그림·문서 제외 → 재질이 나무·대나무·칠·나전·화각 → 분류가 가구·소반·문방구면 넣고, 아니면 이름에 세부 명칭이 있을 때만
 - 해외: 한국 자료 중 유형이 조각·금속·도자·회화 등이 아니고, 재질에 wood·lacquer·mother-of-pearl·ox horn·bamboo 등이 있고, 유형·제목에 chest·box·table·tray 등이 있을 때
+
+## 사진 없는 기물은 싣지 않음 (2026-12-22)
+- `common.photo_only`: 이용조건(공공누리·CC0·V&A) 표시가 없거나 사진이 없는 기물은 저장할 때 뺀다. 자동 수집 때도 같다.
+- 해외(메트·V&A·클리블랜드·시카고) 사진은 원래 주소로 띄우면 막히는 곳이 있어 mokgagu-photos `photos/open`, `thumbs/open` 사본만 쓴다. 새 기물은 mokgagu-photos의 `tools/open_todo.json`에 넣고 `open-fetch` 워크플로우로 받은 뒤 `python -m collect.photos`.
+- e뮤지엄 새 사진은 mokgagu-photos `emu-fetch`(러너 4대)로 받고 `python -m collect.photos`.

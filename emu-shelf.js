@@ -38,7 +38,7 @@
     const x = view[cur], im = $('d-img'), ph = pid(x);
     if (ph) { im.src = 'thumbs/emu/' + ph + '.jpg'; const hi = new Image(); hi.onload = () => { if (view[cur] === x) im.src = hi.src; }; hi.src = phSrc(x); im.alt = x.name; im.hidden = false; }
     else { im.removeAttribute('src'); im.hidden = true; }
-    $('d-cap').textContent = ph ? `1 / 1 · 공공누리 제${typ(x)}유형(${KOGL[typ(x)]}) · ${org.n} · e뮤지엄` : '사진이 아직 없습니다. e뮤지엄에서 소장번호로 찾아 보세요.';
+    $('d-cap').textContent = ph ? '' : '사진이 아직 없습니다. e뮤지엄에서 소장번호로 찾아 보세요.';
     $('p-prev').hidden = $('p-next').hidden = true;
   }
   function open_(n) {
@@ -46,7 +46,7 @@
     dlg.dataset.cid = 'emuseum/' + pid(x);
     $('d-strip').innerHTML = '';
     showPic();
-    $('d-info').innerHTML = `<span class="badge">${esc(E.kinds[x.kind])}</span><h3>${esc(x.name)}</h3><div class="hj"></div><dl>${era(x) ? `<dt>시대</dt><dd>${esc(era(x))}</dd>` : ''}${inf(x)[1] ? `<dt>재질</dt><dd>${esc(inf(x)[1])}</dd>` : ''}${inf(x)[2] ? `<dt>크기</dt><dd>${esc(inf(x)[2])}</dd>` : ''}<dt>분류</dt><dd>${esc(E.kinds[x.kind])}</dd><dt>소장품번호</dt><dd>${esc(x.pre)} ${x.no}</dd><dt>소장</dt><dd>${esc(org.n)}</dd></dl>`;
+    $('d-info').innerHTML = `<span class="badge">${esc(E.kinds[x.kind])}</span><h3>${esc(x.name)}</h3><div class="hj"></div><dl>${era(x) ? `<dt>시대</dt><dd>${esc(era(x))}</dd>` : ''}${inf(x)[1] ? `<dt>재질</dt><dd>${esc(inf(x)[1])}</dd>` : ''}${inf(x)[2] ? `<dt>크기</dt><dd>${esc(inf(x)[2])}</dd>` : ''}<dt>분류</dt><dd>${esc(E.kinds[x.kind])}</dd><dt>소장품번호</dt><dd>${esc(x.pre)} ${x.no}</dd><dt>소장</dt><dd>${esc(org.n)}</dd></dl><p class="emu-src" style="margin:12px 0 0;padding:8px 12px;background:#f6f4ef;border-radius:10px;font-size:13px;line-height:1.6;color:#444">출처: ${esc(org.n)} · e뮤지엄 · <a href="https://www.kogl.or.kr/info/licenseType${typ(x)}.do" target="_blank" rel="noopener" style="color:#1e4fd8">공공누리 ${typ(x)}유형</a>${pid(x) ? ` · <a href="${link(x)}" target="_blank" rel="noopener" style="color:#1e4fd8">원문 보기</a>` : ''}</p>`;
     $('d-pos').textContent = `${cur + 1} / ${view.length}`;
     if (!dlg.open) dlg.showModal();
   }

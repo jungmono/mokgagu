@@ -123,11 +123,53 @@ def _lean(x):
     return {k: v for k, v in x.items() if k in REQUIRED or v}
 
 
+PHOTOS = 'https://jungmono.github.io/mokgagu-photos/'
+OPEN_HOSTED = ('met', 'vam', 'cleveland', 'aic')   # 해외 사진은 바로 링크가 막히는 곳이 있어 mokgagu-photos 에 받아 둔 사본만 쓴다
+_tree = {}
+
+
+def photos_repo_ids(folder):
+    """mokgagu-photos 저장소 thumbs/<folder> 에 있는 사진 이름(확장자 뺌) 목록."""
+    if folder not in _tree:
+        _tree[folder] = set()
+        try:
+            s = session(); api = 'https://api.github.com/repos/jungmono/mokgagu-photos'
+            sha = next(x['sha'] for x in get(s, api + '/contents/thumbs').json() if x['name'] == folder)
+            _tree[folder] = {x['path'][:-4] for x in get(s, f'{api}/git/trees/{sha}').json()['tree'] if x['path'].endswith('.jpg')}
+        except Exception:  # noqa: BLE001
+            pass
+    return _tree[folder]
+
+
+def open_key(src, object_id):
+    return src + '-' + re.sub(r'[^\w.-]+', '-', str(object_id))
+
+
+def photo_only(src, items):
+    """사진을 실을 수 있는 기물만 남긴다(2026-12-22 MONO 결정: 사진 없는 기물은 싣지 않음).
+    이용조건(공공누리·CC0 등) 표시가 없거나 사진이 없으면 뺀다. 해외 소스는 mokgagu-photos 사본으로 주소를 바꾸고 사본이 없으면 뺀다."""
+    out = []
+    hosted = photos_repo_ids('open') if src in OPEN_HOSTED else None
+    for x in items:
+        if not (x.get('license') or {}).get('code') or not x.get('image'):
+            continue
+        if hosted is not None:
+            k = open_key(src, x['object_id'])
+            if k not in hosted:
+                continue
+            x = dict(x, image=PHOTOS + 'thumbs/open/' + k + '.jpg', image_full=PHOTOS + 'photos/open/' + k + '.jpg')
+        out.append(x)
+    return out
+
+
 def write_source(src, items, meta):
-    """data/museums/<src>.json 저장. 받기에 실패해 0점이면 이전 파일을 지우지 않는다."""
+    """data/museums/<src>.json 저장. 사진을 실을 수 있는 기물만(photo_only). 받기에 실패해 0점이면 이전 파일을 지우지 않는다."""
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, src + '.json')
-    if not items and os.path.exists(p):
+    n0 = len(items); items = photo_only(src, items)
+    if n0 != len(items):
+        print(f'[{src}] 사진 없음·이용조건 없음 {n0 - len(items)}점 뺌')
+    if not n0 and os.path.exists(p):
         print(f'[{src}] 0점 — 이전 파일 유지')
         return False
     items = sorted((_lean(x) for x in dedupe(items)), key=lambda x: (x['museum'], x.get('kind', ''), x['title'], x['uid']))
@@ -144,6 +186,8 @@ def build_index():
         if not f.endswith('.json') or f in ('index.json', 'all.json'):
             continue
         d = json.load(open(os.path.join(OUT, f), encoding='utf8'))
+        if not d['items']:
+            continue  # 사진 실을 기물이 없는 소스는 목록에서 뺌
         museums = {}
         for it in d['items']:
             museums[it['museum']] = museums.get(it['museum'], 0) + 1
