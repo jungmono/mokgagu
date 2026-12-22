@@ -17,7 +17,7 @@
   function S() {
     const s = R().state(), cur = s.items[s.sel]; s.bare = s.items.filter(o => !o.home && !faceOf(o));
     if (!shapes) s.items = s.items.filter(o => o.home || faceOf(o));
-    s.sel = cur ? s.items.indexOf(cur) : -1; return s;
+    s.up = o => R().base(o, p => s.items.includes(p)); s.sel = cur ? s.items.indexOf(cur) : -1; return s;
   }
 
   /* ───── 결(텍스처) ───── */
@@ -210,7 +210,7 @@
     s.items.forEach(o => {
       const k = [o.n, o.w, o.d, o.h, o.kind || ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
       if (!e || e.k !== k) { if (e) { drop(e.g); e.tag.remove(); } e = { k, g: build(o), tag: document.createElement('span') }; e.g.userData.id = o.id; scene.add(e.g); tags.appendChild(e.tag); objs.set(o.id, e); }
-      e.o = o; e.g.position.set(o.cx * U, 0, o.cy * U); e.g.rotation.y = -o.r * Math.PI / 180;
+      e.o = o; e.g.position.set(o.cx * U, s.up(o) * U, o.cy * U); e.g.rotation.y = -o.r * Math.PI / 180;
     });
     objs.forEach((e, id) => { if (!seen.has(id)) { drop(e.g); e.tag.remove(); objs.delete(id); } });
     buildPerson(s); placeMan(s); if (person) person.position.set(man.x * U, 0, man.y * U);
@@ -218,15 +218,15 @@
   }
   let manTag;
   function paintTags(s) {
-    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().overlap(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); });
+    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); });
     manTag.textContent = (s.sit ? '앉은 ' : '') + (s.who === 'w' ? '여인 ' : '선비 ') + s.man + 'cm'; manTag.className = 'r3t mn' + (manSel ? ' on' : '');
   }
   function paintBar(s) {
     const o = s.items[s.sel], b = bar.querySelector('.r3s');
     const h = bar.querySelector('.r3h'); h.hidden = !s.bare.length;
     if (s.bare.length) { h.querySelector('span').textContent = shapes ? '사진이 없는 기물은 치수대로 빚은 모양입니다.' : '앞면 사진이 없어 3D에서 뺀 기물: ' + s.bare.map(q => q.n).join(', ') + ' (평면도에는 그대로 있습니다)'; h.querySelector('button').textContent = shapes ? '사진 없는 기물 빼기' : '모양으로 보기'; }
-    b.hidden = !o && !manSel; b.querySelectorAll('button').forEach(x => { x.hidden = !o; });
-    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = o ? '↻를 끌면 돌아가고, 같은 곳을 다시 누르면 겹친 다음 기물이 잡힙니다' : '누른 채 끌면 옮겨집니다';
+    b.hidden = !o && !manSel; const on = o && R().par(o); b.querySelectorAll('button').forEach(x => { x.hidden = !o || x.dataset.a === 'down' && !on; });
+    b.querySelector('b').textContent = o ? o.n : '사람'; b.querySelector('span').textContent = on ? on.n + ' 위에 올려 두었습니다' : o ? '끌면 옮기기 · 다시 누르면 겹친 다음 기물' : '누른 채 끌면 옮겨집니다';
     bar.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
   }
 
@@ -254,10 +254,10 @@
     if (person) person.rotation.y = Math.atan2(cam.position.x - person.position.x, cam.position.z - person.position.z);
     ren.render(scene, cam);
     const s = S(), sel = s.items[s.sel];
-    objs.forEach(e => put(e.tag, e.g.position.x, ((e.o.kind === 'tv' ? 60 + e.o.w * .45 : e.o.h || 40) + 3) * U, e.g.position.z, e.o === sel || names && !e.o.home));
+    objs.forEach(e => put(e.tag, e.g.position.x, ((e.o.kind === 'tv' ? 60 + e.o.w * .45 : e.o.h || 40) + 3) * U + e.g.position.y, e.g.position.z, e.o === sel || names && !e.o.home));
     if (person) put(manTag, person.position.x, (window.MOKGAGU_PERSON.top(s.man, s.who, s.sit) + 4) * U, person.position.z, !walkIn && (names || manSel));
     spread();
-    paintKnob(sel);
+    paintKnob(sel, sel ? s.up(sel) * U : 0);
     if (more) ask();
   }
 
@@ -268,7 +268,7 @@
     else if (v === 'near') {
       const o = s.items[s.sel] || s.items.filter(q => !q.home).pop(); if (!o) return go('all', now);
       if (person && !man.own) { man = null; placeMan(s); person.position.set(man.x * U, 0, man.y * U); }
-      f = 45; const a = -o.r * Math.PI / 180, h = (o.h || 40) * U, vf = f * Math.PI / 360, need = Math.max(Math.max(h, 1.9) * .6 / Math.tan(vf), (o.w * U * .5 + .75) / (Math.tan(vf) * asp)) + o.d * U / 2, t = a + .32;
+      f = 45; const a = -o.r * Math.PI / 180, h = ((o.h || 40) + s.up(o)) * U, vf = f * Math.PI / 360, need = Math.max(Math.max(h, 1.9) * .6 / Math.tan(vf), (o.w * U * .5 + .75) / (Math.tan(vf) * asp)) + o.d * U / 2, t = a + .32;
       c.set(o.cx * U, Math.max(h, 1.9) * .5, o.cy * U); p.set(c.x + Math.sin(t) * need, 1.35, c.z + Math.cos(t) * need);
     } else {
       const dir = v === 'top' ? new T.Vector3(0, 1, .02) : new T.Vector3(asp < 1 ? .3 : .55, asp < 1 ? .95 : .75, 1); dir.normalize();
@@ -299,26 +299,38 @@
     all.slice(1).forEach(id => { if (at(id) && [...near].some(k => at(k) && size(id) < size(k) && R().overlap(at(id), at(k)))) near.add(id); });
     const ids = [...near].sort((p, q) => size(p) - size(q)); return { ids: ids.concat(all.filter(id => !near.has(id))), near: ids.length };
   }
-  function tagAt(e) {   /* 누른 자리의 이름표. 이름표 위에서 끌면 방이 그대로 돌아가도록 이름표는 손길을 가로채지 않는다 */
-    const on = t => { if (t.hidden || t.classList.contains('on')) return false; const b = t.getBoundingClientRect(); return e.clientX > b.left - 3 && e.clientX < b.right + 3 && e.clientY > b.top - 5 && e.clientY < b.bottom + 5; };
+  function tagAt(e, own) {   /* 누른 자리의 이름표. 이름표 위에서 끌면 방이 그대로 돌아가도록 이름표는 손길을 가로채지 않는다 */
+    const on = t => { if (t.hidden || t.classList.contains('on') !== !!own) return false; const b = t.getBoundingClientRect(); return e.clientX > b.left - 3 && e.clientX < b.right + 3 && e.clientY > b.top - 5 && e.clientY < b.bottom + 5; };
     const x = [...objs.values()].find(q => on(q.tag)); return x ? x.o.id : on(manTag) ? 'man' : null;
   }
-  const ground = e => { ray.setFromCamera(ndc(e), cam); return ray.ray.intersectPlane(floorPlane, new T.Vector3()); };
+  const ground = (p, up) => { floorPlane.constant = -(up || 0); ray.setFromCamera(p, cam); return ray.ray.intersectPlane(floorPlane, new T.Vector3()); };
+  /* 끄는 기물의 밑면 가운데가 갈 곳. 올릴 수 있는 기물을 가리키면 그 윗면, 아니면 바닥 */
+  function landing(p, o, s) {
+    if (o) {
+      const list = s.items.filter(q => R().can(o, q) && !R().above(q, o)).map(q => objs.get(q.id).g); ray.setFromCamera(p, cam);
+      for (const h of ray.intersectObjects(list, true)) {
+        if (!h.object.isMesh) continue; let m = h.object; while (m.userData.id === undefined) m = m.parent; const t = objs.get(m.userData.id).o, q = ground(p, (s.up(t) + R().topOf(t)) * U);
+        return { x: (q ? q.x : h.point.x) / U, y: (q ? q.z : h.point.z) / U, on: t.id };
+      }
+    }
+    const q = ground(p); return q && { x: q.x / U, y: q.z / U, on: 0 };
+  }
   function down(e) {
     if (e.target.closest('.r3k')) return;
     if (press) { press.many = true; return; }
-    tween = null; const c = hits(e), s = S(), sel = s.items[s.sel], cur = manSel ? 'man' : sel ? sel.id : null, k = c.ids.indexOf(cur), mine = k >= 0 && k < c.near;
+    tween = null; const c = hits(e), s = S(), sel = s.items[s.sel], cur = manSel ? 'man' : sel ? sel.id : null, k = c.ids.indexOf(cur), held = cur !== null && tagAt(e, true) === cur, mine = held || k >= 0 && k < c.near;   /* 고른 기물은 이름표를 잡고 끌어도 된다 */
     /* 이미 고른 것을 다시 누르면 그 자리의 다음 기물로 넘어간다 */
-    const tag = tagAt(e), id = tag !== null ? tag : c.ids.length ? c.ids[k >= 0 ? (k + 1) % c.ids.length : 0] : null; press = { x: e.clientX, y: e.clientY, id, cur, p: e.pointerId };
-    const q = mine && ground(e);
-    if (q) { const at = cur === 'man' ? { x: man.x, y: man.y } : { x: sel.cx, y: sel.cy }; press.drag = { dx: at.x - q.x / U, dy: at.y - q.z / U }; ctl.enabled = false; cv.setPointerCapture(e.pointerId); }
+    const tag = tagAt(e), id = tag !== null ? tag : held && k < 0 ? cur : c.ids.length ? c.ids[k >= 0 ? (k + 1) % c.ids.length : 0] : null; press = { x: e.clientX, y: e.clientY, id, cur, p: e.pointerId };
+    if (mine) {   /* 손끝과 밑면 가운데의 화면 거리를 지키며 끈다 */
+      const b = cur === 'man' ? new T.Vector3(man.x * U, 0, man.y * U) : new T.Vector3(sel.cx * U, s.up(sel) * U, sel.cy * U); b.project(cam); const n = ndc(e); press.drag = { x: b.x - n.x, y: b.y - n.y }; ctl.enabled = false; cv.setPointerCapture(e.pointerId); }
   }
   function moved() { if (view) { view = ''; paintBar(S()); } }   /* 손으로 돌리거나 확대하면 보기 단추의 눌림을 푼다 */
   function moveP(e) {
     if (!press || e.pointerId !== press.p) return; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.far = true; if (!press.drag) moved(); }
-    if (!press.drag || !press.far) return; const q = ground(e); if (!q) return; const x = q.x / U + press.drag.dx, y = q.z / U + press.drag.dy, s = S();
+    if (!press.drag || !press.far) return; const s = S(), n = ndc(e); n.x += press.drag.x; n.y += press.drag.y;
+    const q = landing(n, press.cur === 'man' ? null : s.items.find(o => o.id === press.cur), s); if (!q) return; const x = q.x, y = q.y;
     if (press.cur === 'man') { man = { x: Math.max(25, Math.min(s.W.w - 25, x)), y: Math.max(20, Math.min(s.W.d - 20, y)), own: 1 }; person.position.set(man.x * U, 0, man.y * U); ask(); }
-    else R().move(press.cur, x, y);
+    else R().move(press.cur, x, y, q.on);
   }
   function upP(e) {
     if (!press || e.pointerId !== press.p) return; const p = press; press = null; ctl.enabled = true;
@@ -330,15 +342,18 @@
   /* ───── 돌리기 손잡이: 고른 기물의 앞 바닥에 뜬다. 잡고 끌면 앞면이 손끝을 따라 돈다 ───── */
   let knob, ring, turning = null;
   const reach = o => Math.hypot(o.w, o.d) / 2 + 16;
-  function paintKnob(sel) {
+  function paintKnob(sel, up) {
     ring.visible = !!sel; if (!sel) { knob.hidden = true; return; }
     const q = reach(sel), a = sel.r * Math.PI / 180, x = sel.cx - Math.sin(a) * q, y = sel.cy + Math.cos(a) * q;
-    ring.position.set(sel.cx * U, .006, sel.cy * U); ring.scale.set(q * U, 1, q * U);
-    v3.set(x * U, .01, y * U).project(cam); knob.hidden = v3.z >= 1; if (knob.hidden) return;
-    const W = cv.clientWidth, H = cv.clientHeight, m = 26, px = Math.max(m, Math.min(W - m, (v3.x + 1) / 2 * W)), py = Math.max(m, Math.min(H - m, (1 - v3.y) / 2 * H));   /* 화면 밖이면 가장자리에 */
+    ring.position.set(sel.cx * U, up + .006, sel.cy * U); ring.scale.set(q * U, 1, q * U);
+    v3.set(x * U, up + .01, y * U).project(cam); knob.hidden = v3.z >= 1; if (knob.hidden) return;
+    const W = cv.clientWidth, H = cv.clientHeight, m = 26; let kx = (v3.x + 1) / 2 * W, ky = (1 - v3.y) / 2 * H;
+    /* 작은 기물이 손잡이에 가려 못 잡히는 일이 없도록 화면에서 늘 이만큼은 떨어뜨린다 */
+    v3.set(sel.cx * U, up + (sel.h || 40) * U / 2, sel.cy * U).project(cam); const ox = (v3.x + 1) / 2 * W, oy = (1 - v3.y) / 2 * H, len = Math.hypot(kx - ox, ky - oy) || 1, far = Math.max(1, 64 / len); kx = ox + (kx - ox) * far; ky = oy + (ky - oy) * far;
+    const px = Math.max(m, Math.min(W - m, kx)), py = Math.max(m, Math.min(H - m, ky));   /* 화면 밖이면 가장자리에 */
     knob.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) translate(-50%,-50%)'; knob.dataset.deg = turning ? sel.r + '°' : '';
   }
-  function aim(e, o) { const q = ground(e); return q ? Math.atan2(-(q.x / U - o.cx), q.z / U - o.cy) * 180 / Math.PI : null; }
+  function aim(e, o) { const q = ground(ndc(e), S().up(o) * U); return q ? Math.atan2(-(q.x / U - o.cx), q.z / U - o.cy) * 180 / Math.PI : null; }
   function knobDown(e) {
     e.preventDefault(); e.stopPropagation(); if (turning) return; const s = S(), o = s.items[s.sel]; if (!o) return; const a = aim(e, o); if (a === null) return;
     tween = null; turning = { id: o.id, p: e.pointerId, off: o.r - a }; knob.setPointerCapture(e.pointerId); ask();
@@ -362,7 +377,7 @@
   function setup(el) {
     host = el; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); host.classList.add('r3');
     host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
-      '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="del">빼기</button></div>' +
+      '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="down">내리기</button><button data-a="del">빼기</button></div>' +
       '<button data-v="all">방 전체</button><button data-v="eye">눈높이</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
     cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
@@ -377,7 +392,7 @@
       const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) return go(b.dataset.v); const a = b.dataset.a;
       if (a === 'names') { names = !names; b.setAttribute('aria-pressed', names); ask(); } else if (a === 'full') full(!host.classList.contains('full'));
       else if (a === 'shapes') { shapes = !shapes; try { localStorage.setItem('mokgagu_room_shapes', shapes ? '1' : '0'); } catch (x) {} sync(); }
-      else if (a === 'del') R().remove(); else R().turn(a === 'r' ? 15 : -15);
+      else if (a === 'del') R().remove(); else if (a === 'down') R().down(); else R().turn(a === 'r' ? 15 : -15);
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('full')) full(false); });
     let was = 0;
