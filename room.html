@@ -30,6 +30,9 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 #g5plan svg{overflow:hidden}#g5out img{max-width:100%;border:1px solid #ddd;border-radius:10px;margin-top:10px}
 .msg{border:1.5px solid #111;background:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .msg a{color:#111;font-weight:700}.msg[hidden]{display:none}
+.seg{display:inline-flex;border:1.5px solid #111;border-radius:10px;overflow:hidden;margin-left:auto}.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:#fff;color:#111;padding:8px 14px;min-height:44px;cursor:pointer}.seg button[aria-pressed=true]{background:#111;color:#fff}.seg button:disabled{color:#aaa;cursor:default}
+.exs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}.exs button{font:inherit;font-size:14px;font-weight:700;border:1px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}
+[hidden]{display:none!important}
 .eopt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:15px}
 .eopt input{font:inherit;font-size:16px;width:80px;padding:6px 8px;border:1.5px solid #ccc;border-radius:8px}
 .eopt select{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid #ccc;border-radius:8px;background:#fff}
@@ -46,9 +49,12 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="step"><span class="no">2</span><b>기물 넣기</b></div>
 <div class="ctl g5in"><input id="g5n" placeholder="이름 (예: 반닫이)"><input id="g5w" type="number" inputmode="decimal" placeholder="가로 cm"><input id="g5d" type="number" inputmode="decimal" placeholder="세로(깊이) cm"><input id="g5h" type="number" inputmode="decimal" placeholder="높이 cm"><button class="rbtn big" id="g5add">넣기</button></div>
 <div class="note" id="g5link" hidden></div>
-<div class="step" id="g5s3"><span class="no">3</span><b>끌어서 놓기</b> <small style="color:#888;font-weight:400">기물을 누르면 손잡이로 돌리기 · − 빼기</small></div>
+<div class="step" id="g5s3"><span class="no">3</span><b>끌어서 놓기</b> <small style="color:#888;font-weight:400">기물을 누르면 손잡이로 돌리기 · − 빼기</small><span class="seg"><button type="button" id="g5v2" aria-pressed="true">평면도</button><button type="button" id="g5v3" aria-pressed="false">3D로 보기</button></span></div>
 <div class="msg" id="g5msg" hidden></div>
 <div class="sheet" id="g5plan" style="touch-action:none"></div>
+<div id="g5three" hidden></div>
+<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람을 한 번 누른 뒤 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 평면도에도 그대로 남습니다.</div>
+<div class="exs" id="g5ex" hidden><span>앞면 사진이 있는 기물 넣어 보기</span></div>
 <div class="selbar" id="g5sel"></div>
 <div class="step"><span class="no">4</span><b>벽에 세워 보기</b> <small style="color:#888;font-weight:400">빨간 선 벽 앞에 놓인 기물을 높이까지 봅니다</small></div>
 <div class="pick" id="g5wall"></div>
@@ -67,7 +73,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const PRE=[{n:'24평 거실',w:340,d:460,t:'living'},{n:'33평 거실',w:410,d:560,t:'living'},{n:'44평 거실',w:480,d:650,t:'living'},{n:'안방(보통)',w:340,d:380,t:'bed'},{n:'작은방(보통)',w:280,d:300,t:'small'}];
 const HOME={sofa:{n:'3인용 소파',kind:'sofa',w:210,d:90,h:85},tv:{n:'TV·거실장',kind:'tv',w:180,d:45,h:50},bed:{n:'퀸 침대',kind:'bed',w:150,d:200,h:45},bed1:{n:'슈퍼싱글 침대',kind:'bed',w:110,d:200,h:45}};
 const KEY='mokgagu_room_v1';
-let R={w:410,d:560}, rt='living', bg=null, items=[], sel=-1, uid=0, K=1, act=null, calPts=[], wall='', shared=false;
+let R={w:410,d:560}, rt='living', bg=null, items=[], sel=-1, uid=0, K=1, act=null, calPts=[], wall='', shared=false, on3=false;
 const plan=$('g5plan');
 plan.innerHTML='<svg id="g5svg" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR" style="width:100%;height:auto;max-height:70vh;display:block;touch-action:none"><g id="g5bg"></g><g id="g5lay"></g></svg>';
 const sv=$('g5svg'), rad=a=>a*Math.PI/180;
@@ -135,8 +141,8 @@ function draw(){
   if(bg&&!bg.cmpp){sv.setAttribute('viewBox',[0,0,bg.img.width,bg.img.height].join(' '));
     $('g5bg').innerHTML=`<image href="${bg.url}" x="0" y="0" width="${bg.img.width}" height="${bg.img.height}"/>`;
     const r=bg.img.width/120;$('g5lay').innerHTML=calPts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#d12b2b"/>`).join('')+(calPts.length===2?`<line x1="${calPts[0].x}" y1="${calPts[0].y}" x2="${calPts[1].x}" y2="${calPts[1].y}" stroke="#d12b2b" stroke-width="${r*.6}"/>`:'');
-    sv.style.cursor='crosshair';$('g5elev').innerHTML='';$('g5enote').textContent='평면도 축척을 맞추면 벽 그림이 나옵니다.';return;}
-  sv.style.cursor='';sv.setAttribute('viewBox',vb.join(' '));
+    sv.style.cursor='crosshair';if(on3)to3(false);$('g5v3').disabled=true;$('g5elev').innerHTML='';$('g5enote').textContent='평면도 축척을 맞추면 벽 그림이 나옵니다.';return;}
+  $('g5v3').disabled=false;sv.style.cursor='';sv.setAttribute('viewBox',vb.join(' '));
   let b='';
   if(bg) b+=`<image href="${bg.url}" x="0" y="0" width="${W.w}" height="${W.d}" opacity=".85"/>`;
   else { for(let v=0;v<=W.w;v+=50) b+=`<line x1="${v}" y1="0" x2="${v}" y2="${W.d}" stroke="${v%100?'#f0ede7':'#e4e0d7'}" stroke-width="${K}"/>`;
@@ -161,6 +167,7 @@ function near(o){const W=world(),c=corners(o),xs=c.map(v=>v[0]),ys=c.map(v=>v[1]
 function curWall(){if(wall)return wall;const o=items[sel]&&!items[sel].home?items[sel]:items.filter(x=>!x.home).pop();
   if(!o)return 'top';const n=near(o);return WALLS.map(w=>w[0]).sort((a,b)=>n[a][0]-n[b][0])[0];}
 function elev(){
+  if(window.MOKGAGU_3D)window.MOKGAGU_3D.sync();
   const host=$('g5elev'),W=world(),wl=curWall(),len=(wl==='top'||wl==='bottom')?W.w:W.d;
   document.querySelectorAll('#g5wall button').forEach(b=>b.classList.toggle('on',b.dataset.w===wl));
   const ceil=Math.max(200,Math.min(400,+$('g5ceil').value||230)),man=Math.max(100,Math.min(200,+$('g5man').value||170));
@@ -252,6 +259,27 @@ $('g5qr').onclick=()=>{if(bg){$('g5out').innerHTML='<p class="note">평면도 �
   try{new QRCode($('g5qrc'),{text:url,width:150,height:150,colorDark:'#111',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.L});}catch(e){$('g5qrc').innerHTML='<small class="note">기물이 많아 QR로는 담지 못했습니다.<br>링크 복사를 써 주세요.</small>';}};
 $('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 지우고 처음 방으로 돌아갈까요?'))return;try{localStorage.removeItem(KEY);}catch(e){}
   R={w:410,d:560};rt='living';bg=null;shared=false;items=[];sel=-1;wall='';pend=[];$('g5msg').hidden=true;$('g5out').innerHTML='';$('g5cal').hidden=true;homeSet();roomOn();draw();};
+
+/* ───── 3D로 보기: 누를 때만 three.js를 불러오고, 배치는 여기 것을 그대로 쓴다(room3d.js) ───── */
+window.MOKGAGU_ROOM={
+  state(){return {W:world(),photo:bg&&bg.cmpp?bg.url:'',items,sel,ceil:Math.max(200,Math.min(400,+$('g5ceil').value||230)),man:Math.max(100,Math.min(200,+$('g5man').value||170)),who:$('g5who').value[0],sit:$('g5who').value[1]==='1'};},
+  overlap,
+  select(id){const i=items.findIndex(o=>o.id===id);if(i>=0&&!items[i].home)wall='';sel=i;draw();},
+  move(id,x,y){const o=items.find(q=>q.id===id);if(!o)return;o.moved=1;o.cx=x;o.cy=y;clamp(o);draw();},
+  turn(a){const o=items[sel];if(!o)return;o.moved=1;o.r=((o.r+a)%360+360)%360;clamp(o);draw();keep();},
+  spin(id,a){const o=items.find(q=>q.id===id);if(!o)return;o.moved=1;o.r=a;clamp(o);draw();},
+  remove(){if(!items[sel])return;items.splice(sel,1);sel=-1;draw();keep();},
+  done(){keep();}};
+const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(src));};document.head.appendChild(s);});
+let ready3=null;
+function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').setAttribute('aria-pressed',on);
+  $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5ex').hidden=!on;
+  if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
+  if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
+  ready3=ready3||load('faces/faces.js?v=20261222').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261222b')).then(()=>{
+    window.MOKGAGU_FACES.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.n+' '+f.w+'×'+f.d+'×'+f.h;b.onclick=()=>{putItem(f.n,f.w,f.d,f.h);draw();keep();};$('g5ex').appendChild(b);});});
+  ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
+$('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
 
 /* ───── 처음 열 때: 받은 배치(?L) → 이 기기 배치 → 사진 창에서 넘어온 기물(?n&w&d&h) ───── */
 (function(){let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}
