@@ -38,7 +38,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest('#cs-save')) {
-      var a = cur().map(function (x) { return { k: x.k, n: x.n, u: x.u }; }); if (a.length < 2) return;
+      var a = cur().map(function (x) { return { k: x.k, n: x.n, u: /^data:/.test(x.u || '') ? '' : x.u }; });   /* 소장품의 작은 사진(data 주소)은 시트 칸에 다 안 들어가 잘린다 — 비우고, 비교하기 화면이 다시 채운다 (2026-12-22) */ if (a.length < 2) return;
       var rec = { id: hid(a), name: a.map(function (x) { return x.n; }).join(' · '), items: a, time: new Date().toISOString(), who: ls('mokgagu_cm_who', '') };
       var bt = t.closest('#cs-save'); bt.disabled = true;
       if (fam()) post({ action: 'cmpsave', id: rec.id, who: rec.who, name: rec.name, items: a }).then(function (j) {
