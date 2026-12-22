@@ -360,10 +360,10 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   /* 주소가 collection.html#open=소장품id 이면 그 소장품 창을 바로 연다(반닫이 지도에서 새 창으로 올 때) */
   var hashDone = false;
   function openFromHash() {
-    if (hashDone) return; var m = location.hash.match(/^#open=(.+)$/); if (!m) return; hashDone = true;
+    if (hashDone) return; var m = location.hash.match(/^#open=(.+)$/); if (!m) return;
     var id = decodeURIComponent(m[1]), at = shown.findIndex(function (x) { return String(x.id) === id; });
-    if (at < 0 && typeof stf !== 'undefined') { stf = '전체'; render(); at = shown.findIndex(function (x) { return String(x.id) === id; }); }
-    if (at >= 0) openView(at);
+    if (at < 0 && items.some(function (x) { return String(x.id) === id; })) { stf = '전체'; q = ''; render(); at = shown.findIndex(function (x) { return String(x.id) === id; }); }
+    if (at >= 0) { hashDone = true; openView(at); }   /* 못 찾으면(아직 목록에 없음) 시트에서 새 목록을 받은 뒤 다시 찾는다 */
   }
   window.MOKGAGU_COLOPEN = function (id) { hashDone = false; location.hash = 'open=' + encodeURIComponent(id); openFromHash(); };
   function start() {
@@ -373,6 +373,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       idb.all('local').catch(function () { return []; }).then(function (loc) {
         if (items.length) return;
         items = cached.concat((loc || []).map(function (x) { x.pending = 1; return x; })); shownKey = JSON.stringify(items); render();
+        openFromHash();   /* 다른 화면(검색의 「내 소장품」·좋아요·비교·지도)에서 누른 소장품은 시트를 기다리지 않고 바로 연다 (2026-12-22) */
       });
     } else app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">소장품을 불러오는 중…</p>';
     Promise.all([load(), idb.all('local').catch(function () { return []; })]).then(function (r) {
@@ -381,7 +382,8 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       else ls.set('mokgagu_col_cache', JSON.stringify(server));
       if (mode === 'local') note = '아직 구글 시트 스크립트를 새로 배포하지 않아, 넣은 소장품이 <b>이 기기에만</b> 저장돼요. 배포하고 나면 다음에 열 때 자동으로 시트로 올라가 모든 기기에서 보여요.';
       items = server.concat(loc.map(function (x) { x.pending = 1; return x; }));
-      if (JSON.stringify(items) !== shownKey || note) { var y = window.scrollY; render(); if (shownKey) window.scrollTo(0, y); }
+      if (JSON.stringify(items) !== shownKey || note) { var y = window.scrollY, openId = $('vw').open && shown[vi] ? String(shown[vi].id) : null; render(); if (shownKey) window.scrollTo(0, y);
+        if (openId) { var nv = shown.findIndex(function (x) { return String(x.id) === openId; }); if (nv >= 0) vi = nv; } }   /* 이미 연 사진 창은 새 목록에서도 같은 기물을 가리키게 */
       if (mode === 'server' && loc.length) syncLocal(loc);
       openFromHash();
       if (mode === 'server') { clearTimeout(prefetchFull.t); prefetchFull.t = setTimeout(prefetchFull, 2500); }
