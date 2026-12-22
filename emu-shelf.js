@@ -25,7 +25,11 @@
     renderTiles();
     view = items.filter((x) => (kind < 0 || x.kind === kind) && (!q || (x.name + ' ' + x.pre + ' ' + x.no).includes(q)));
     document.getElementById('cnt').textContent = view.length + '점';
-    document.getElementById('grid').innerHTML = view.slice(0, shown).map((x, n) => `<button type="button" class="card" data-n="${n}" data-cid="emuseum/${pid(x)}">${pid(x) ? `<div class="ph"><img loading="lazy" src="thumbs/emu/${pid(x)}.jpg" alt="${esc(x.name)}"></div>` : ''}<div class="bd"><span class="badge">${esc(E.kinds[x.kind])}</span><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.pre)} ${x.no}${era(x) ? ' · ' + esc(era(x)) : ''}${inf(x)[2] ? ' · ' + esc(inf(x)[2]) : ''}</span></div></button>`).join('') + (view.length > shown ? `<button type="button" class="card" id="more"><div class="bd"><span class="nm">더 보기 (${view.length - shown}점 남음)</span></div></button>` : '');
+    document.getElementById('grid').innerHTML = view.slice(0, shown).map((x, n) => `<button type="button" class="card" data-n="${n}" data-cid="emuseum/${pid(x)}">${pid(x) ? `<div class="ph"><img loading="lazy" src="thumbs/emu/${pid(x)}.jpg" alt="${esc(x.name)}"></div>` : ''}<div class="bd"><span class="badge">${esc(E.kinds[x.kind])}</span><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.pre)} ${x.no}${era(x) ? ' · ' + esc(era(x)) : ''}${inf(x)[2] ? ' · ' + esc(inf(x)[2]) : ''}</span></div></button>`).join('');
+    let mw = document.getElementById('emu-more');
+    if (!mw) { mw = document.createElement('div'); mw.id = 'emu-more'; mw.className = 'mr-wrap'; document.getElementById('grid').after(mw); mw.addEventListener('click', (e) => { if (e.target.closest('.mr-btn')) { shown += 120; render(); } }); }
+    mw.hidden = view.length <= shown;
+    mw.innerHTML = view.length > shown ? `<button type="button" class="mr-btn">더 보기 (${(view.length - shown).toLocaleString('ko-KR')}점 남음)</button><small>${shown.toLocaleString('ko-KR')} / ${view.length.toLocaleString('ko-KR')}점을 보고 있어요</small>` : '';
   }
   const dlg = document.getElementById('dlg'); let cur = 0;
   const $ = (id) => document.getElementById(id);
@@ -47,7 +51,6 @@
     if (!dlg.open) dlg.showModal();
   }
   $('grid').addEventListener('click', (e) => {
-    if (e.target.closest('#more')) { shown += 120; render(); return; }
     const c = e.target.closest('.card'); if (c) open_(+c.dataset.n);
   });
   if (window.MOKGAGU_PHOTOZOOM) MOKGAGU_PHOTOZOOM.attach({ dialog: dlg, area: $('d-main'), next: () => open_(cur + 1), prev: () => open_(cur - 1), canNext: () => view.length > 1, canPrev: () => view.length > 1 });
