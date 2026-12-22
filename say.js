@@ -21,6 +21,8 @@
     'html.emb .say-fab,html.solo .say-fab{display:none}',
     '.say-fix{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#111;background:#fff;border:1.5px dashed #111;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}',
     '.say-fix:hover{border-style:solid}',
+    '.say-back{display:inline-flex;align-items:center;margin-top:14px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#fff;background:#1d1b18;border:1.5px solid #1d1b18;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;text-decoration:none}',
+    '.say-gap{margin-left:12px!important}',
     '.say-ov{position:fixed;inset:0;z-index:2147483600;background:rgba(20,20,24,.55);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;visibility:visible}',
     '.say-ov[hidden]{display:none!important}',
     '.say-dlg{background:#fff;border-radius:18px;width:min(460px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#1f2433;font-family:"Noto Sans KR",system-ui,sans-serif;text-align:left}',
@@ -118,13 +120,41 @@
     var nm = h ? (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent) : '';
     return [(c && c.textContent || '').trim(), String(nm).trim()].filter(Boolean).join(' · ').slice(0, 80);
   }
+  /* 사진 창 정보 칸 이름·순서를 모든 도록에서 같게: 종류 · 시대 · 재질 · 크기 · 분류 · 소장품번호 · 소장, 나머지는 그 뒤 원래 순서 */
+  var DT = { '기종': '종류', '연대': '시대', '치수': '크기', '소장품 번호': '소장품번호', '소장처': '소장', '도록 번호': '도록' };
+  var ORD = ['종류', '시대', '재질', '크기', '분류', '소장품번호', '소장'];
+  function normDl(box) {
+    var dl = box.querySelector('dl'); if (!dl || dl.dataset.norm === dl.innerHTML.length + '') return;
+    var rows = [];
+    dl.querySelectorAll(':scope > dt').forEach(function (dt) {
+      var dd = dt.nextElementSibling; if (!dd || dd.tagName !== 'DD') return;
+      var t = dt.textContent.trim(), m = t.match(/^(치수|크기)(\(.*\))?$/);
+      if (m) t = '크기' + (m[2] || ''); else if (DT[t]) t = DT[t];
+      if (dt.textContent !== t) dt.textContent = t;
+      rows.push([dt, dd, t.replace(/\(.*$/, '')]);
+    });
+    rows.forEach(function (r, i) { r[3] = ORD.indexOf(r[2]); if (r[3] < 0) r[3] = 100 + i; });
+    rows.slice().sort(function (a, b) { return a[3] - b[3]; }).forEach(function (r) { dl.appendChild(r[0]); dl.appendChild(r[1]); });
+    dl.dataset.norm = dl.innerHTML.length + '';
+  }
+  /* 「도록으로 돌아가기」: 첫 화면처럼 이미 링크가 있으면 그대로, 도록 화면에서는 사진 창을 닫고 그 도록 목록으로 */
+  var NOBACK = /^(stats|comments|compare)\.html$/.test(P);
   function addFix(g) {
     if (!g.open || !g.dataset.cid) return;
-    var box = infoBox(g); if (box.querySelector(':scope > .say-fix')) return;
+    var box = infoBox(g);
+    if (box.id === 'd-info') normDl(box);
+    if (box.querySelector(':scope > .say-fix')) return;
     var b = d.createElement('button'); b.type = 'button'; b.className = 'say-fix'; b.textContent = '이 기물 정정 제보';
     b.addEventListener('click', function () { open({ k: 'fix', cid: g.dataset.cid, what: whatOf(g) }); });
     var cm = box.querySelector(':scope > .cm');
     if (cm) box.insertBefore(b, cm); else box.appendChild(b);
+    var back = [].filter.call(box.querySelectorAll(':scope > a'), function (a) { return /도록으로 돌아가기/.test(a.textContent); })[0];
+    if (!back && !NOBACK && P !== 'index.html') {
+      back = d.createElement('button'); back.type = 'button'; back.className = 'say-back'; back.textContent = '도록으로 돌아가기 →';
+      back.addEventListener('click', function () { g.close(); });
+      box.insertBefore(back, b);
+    }
+    if (b.previousElementSibling && b.previousElementSibling.tagName === 'A' || b.previousElementSibling === back && back) b.classList.add('say-gap');
   }
   function watch() {
     d.querySelectorAll('dialog').forEach(function (g) {

@@ -313,4 +313,4 @@
 /* 기물 사진 창의 「실측도」「사람 옆에」 단추는 measure.js */
 (function () { if (document.querySelector('script[src^="measure.js"]')) return; var s = document.createElement('script'); s.src = 'measure.js?v=20261221'; s.defer = true; document.head.appendChild(s); })();
 /* 거믄에게 한마디(첫 화면 단추)·기물 정정 제보(사진 창 단추) — say.js */
-(function () { if (document.querySelector('script[src^="say.js"]')) return; var s = document.createElement('script'); s.src = 'say.js?v=20261220b'; s.defer = true; document.head.appendChild(s); })();
+(function () { if (document.querySelector('script[src^="say.js"]')) return; var s = document.createElement('script'); s.src = 'say.js?v=20261222'; s.defer = true; document.head.appendChild(s); })();
