@@ -18,6 +18,17 @@ def _detail(s, sn):
     return mat, alt, dims, clean(r.get('briefDescription') or r.get('summaryDescription'), 400), r.get('creditLine', '')
 
 
+def _date_from_desc(desc):
+    """설명 속 「early 20th century」「1850-1950」 같은 시대."""
+    m = re.search(r'((?:early|mid|late)[- ])?\d{1,2}(?:st|nd|rd|th) century|\b1\d{3}\s*-\s*\d{4}\b', desc or '', re.I)
+    return m.group(0) if m else ''
+
+
+def _acq_year(acc):
+    m = re.search(r'-(\d{4})\s*$', acc or '')
+    return int(m.group(1)) if m else 0
+
+
 def collect(log=print):
     s = session(); out = []; page = 1
     while True:
@@ -31,10 +42,13 @@ def collect(log=print):
                 log(f"  [vam] {o['systemNumber']} 실패: {e}"); continue
             if not en_is_furniture(o.get('objectType'), o.get('_primaryTitle'), mat):
                 continue
+            period = o.get('_primaryDate', '') or _date_from_desc(desc)
+            if not period and _acq_year(o.get('accessionNumber', '')) >= 2000:
+                continue  # 만든 때가 없고 2000년 이후 들인 것은 현대 작가 작품(예: 2017 레이스 옻칠 쟁반) — 뺌
             iiif = (o.get('_images') or {}).get('_iiif_image_base_url')
             out.append(item(source='vam', inst_code='vam', object_id=o['systemNumber'], accession_no=o.get('accessionNumber', ''),
                             title=o.get('_primaryTitle') or o.get('objectType', ''), title_alt=alt, museum='빅토리아 앤드 앨버트 박물관', museum_en='Victoria and Albert Museum',
-                            country='GB', kind=o.get('objectType', ''), material=mat, period=o.get('_primaryDate', ''), dimensions=dims, description=desc,
+                            country='GB', kind=o.get('objectType', ''), material=mat, period=period, dimensions=dims, description=desc,
                             image=iiif + 'full/!400,400/0/default.jpg' if iiif else None, image_full=iiif + 'full/!1600,1600/0/default.jpg' if iiif else None,
                             license=LIC, rights_note=credit, url=f'https://collections.vam.ac.uk/item/{o["systemNumber"]}/', search_term='Korea'))
         if page >= d['info'].get('pages', 1):
