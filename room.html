@@ -115,8 +115,8 @@ function showSet(L){showOff=L.filter(x=>{if(!putBasket(x,true))return true;items
 function showAgain(){const on=o=>o.show&&!o.moved&&!o.on&&!items.some(q=>q.on===o.id),L=SHOW.filter(x=>showOff.includes(x)||items.some(o=>on(o)&&o.n===x.n));items=items.filter(o=>!on(o));showSet(L);}
 
 /* ───── 이 기기에 배치 남기기 ───── */
-/* 도록에서 담아 온 기물은 열쇠(k)와 어림 표(est)를 11·12번째 칸에. 링크에는 열쇠 대신 1만 싣는다 */
-function pack(link){return {r:[R.w,R.d,rt],i:items.map(o=>[o.n,o.w,o.d,o.h||0,o.r,Math.round(o.cx),Math.round(o.cy),o.home?o.hk:o.show?'show':'',o.moved?1:0].concat(par(o)||o.k?[items.indexOf(par(o))+1]:[],o.k?[link?1:o.k,o.est?1:0]:[]))};}
+/* 도록에서 담아 온 기물은 열쇠(k)와 어림 표(est)를 11·12번째 칸에. 링크로 받은 사람도 사진을 보게 링크에도 싣되, 잠긴 소장품은 1만 */
+function pack(link){return {r:[R.w,R.d,rt],i:items.map(o=>[o.n,o.w,o.d,o.h||0,o.r,Math.round(o.cx),Math.round(o.cy),o.home?o.hk:o.show?'show':'',o.moved?1:0].concat(par(o)||o.k?[items.indexOf(par(o))+1]:[],o.k?[link&&/^col\//.test(o.k)?1:o.k,o.est?1:0]:[]))};}
 function unpack(s){if(!s||!Array.isArray(s.r)||!Array.isArray(s.i))return false;
   const w=+s.r[0],d=+s.r[1];if(!(w>=200&&w<=800&&d>=200&&d<=800))return false;
   R={w,d};rt=['living','bed','small'].includes(s.r[2])?s.r[2]:'living';items=[];
@@ -275,7 +275,7 @@ function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').set
   $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5pp').hidden=!on;
   if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
   if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="height:min(68vh,560px);margin:0;padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
-  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261222f'));
+  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261223'));
   ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
 $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
 

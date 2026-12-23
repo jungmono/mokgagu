@@ -1,6 +1,7 @@
 /* 우리 집에 놓아 보기 — 3D로 보기 (room.html에서 「3D로 보기」를 누를 때만 불러온다)
    · 방 크기·기물·위치·회전은 모두 room.html의 배치(window.MOKGAGU_ROOM)를 그대로 읽는다. 여기서 옮기면 평면도도 함께 바뀐다.
    · 앞면 사진이 준비된 기물(faces/faces.js: 이름·가로·높이가 같은 것)은 사진을 붙이고,
+     도록에서 담아 온 기물은 도록 사진의 앞면을 펴서 붙이고(faces/q/도록.json: 앞면이 사진 어디에 있는지. tools/faces_auto/),
      나머지는 이름을 보고 반닫이·장·서안·탁자·소반 모양을 실제 치수로 빚는다.
    · 단위: 화면 안은 m, 배치는 cm. 평면도의 아래쪽이 3D의 앞(+z)이다.
    MOKGAGU_3D.open(host) · close() · sync() */
@@ -13,7 +14,7 @@
   const R = () => window.MOKGAGU_ROOM;
   /* 3D에는 앞면 사진이 있는 기물과 기본 가구만 세운다(MONO 2026-12-22). 사진 없는 기물은 배치·평면도에는 그대로 있고,
      「모양으로 보기」를 누르면 치수대로 빚은 모양으로 함께 선다.
-     도록에서 담아 온 기물(o.k)은 사진이 있으므로 모양에 사진 이름표를 붙여 늘 세운다(basket.js) */
+     도록에서 담아 온 기물(o.k)은 늘 세운다. 앞면 사진을 펴지 못한 것은 모양에 사진 이름표를 붙인다(basket.js) */
   let shapes = false; try { shapes = localStorage.getItem('mokgagu_room_shapes') === '1'; } catch (e) {}
   function S() {
     const s = R().state(), cur = s.items[s.sel]; s.bare = s.items.filter(o => !o.home && !o.k && !faceOf(o));
@@ -72,8 +73,8 @@
   }
   const TONE = '#5a4c40', PX = 7;
   /* 사진이 없는 기물의 앞면: 나뭇결 위에 먹선으로 짜임만 그린다 */
-  function front(kind, o, w, h) {
-    const c = canvas(w * PX, h * PX), x = c.getContext('2d'), W = c.width, H = c.height; grain(x, W, H, TONE, 5);
+  function front(kind, o, w, h, tone) {
+    const c = canvas(w * PX, h * PX), x = c.getContext('2d'), W = c.width, H = c.height; grain(x, W, H, tone, 5);
     const ln = (a, b, p, q, t) => { x.lineWidth = t || 3; x.strokeStyle = 'rgba(20,16,12,.8)'; x.beginPath(); x.moveTo(a, b); x.lineTo(p, q); x.stroke(); };
     const rc = (a, b, p, q, t) => { x.lineWidth = t || 3; x.strokeStyle = 'rgba(20,16,12,.8)'; x.strokeRect(a, b, p, q); };
     const iron = (a, b, r) => { x.fillStyle = '#26221e'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
@@ -105,8 +106,77 @@
     return faceMats[f.src];
   }
 
+  /* ───── 도록에서 담아 온 기물: 도록 사진에서 앞면(과 보이는 옆면)을 반듯이 펴서 붙인다 ─────
+     자료 한 칸 {q:앞면 네 모서리(사진 가로세로의 만분율, 왼위부터 시계 방향), a:비치는 곳을 뺀 틀(작은 그림), t:나무 색,
+       l:다리 높이, i:천판보다 몸통이 들어온 폭, c:천판 두께, s·d:옆면 네 모서리와 어느 쪽(1 오른쪽), b:트인 탁자의 층널·서랍 칸(위에서부터)} */
+  const PHOTOS = 'https://jungmono.github.io/mokgagu-photos/photos/', books = {}, prints = {}, tones = {};
+  function quadOf(o) {
+    if (!o.k || typeof o.k !== 'string' || o.k.indexOf('/') < 0) return null; const i = o.k.indexOf('/'), c = o.k.slice(0, i);
+    if (books[c] === undefined) { books[c] = null; fetch('faces/q/' + encodeURIComponent(c) + '.json?v=20261223').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { books[c] = j; sync(); }); }
+    return books[c] && books[c][o.k.slice(i + 1)] || null;
+  }
+  const picture = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  /* 네 모서리 q 안을 W×H로 편다 */
+  function flatten(px, sw, sh, q, W, H) {
+    const p = i => [q[i * 2] / 1e4 * sw, q[i * 2 + 1] / 1e4 * sh], [x0, y0] = p(0), [x1, y1] = p(1), [x2, y2] = p(2), [x3, y3] = p(3);
+    const ax = x1 - x2, bx = x3 - x2, cx = x0 - x1 + x2 - x3, ay = y1 - y2, by = y3 - y2, cy = y0 - y1 + y2 - y3, D = ax * by - bx * ay || 1e-9, g = (cx * by - bx * cy) / D, k = (ax * cy - cx * ay) / D;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3, c = canvas(W, H), X = c.getContext('2d'), out = X.createImageData(c.width, c.height), t = out.data; W = c.width; H = c.height;
+    for (let j = 0, n = 0; j < H; j++) for (let i = 0; i < W; i++, n += 4) {
+      const u = (i + .5) / W, v = (j + .5) / H, w = g * u + k * v + 1, x = Math.max(0, Math.min(sw - 1.01, (a * u + b * v + x0) / w - .5)), y = Math.max(0, Math.min(sh - 1.01, (d * u + e * v + y0) / w - .5));
+      const xi = x | 0, yi = y | 0, fx = x - xi, fy = y - yi, m = (yi * sw + xi) * 4, r = m + sw * 4, A = (1 - fx) * (1 - fy), B = fx * (1 - fy), C = (1 - fx) * fy, E = fx * fy;
+      for (let z = 0; z < 3; z++) t[n + z] = px[m + z] * A + px[m + 4 + z] * B + px[r + z] * C + px[r + 4 + z] * E; t[n + 3] = 255;
+    }
+    X.putImageData(out, 0, 0); return c;
+  }
+  /* 다리 사이와 가장자리에 남은 밝은 바탕을 비운다. 백동 장석이 다치지 않게 다리 높이와 테두리만 본다 */
+  function rinse(c, f) {
+    const x = c.getContext('2d'), W = c.width, H = c.height, im = x.getImageData(0, 0, W, H), t = im.data, n = parseInt(f.t.slice(1), 16), lum = Math.max(n >> 16, n >> 8 & 255, n & 255); if (lum > 170) return;
+    const lim = Math.max(130, lum + 45), leg = H * (f.b ? f.b[f.b.length - 1][0] : 1 - (f.l || 0) * 1.05), e = Math.max(2, W * .012);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (j < leg && j > e && i > e && i < W - e) i = Math.ceil(W - e);
+      const m = (j * W + i) * 4, a = Math.max(t[m], t[m + 1], t[m + 2]); if (a > lim && a - Math.min(t[m], t[m + 1], t[m + 2]) < 40) t[m + 3] = 0;
+    }
+    x.putImageData(im, 0, 0);
+  }
+  function print(k, f, o) {   /* 한 기물의 앞면·옆면 재질. 사진이 오기 전에는 나무 색 */
+    if (prints[k]) return prints[k]; const P = prints[k] = { front: new T.MeshStandardMaterial({ color: f.t, roughness: .7, alphaTest: .5 }), side: f.s && new T.MeshStandardMaterial({ color: f.t, roughness: .75 }) };
+    const i = k.indexOf('/');
+    Promise.all([picture(PHOTOS + k.slice(0, i + 1) + encodeURIComponent(k.slice(i + 1)) + '.jpg'), picture('data:image/png;base64,' + f.a)]).then(([im, al]) => {
+      const z = Math.min(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight)), c = canvas(im.naturalWidth * z, im.naturalHeight * z), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height);
+      const px = x.getImageData(0, 0, c.width, c.height).data, len = (q, a, b) => Math.hypot((q[a * 2] - q[b * 2]) * c.width, (q[a * 2 + 1] - q[b * 2 + 1]) * c.height) / 1e4;
+      const cut = (q, w, h) => { const s = Math.min(1100, Math.max(len(q, 0, 3), len(q, 1, 2), len(q, 0, 1) * h / w)) / h; return flatten(px, c.width, c.height, q, w * s, h * s); };
+      const put = (m, cv) => { const t = tex(cv); m.map = t; m.color.set(0xffffff); m.needsUpdate = true; };
+      const fr = cut(f.q, o.w, o.h), y = fr.getContext('2d'); y.globalCompositeOperation = 'destination-in'; y.imageSmoothingQuality = 'high'; const mk = canvas(al.width, al.height), my = mk.getContext('2d'); my.drawImage(al, 0, 0); const md = my.getImageData(0, 0, mk.width, mk.height); for (let n = 0; n < md.data.length; n += 4) md.data[n + 3] = md.data[n]; my.putImageData(md, 0, 0);
+      const e = .5; y.drawImage(mk, e, e, mk.width - 2 * e, mk.height - 2 * e, 0, 0, fr.width, fr.height); rinse(fr, f); put(P.front, fr); if (f.s) put(P.side, cut(f.s, o.d, o.h)); ask();
+    }).catch(() => {});
+    return P;
+  }
+  /* 재질의 위에서 y0~y1(비율)만 쓰는 판. flip이면 좌우를 뒤집는다 */
+  function slice(g, w, h, y, z, mat, y0, y1, flip) { const m = plate(g, w, h, y, z, mat), u = m.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, flip ? 1 - u.getX(i) : u.getX(i), 1 - (u.getY(i) > .5 ? y0 : y1)); return m; }
+  function printed(g, o, f) {
+    const w = o.w, d = o.d, h = o.h, P = print(o.k, f, o), side = wood(f.t);
+    if (f.b) {   /* 트인 탁자: 기둥과 층널은 빚고, 서랍이나 장이 있는 칸만 사진을 붙인다 */
+      const t = Math.max(2, Math.min(3.6, w * .08)); [-1, 1].forEach(a => [-1, 1].forEach(b => box(g, t, h - 1, t, a * (w - t) / 2, 0, b * (d - t) / 2, side)));
+      f.b.forEach(([a, b], i) => {
+        const deep = (b - a) * h > 9; let H = deep ? (b - a) * h : 2.2; const y = i ? Math.max(0, h * (1 - b)) : h - H;
+        box(g, w - (i ? t * .4 : 0), H, d - (i ? t * .4 : 0), 0, y, 0, side); if (deep) slice(g, w, H, y, d / 2 + .1, P.front, a, b).castShadow = false;
+      });
+      return;
+    }
+    const lg = (f.l || 0) * h, inw = (f.i || 0) * w, lid = (f.c || 0) * h, bw = w - 2 * inw - .6;
+    box(g, bw, h - lg - lid, d - .6, 0, lg, -.3, side); if (lid) box(g, w - .4, lid, d - .4, 0, h - lid, -.2, side); if (lg) legs(g, bw, d - 1.2, lg, Math.min(5, w * .06), 0, side);
+    slice(g, w, h, 0, d / 2 + .1, P.front, 0, 1).castShadow = false;
+    if (f.s) [1, -1].forEach(s => { const m = slice(g, d - .6, h - lg, lg, 0, P.side, 0, 1 - (f.l || 0), s !== f.d); m.position.set(s * (bw / 2 + .1) * U, m.position.y, -.3 * U); m.rotation.y = s * Math.PI / 2; m.castShadow = false; });
+  }
+  /* 앞면을 펴지 못한 기물은 작은 사진 가운데의 나무 색이라도 따온다 */
+  function toneOf(o) {
+    const u = o.k && R().thumb(o.k); if (!u) return TONE; if (tones[u] !== undefined) return tones[u] || TONE; tones[u] = '';
+    picture(u).then(i => { const c = canvas(24, 24), x = c.getContext('2d'); x.drawImage(i, i.naturalWidth * .3, i.naturalHeight * .35, i.naturalWidth * .4, i.naturalHeight * .35, 0, 0, 24, 24); const p = x.getImageData(0, 0, 24, 24).data, mid = z => { const a = []; for (let n = z; n < p.length; n += 4) a.push(p[n]); return a.sort((q, r) => q - r)[a.length >> 1]; }; const v = [mid(0), mid(1), mid(2)]; if (Math.max(...v) < 190) { tones[u] = 'rgb(' + v + ')'; sync(); } }).catch(() => {});
+    return TONE;
+  }
+
   function build(o) {
-    const g = new T.Group(), w = o.w, d = o.d, h = o.h || 40, cloth = flat(0xd9d4c8), dark = wood(TONE);
+    const g = new T.Group(), w = o.w, d = o.d, h = o.h || 40, cloth = flat(0xd9d4c8), quad = !o.home && o.h && !faceOf(o) && quadOf(o), tone = o.home || quad ? TONE : toneOf(o), dark = wood(tone);
     if (o.kind === 'sofa') {
       const am = Math.min(18, w * .1), bk = Math.min(22, d * .27), n = Math.max(1, Math.round((w - 2 * am) / 65)), cw = (w - 2 * am) / n, seat = h * .5, side = flat(0xcac4b7);
       box(g, w - 4, 6, d - 6, 0, 0, 0, flat(0x4a453e)); soft(g, w, h - 6, bk, 0, 6, -d / 2 + bk / 2, side, 6);
@@ -124,6 +194,7 @@
       if (f) {
         const side = wood(f.tone); box(g, w - .8, h - f.leg, d - .6, 0, f.leg, -.3, side); legs(g, w, d - 1.5, f.leg, 4.5, f.fx, side);
         const p = plate(g, w, h, 0, d / 2 + .1, faceMat(f)); p.castShadow = false;
+      } else if (quad) { printed(g, o, quad);
       } else if (!o.h) {   /* 높이를 모르면 흐린 상자로만 */
         box(g, w, h, d, 0, 0, 0, new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5 }), true);
       } else if (kind === 'takja') {
@@ -142,7 +213,7 @@
       } else {
         const lg = kind === 'jang' ? Math.min(12, h * .09) : kind === 'bandaji' ? Math.min(4, h * .05) : 0;
         box(g, w, h - lg, d, 0, lg, 0, dark, true); if (lg) legs(g, w, d, lg, 5, kind === 'bandaji' ? .08 : 0, dark);
-        plate(g, w, h - lg, lg, d / 2 + .1, front(kind, o, w, h - lg));
+        plate(g, w, h - lg, lg, d / 2 + .1, front(kind, o, w, h - lg, tone));
       }
     }
     return g;
@@ -209,7 +280,7 @@
     const sig = [s.W.w, s.W.d, s.ceil, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); }
     const seen = new Set();
     s.items.forEach(o => {
-      const k = [o.n, o.w, o.d, o.h, o.kind || ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
+      const k = [o.n, o.w, o.d, o.h, o.kind || '', o.k && !faceOf(o) ? quadOf(o) ? 'q' : toneOf(o) : ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
       if (!e || e.k !== k) { if (e) { drop(e.g); e.tag.remove(); } e = { k, g: build(o), tag: document.createElement('span') }; e.g.userData.id = o.id; scene.add(e.g); tags.appendChild(e.tag); objs.set(o.id, e); }
       e.o = o; e.g.position.set(o.cx * U, s.up(o) * U, o.cy * U); e.g.rotation.y = -o.r * Math.PI / 180;
     });
@@ -220,7 +291,7 @@
   }
   let manTag;
   function paintTags(s) {
-    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.o.est ? ' (어림)' : '') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); const u = e.o.k && !faceOf(e.o) && R().thumb(e.o.k); if (u) { const i = new Image(); i.className = 'tb'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ask; i.onerror = () => i.remove(); i.src = u; e.tag.prepend(i); } });
+    objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.o.est ? ' (어림)' : '') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); const u = e.o.k && !faceOf(e.o) && !quadOf(e.o) && R().thumb(e.o.k); if (u) { const i = new Image(); i.className = 'tb'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ask; i.onerror = () => i.remove(); i.src = u; e.tag.prepend(i); } });
     manTag.textContent = (s.sit ? '앉은 ' : '') + (s.who === 'w' ? '여인 ' : '선비 ') + s.man + 'cm'; manTag.className = 'r3t mn' + (manSel ? ' on' : '');
   }
   function paintBar(s) {
