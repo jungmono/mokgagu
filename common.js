@@ -112,7 +112,7 @@
 (function () {
   var d = document;
   if (d.querySelector('script[src^="compare.js"]')) return;
-  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=20261222b'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
+  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=20261223'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
 

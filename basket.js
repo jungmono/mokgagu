@@ -1,6 +1,6 @@
 /* 우리 집에 담기 — 도록 목록·사진 창·좋아요 모아보기에서 기물을 담아 room.html(우리 집에 놓아 보기)로 가져간다 (2026-12-22)
    · 목록과 좋아요: 사진 오른쪽 아래 집 단추. 사진 창: measure.js 의 「우리 집에 담기」.
-   · 담은 것: localStorage mokgagu_room_basket = [{k:'도록/번호', n, u(작은 사진), w, d, h, est(어림값 있음), wait(아직 방에 안 놓음)}], 10점까지.
+   · 담은 것: localStorage mokgagu_room_basket = [{k:'도록/번호', n, u(작은 사진), w, d, h, est(어림값 있음), wait(아직 방에 안 놓음), seen(놓아 보기를 누름)}], 10점까지.
      열쇠(k)는 좋아요·기물 이야기의 cid 와 같다.
    · 담는 것은 반닫이(궤 포함)·장·농·탁자뿐(MONO 2026-12-22). 이름으로 가리는 규칙은 fits() 한 곳에.
    · 치수: 검색 색인(search.js) → 화면에 적힌 글 차례로 읽는다. 빠진 치수는 비슷한 기물의 가운데값을 넣어 두고 묻는다.
@@ -147,8 +147,9 @@
   }
   function paintTray() {
     if (ROOM || !TOP) return; if (!tray) { tray = d.createElement('div'); tray.id = 'hb-tray'; tray.hidden = true; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', '우리 집에 담은 기물'); d.body.appendChild(tray); }
-    var sig = B.map(function (x) { return x.k; }).join('|');
-    if (sig !== painted) { painted = sig; tray.hidden = !B.length;
+    /* 「놓아 보기」를 눌렀거나 이미 방에 놓은 것만 남으면 띄우지 않는다. 새로 담으면 다시 뜬다(MONO 2026-12-23) */
+    var fresh = B.some(function (x) { return x.wait && !x.seen; }), sig = fresh + B.map(function (x) { return x.k; }).join('|');
+    if (sig !== painted) { painted = sig; tray.hidden = !fresh;
       tray.innerHTML = '<div class="ths">' + B.map(function (x) { return '<span class="th" title="' + esc(x.n) + '"><img src="' + esc(x.u) + '" alt="' + esc(x.n) + '" referrerpolicy="no-referrer"><button type="button" data-hb="' + esc(x.k) + '" aria-label="' + esc(x.n) + ' 빼기">×</button></span>'; }).join('') + '</div><div class="tx">우리 집에 ' + B.length + '점<button type="button" class="x" data-hbclr>비우기</button></div><button type="button" class="hb-go" data-hbgo>놓아 보기</button>'; }
     /* 비교 띠가 떠 있으면 그 위로 올라간다 */
     var c = d.getElementById('cmp-tray'), up = c && c.style.display !== 'none' && c.offsetHeight ? Math.round(innerHeight - c.getBoundingClientRect().top + 8) + 'px' : ''; if (tray.style.bottom !== up) tray.style.bottom = up;
@@ -169,6 +170,7 @@
   function open() {
     if (ROOM) { d.dispatchEvent(new Event('mokgagu-basket-go')); return; }
     var lc = d.querySelector('#lk-col.on .lc-x'); if (lc) lc.click();   /* 좋아요 창은 다른 것을 모두 가리므로 먼저 닫는다 */
+    B.forEach(function (x) { x.seen = 1; }); save();   /* 떠 있는 창을 닫는다 */
     var x = d.getElementById('hb-room');
     if (!x) {
       x = d.createElement('dialog'); x.id = 'hb-room'; x.setAttribute('data-noshare', ''); x.setAttribute('aria-label', '우리 집에 놓아 보기');
