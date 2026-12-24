@@ -11,7 +11,7 @@ window.MOKGAGU_BOOKS = [
   { path: 'overseas', title: '해외경매 한국 목가구·칠기', desc: '크리스티·소더비·본햄스 2007~2026 — 나전칠기 중심, 추정가·낙찰가(수수료 포함)', items: 36, icon: 'ham', tone: 'cheong', added: '2026-12-16', group: 'auction' },
   { path: 'myart', title: '마이아트옥션 경매 목가구·목기', desc: '제52~62회 마이아트옥션 경매(2024.5~2026.11) — 추정가·낙찰가', items: 178, icon: 'ham', tone: 'meok', added: '2026-10-18', group: 'auction' },
   { path: 'kauction', title: 'K옥션 경매 목가구·목기', desc: 'K옥션 메이저·프리미엄 경매(2025.1~2026.8) — 추정가·낙찰가·치수', items: 10, icon: 'ham', tone: 'meok', added: '2026-12-16', group: 'auction' },
-  { path: 'auction', title: '아이옥션 경매 목가구·목기', desc: '2022년 3월~2026년 12월 경매 41회(온라인경매 2회 포함) — 추정가·낙찰가', items: 681, icon: 'bandaji', tone: 'ju', added: '2026-10-17', group: 'auction' },
+  { path: 'auction', title: '아이옥션 경매 목가구·목기', desc: '2022년 3월~2026년 12월 경매 45회(온라인경매 6회 포함) — 추정가·낙찰가', items: 746, icon: 'bandaji', tone: 'ju', added: '2026-10-17', group: 'auction' },
   { path: 'jikmul', title: '우리나라 전통 무늬 1 직물', desc: '국립문화재연구소 문양 조사보고서(2006)', items: 184, icon: 'ham', tone: 'jaju', added: '2026-10-17', group: 'ref' },
   { path: 'dojagi', title: '우리나라 전통 무늬 2 도자기', desc: '국립문화재연구소 문양 조사보고서(2008)', items: 219, icon: 'ham', tone: 'jjok', added: '2026-10-17', group: 'ref' },
   { path: 'najeon', title: '우리나라 전통 무늬 3 나전·화각', desc: '국립문화재연구소 문양 조사보고서(2014)', items: 110, icon: 'ham', tone: 'ju', added: '2026-10-18', group: 'ref' },
