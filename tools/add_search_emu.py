@@ -8,7 +8,7 @@ const s={};new Function('window',require('fs').readFileSync('search.js','utf8'))
 process.stdout.write(JSON.stringify({E:window.EMU,P:window.EMU_PH,I:window.EMU_INFO,S:s.w.SEARCH}))"""
 d = json.loads(subprocess.run(['node', '-e', NODE], capture_output=True, text=True, check=True).stdout)
 E_, P, I, rows = d['E'], d['P'], d['I'], d['S']
-CATS = {o['k']: o['n'] + ' e뮤지엄 목가구' for o in E_['orgs']}; CATS['silpae'] = '실패(실감개)'   # e뮤지엄 서가 전부
+CATS = {o['k']: o.get('cat') or o['n'] + ' e뮤지엄 목가구' for o in E_['orgs']}   # e뮤지엄 서가 전부
 rows = [r for r in rows if r['b'] not in CATS]
 def variants(x):
     x = re.sub(r'\s+', '', x or ''); return {x} if x else set()
@@ -29,7 +29,7 @@ for org in E_['orgs']:
         hj = ' '.join(re.findall(r'\(([^)]*)\)', name))
         for x in (name, nm, hj, kind if '·' not in kind else '', CATS[b], own, 'e뮤지엄', key, era): hay |= variants(x)
         if kind == '소반·상': hay.add('소반')
-        if b == 'silpae': hay |= {'실패', '실감개'}
+        hay |= set(org.get('words') or [])
         if kind == '뒤주': hay.add('뒤주')
         if kind == '함·상자': hay.add('함')
         if kind in ('반닫이·궤',) and '반닫이' in name: hay.add('반닫이')

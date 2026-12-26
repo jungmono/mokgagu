@@ -315,8 +315,8 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   </footer>
 </div>
 
-<script src="menu-data.js?v=202612261039"></script>
-<script src="books.js?v=202612261039"></script>
+<script src="menu-data.js?v=202612261150"></script>
+<script src="books.js?v=202612261150"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -418,7 +418,7 @@ function buildTools() {
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
 const SHORT = window.MOKGAGU_SHORT;
-const MREG = {}; [['국립', 'nmk nfm silpae gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
+const MREG = {}; [['국립', 'nmk nfm silpae sopum gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
 const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '기타'], mRegOf = (path) => MREG[path] || '기타';
 let MINI_SORT = 'n'; const MINI_MORE = {}, MINI_TOP = 8;
 function miniHtml(k, L) {
@@ -483,7 +483,7 @@ const PROV = /(경기|강원|충청|전라|경상|황해|평안|함경|제주)(�
 const norm = (s) => s.toLowerCase().replace(/\s+/g, '').replace(PROV, '$1$2');
 const ORDER = DASHBOARDS.map((d) => d.path);
 /* e뮤지엄 서가 5곳: 사진은 photos/emuseum/<pid>.jpg, 작은 사진은 thumbs/emu/<pid>.jpg, 좋아요·이야기는 emuseum/<pid> */
-const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju', 'onyang', 'silpae'];
+const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju', 'onyang', 'silpae', 'sopum'];
 const thOf = (r) => EMUB.includes(r.b) ? `thumbs/emu/${r.pid}.jpg` : `thumbs/${r.b}/${r.n}.jpg`;
 const cidOf = (r) => (EMUB.includes(r.b) ? 'emuseum' : r.b) + '/' + r.pid;
 const TITLE = Object.fromEntries(DASHBOARDS.map((d) => [d.path, d.title]));
@@ -498,7 +498,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=202612261049'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612261150'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
@@ -548,8 +548,9 @@ function idxWait(again) {
 let idxWant = '';
 /* 소품: 나무로 만든 작은 기물 — 이름에 아래 말이 든 것(2026-12-26 MONO). 종류를 보태려면 이 줄에 더한다.
    빗접·반짇고리·연상·가께수리는 「함」에 두고, 도자기·금속 도록과 이름에 도자기·쇠붙이가 적힌 것은 뺀다 */
-const SOPUM = ['실패', '망건통', '필통', '붓통', '필갑', '필가', '붓걸이', '지통', '고비', '책갑', '벼룻집', '벼루집', '시전지판', '능화판', '서판', '서견대', '경대', '좌경', '갓집', '목침', '베갯모', '팔걸이', '침척', '얼레', '다식판', '떡살', '찬합', '함지', '주병', '도시락', '등잔대', '촛대', '등가', '좌등', '목안', '기러기', '부적판', '용수판', '인두판', '선추', '호패', '안경집', '담배합', '연초갑', '재떨이', '화약통', '약통', '바둑', '주판', '윤도', '먹줄통', '다듬이', '나막신', '목어'];
-const sopumOf = (r) => { const n = r.name; if (/^(dojagi|geumsok|wajeon|jikmul|seokjo)$/.test(r.b) || (!/실패/.test(n) && /철제|무쇠|백동|은제|동제|유기|도제|백자|청자|분청|대리석|어피안경|대모안경/.test(n)) || /문갑|빗접|반짇고리|연상|가께수리|각게수리/.test(n)) return ''; const k = SOPUM.find((w) => n.includes(w)) || ''; return k === '벼루집' ? '벼룻집' : k; };
+const SOPUM = ['실패', '망건통', '필통', '붓통', '필갑', '필가', '붓걸이', '지통', '고비', '책갑', '벼룻집', '벼루집', '시전지판', '능화판', '서판', '서견대', '경대', '좌경', '갓집', '목침', '베갯모', '팔걸이', '침척', '얼레빗', '얼레', '다식판', '떡살', '찬합', '함지', '주병', '도시락', '등잔대', '촛대', '등가', '좌등', '목안', '기러기', '부적판', '용수판', '인두판', '표주박', '먹통', '제기', '약연', '인장함', '장기판', '홍두깨', '다듬잇방망이', '이남박', '포백척', '선추', '호패', '안경집', '담배합', '연초갑', '재떨이', '화약통', '약통', '바둑', '주판', '윤도', '먹줄통', '다듬이', '나막신', '목어'];
+const SOPUM_AS = { 벼루집: '벼룻집', 등가: '등가·등잔대', 등잔대: '등가·등잔대', 바둑: '바둑판·장기판', 장기판: '바둑판·장기판', 다듬이: '다듬이·홍두깨', 다듬잇방망이: '다듬이·홍두깨', 홍두깨: '다듬이·홍두깨', 함지: '함지박', 이남박: '함지박', 먹줄통: '먹통', 연초갑: '담배합', 기러기: '목안', 침척: '자', 포백척: '자' };   /* 같은 종류끼리 묶는 이름 — 국립박물관 나무 소품(sopum) 서가의 기종과 같게 */
+const sopumOf = (r) => { const n = r.name; if (r.b === 'sopum') return r.kind; if (/^(dojagi|geumsok|wajeon|jikmul|seokjo)$/.test(r.b) || (!/실패/.test(n) && /철제|무쇠|백동|은제|동제|유기|도제|백자|청자|분청|대리석|어피안경|대모안경/.test(n)) || /문갑|빗접|반짇고리|연상|가께수리|각게수리/.test(n)) return ''; const k = SOPUM.find((w) => n.includes(w)) || ''; return SOPUM_AS[k] || k || (n.includes('떡압판') ? '떡살' : ''); };
 function search(raw) {
   if (!window.SEARCH && raw && raw.trim()) { idxWant = raw; idxWait(() => { if (idxWant === raw) search(raw); }); return; }
   let terms = raw.split(/[·,]/).map(norm).filter(Boolean);   // '장·농' → 장 또는 농
@@ -596,7 +597,7 @@ function drawFacets(base) {
   if (!window.STD) loadIdx().then(() => { if (window.STD) drawFacets(base); });   // 표준 칸이 늦게 오면 기종 단추를 채워 다시 그린다
   const out = FAC.map(([k, lab, f]) => {
     const cnt = {}; base.filter((r) => facOk(r, k)).forEach((r) => f(r).forEach((v) => (cnt[v] = (cnt[v] || 0) + 1)));
-    const ent = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, k === '소품' ? 24 : 10);
+    const ent = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, k === '소품' ? 40 : 10);
     if (ent.length < 2 && !fa[k]) return '';
     return `<div class="r-fg"><span class="r-fl">${lab}</span>${ent.map(([v, n]) => `<button class="r-chip" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${fa[k] === v}">${esc(v)}<small>${n}</small></button>`).join('')}</div>`;
   }).join('');

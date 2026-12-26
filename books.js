@@ -93,5 +93,6 @@ window.MOKGAGU_BOOKS = [
   { path: 'daegwallyeong', title: '대관령박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 25점', items: 25, icon: 'ham', tone: 'jjok', added: '2026-12-21', group: 'museum' },
   { path: 'yeongcheon', title: '영천역사박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 14점', items: 14, icon: 'takja', tone: 'jaju', added: '2026-12-21', group: 'museum' },
   { path: 'onyang', title: '온양민속박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 52점', items: 52, icon: 'ham', tone: 'cheong', added: '2026-12-21', group: 'museum' },
-  { path: 'silpae', title: '실패(실감개)', desc: '국립중앙박물관·국립민속박물관 소장 — 공공누리 사진이 있는 실패 194점', items: 194, icon: 'ham', tone: 'ju', added: '2026-12-26', group: 'museum' },
+  { path: 'silpae', title: '실패(실감개)', desc: '국립중앙박물관·국립민속박물관 소장 — 공공누리 사진이 있는 실패 194점', items: 194, icon: 'sopum', tone: 'ju', added: '2026-12-26', group: 'museum' },
+  { path: 'sopum', title: '국립박물관 나무 소품', desc: '국립중앙박물관·국립민속박물관 소장 — 떡살·다식판·목안·필통·목침 등 공공누리 사진이 있는 소품 1475점', items: 1475, icon: 'sopum', tone: 'hwang', added: '2026-12-26', group: 'museum' },
 ];
