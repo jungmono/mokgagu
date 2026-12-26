@@ -12,7 +12,7 @@ for i, o in enumerate(E['orgs']):
     n = len(o['rows'])
     m = re.search(r"^  \{ path: '%s',.*$" % re.escape(o['k']), src, re.M)
     if m:
-        line = re.sub(r"items: \d+", 'items: %d' % n, m.group(0)); line = re.sub(r"가구 [\d,]+점", '가구 %d점' % n, line)
+        line = re.sub(r"items: \d+", 'items: %d' % n, m.group(0)); line = re.sub(r"(가구|실패) [\d,]+점", r'\g<1> %d점' % n, line)
         src = src.replace(m.group(0), line); continue
     if not n: continue
     kinds = [r[3] for r in o['rows']]; top = max(set(kinds), key=kinds.count)

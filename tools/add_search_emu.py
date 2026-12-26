@@ -8,7 +8,7 @@ const s={};new Function('window',require('fs').readFileSync('search.js','utf8'))
 process.stdout.write(JSON.stringify({E:window.EMU,P:window.EMU_PH,I:window.EMU_INFO,S:s.w.SEARCH}))"""
 d = json.loads(subprocess.run(['node', '-e', NODE], capture_output=True, text=True, check=True).stdout)
 E_, P, I, rows = d['E'], d['P'], d['I'], d['S']
-CATS = {o['k']: o['n'] + ' e뮤지엄 목가구' for o in E_['orgs']}   # e뮤지엄 서가 전부
+CATS = {o['k']: o['n'] + ' e뮤지엄 목가구' for o in E_['orgs']}; CATS['silpae'] = '실패(실감개)'   # e뮤지엄 서가 전부
 rows = [r for r in rows if r['b'] not in CATS]
 def variants(x):
     x = re.sub(r'\s+', '', x or ''); return {x} if x else set()
@@ -21,18 +21,20 @@ for org in E_['orgs']:
         key = pre + ' ' + str(no)
         if key not in P: continue
         n += 1
+        own = org['owners'][r[4]] if org.get('owners') else org['n']   # 여러 박물관을 모은 서가
         era, mat, size = (I.get(key) or ['', '', ''])[:3]
         era = re.sub(r'^한국\s*-?\s*', '', era or '')
         hay = set()
         nm = re.sub(r'\([^)]*\)', '', name)
         hj = ' '.join(re.findall(r'\(([^)]*)\)', name))
-        for x in (name, nm, hj, kind if '·' not in kind else '', CATS[b], org['n'], 'e뮤지엄', key, era): hay |= variants(x)
+        for x in (name, nm, hj, kind if '·' not in kind else '', CATS[b], own, 'e뮤지엄', key, era): hay |= variants(x)
         if kind == '소반·상': hay.add('소반')
+        if b == 'silpae': hay |= {'실패', '실감개'}
         if kind == '뒤주': hay.add('뒤주')
         if kind == '함·상자': hay.add('함')
         if kind in ('반닫이·궤',) and '반닫이' in name: hay.add('반닫이')
         rows.append({'b': b, 'n': n, 'name': name, 'hanja': '', 'cat': CATS[b], 'kind': kind, 'era': era, 'size': size or '', 'wood': mat or '',
-                     'owner': org['n'] + ' · e뮤지엄 ' + pre + ' ' + str(no), 'page': '', 't': True, 'pid': P[key][0], 'h': True, 'fam': '',
+                     'owner': own + ' · e뮤지엄 ' + pre + ' ' + str(no), 'page': '', 't': True, 'pid': P[key][0], 'h': True, 'fam': '',
                      'q': ' '.join(sorted(h.lower() for h in hay if h))})
 open('search.js', 'w', encoding='utf-8').write('window.SEARCH=' + json.dumps(rows, ensure_ascii=False, separators=(',', ':')) + ';')
 subprocess.run(['node', 'tools/search_pack.js'], check=True)
