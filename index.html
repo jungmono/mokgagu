@@ -315,8 +315,8 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   </footer>
 </div>
 
-<script src="menu-data.js?v=20261223"></script>
-<script src="books.js?v=202612211049"></script>
+<script src="menu-data.js?v=202612261039"></script>
+<script src="books.js?v=202612261039"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -416,7 +416,7 @@ function buildTools() {
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
 const SHORT = window.MOKGAGU_SHORT;
-const MREG = {}; [['국립', 'nmk nfm gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
+const MREG = {}; [['국립', 'nmk nfm silpae gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
 const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '기타'], mRegOf = (path) => MREG[path] || '기타';
 let MINI_SORT = 'n'; const MINI_MORE = {}, MINI_TOP = 8;
 function miniHtml(k, L) {
@@ -481,7 +481,7 @@ const PROV = /(경기|강원|충청|전라|경상|황해|평안|함경|제주)(�
 const norm = (s) => s.toLowerCase().replace(/\s+/g, '').replace(PROV, '$1$2');
 const ORDER = DASHBOARDS.map((d) => d.path);
 /* e뮤지엄 서가 5곳: 사진은 photos/emuseum/<pid>.jpg, 작은 사진은 thumbs/emu/<pid>.jpg, 좋아요·이야기는 emuseum/<pid> */
-const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju', 'onyang'];
+const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju', 'onyang', 'silpae'];
 const thOf = (r) => EMUB.includes(r.b) ? `thumbs/emu/${r.pid}.jpg` : `thumbs/${r.b}/${r.n}.jpg`;
 const cidOf = (r) => (EMUB.includes(r.b) ? 'emuseum' : r.b) + '/' + r.pid;
 const TITLE = Object.fromEntries(DASHBOARDS.map((d) => [d.path, d.title]));
@@ -496,7 +496,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=20261221'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612261039'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
