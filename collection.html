@@ -165,14 +165,14 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   <div class="ft"><button class="btn" id="v-prev">← 이전</button><span id="v-pos"></span><span style="display:flex;gap:8px"><button class="btn" id="v-next">다음 →</button><button class="btn" id="v-x">닫기</button></span></div>
 </dialog>
 
-<dialog id="cr" aria-label="사진 자르기">
+<dialog id="cr" data-noshare aria-label="사진 자르기">
   <div class="cr-top"><b>✂ 사진 자르기</b><span class="cr-sz" id="cr-sz"></span><button type="button" class="cr-xx" id="cr-x" aria-label="닫기">✕</button></div>
   <div class="cr-st" id="cr-st"><div class="cr-wrap"><canvas id="cr-cv"></canvas><div class="cr-clip"><div class="cr-dim" id="cr-dim"></div></div><div class="cr-box" id="cr-box"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><i data-h="n"></i><i data-h="s"></i><i data-h="e"></i><i data-h="w"></i><span class="cr-g"></span></div></div></div>
   <div class="cr-ft"><span class="seg cr-ratio" id="cr-ratio"><button type="button" data-r="0">자유</button><button type="button" data-r="1">1:1</button><button type="button" data-r="1.3333">4:3</button><button type="button" data-r="0.75">3:4</button></span>
     <button type="button" class="btn" id="cr-rot">⟳ 돌리기</button><button type="button" class="btn" id="cr-reset">처음대로</button><button type="button" class="btn k" id="cr-go">자르기</button></div>
 </dialog>
 
-<dialog id="fm" aria-label="소장품 넣기">
+<dialog id="fm" data-noshare aria-label="소장품 넣기">
   <form id="fm-f" novalidate>
     <div class="fm">
       <h3 id="fm-t">소장품 넣기</h3>
@@ -213,7 +213,28 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   var PW = '', items = [], mode = 'server', note = '', sort = ls.get(K_SORT) || 'new', q = '', stf = ls.get('mokgagu_col_st') || '소장';
   var ST = ['소장', '판매 예정', '판매함'];
-  function won(v) { v = String(v == null ? '' : v).trim(); return /^\d{4,}$/.test(v) ? Number(v).toLocaleString('ko-KR') : v; }
+  /* 금액: 숫자(뒤에 「원」까지)만 적힌 값은 세 자리마다 쉼표. 「300만원」「미정」처럼 글이 섞이면 적은 그대로 둔다 */
+  function won(v) { v = String(v == null ? '' : v).trim(); var m = /^([\d,]*\d[\d,]*)(\s*원?)$/.exec(v); return m ? m[1].replace(/,/g, '').replace(/\B(?=(\d{3})+$)/g, ',') + m[2] : v; }
+  function unwon(v) { return /^[\d,]+$/.test(v) ? v.replace(/,/g, '') : v; }   // 저장은 쉼표 없는 숫자로
+  function wonInput(el) {   // 적는 동안 쉼표를 넣고, 커서는 같은 숫자 뒤에 그대로 둔다
+    var last = '';
+    el.addEventListener('focus', function () { last = el.value; });
+    el.addEventListener('input', function (e) {
+      var v = el.value, at = el.selectionStart, digits = function (s) { return s.replace(/,/g, ''); };
+      if (/[^\d,]/.test(v) && e.isComposing) { last = v; return; }   // 한글을 조합하는 중에는 건드리지 않는다
+      if (v.length === last.length - 1 && digits(v) === digits(last)) {   // 쉼표만 지웠으면 그 옆 숫자를 지운다
+        if (e.inputType === 'deleteContentBackward' && at > 0) { v = v.slice(0, at - 1) + v.slice(at); at--; }
+        else if (e.inputType === 'deleteContentForward') v = v.slice(0, at) + v.slice(at + 1);
+      }
+      var n = digits(v.slice(0, at)).length, w = won(v), i = 0;
+      if (w !== el.value) {
+        while (n > 0 && i < w.length) { if (w[i] !== ',') n--; i++; }
+        el.value = w; el.setSelectionRange(i, i);
+      }
+      last = el.value;
+    });
+    el.addEventListener('blur', function () { var w = won(el.value); if (w !== el.value) el.value = w; });
+  }
   function st(x) { return ST.indexOf(x.status) >= 0 ? x.status : '소장'; }
 
   /* ── 암호: 공부방과 같은 암호. 공부방 노트를 실제로 풀어 보아 맞는지 이 자리에서 확인한다 ── */
@@ -524,6 +545,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     if (files && files.length) addFiles(files);
     setTimeout(function () { if (!files || !files.length) f.elements.name.focus(); }, 30);
   }
+  wonInput($('fm-f').elements.price); wonInput($('fm-f').elements.sprice);
   var status = '소장';
   function setSt(v) { status = v; [].forEach.call($('sts').children, function (b) { b.classList.toggle('on', b.dataset.s2 === v); }); $('sold-box').hidden = v === '소장'; $('sp-l').textContent = v === '판매함' ? '판매가' : '받을 금액 · 판매 희망가'; }
   $('sts').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSt(b.dataset.s2); });
@@ -714,7 +736,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     if (!name) { $('fm-msg').textContent = '이름을 적어 주세요.'; f.elements.name.focus(); return; }
     if (pics.some(function (p) { return p.busy; })) { $('fm-msg').textContent = '사진을 줄이는 중이에요. 잠시만요.'; return; }
     var it = { id: editing ? editing.id : uid(), owner: owner, status: status };
-    ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { it[k] = f.elements[k].value.trim(); });
+    ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { it[k] = f.elements[k].value.trim(); if (k === 'price' || k === 'sprice') it[k] = unwon(it[k]); });
     busy = true; $('fm-go').disabled = true; $('fm-x').disabled = true;
     var useServer = mode === 'server' && !(editing && editing.pending);
     var total = pics.filter(function (p) { return !p.f; }).length, n = 0;
