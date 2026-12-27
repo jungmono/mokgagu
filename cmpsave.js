@@ -26,7 +26,7 @@
   function paintList() {
     box.innerHTML = '<h2>저장한 비교</h2>' + (items.length ? items.map(function (c) {
       var names = (c.name || '').slice(0, 80);
-      return '<div class="cs-it"><b>' + esc(names) + '<small>' + fmt(c.time) + ' · ' + (c.items || []).length + '점' + (c.who ? ' · ' + esc(c.who) : '') + '</small></b><button type="button" data-open="' + esc(c.id) + '">다시 보기</button><button type="button" class="x" data-del="' + esc(c.id) + '" aria-label="지우기">✕</button></div>';
+      return '<div class="cs-it"><b>' + esc(names) + '<small>' + fmt(c.time) + ' · ' + (c.items || []).length + '점' + (c.who ? ' · ' + esc(c.who) : '') + '</small></b><button type="button" data-open="' + esc(c.id) + '">다시 보기</button><button type="button" class="x" data-del="' + esc(c.id) + '" aria-label="삭제">✕</button></div>';
     }).join('') : '<div class="cs-em">아직 저장한 비교가 없어요.</div>');
   }
   function load() {
@@ -51,7 +51,7 @@
     var o = t.closest('[data-open]');
     if (o) { var id = o.getAttribute('data-open'), c = items.filter(function (x) { return x.id === id; })[0]; if (c) { try { localStorage.setItem(KC, JSON.stringify(c.items.slice(0, 5))); } catch (er) {} location.reload(); } return; }
     var d = t.closest('[data-del]');
-    if (d) { var did = d.getAttribute('data-del'); if (!confirm('이 저장한 비교를 지울까요?')) return;
+    if (d) { var did = d.getAttribute('data-del'); if (!confirm('이 저장한 비교를 삭제할까요?')) return;
       if (fam()) post({ action: 'cmpdel', id: did }).then(function () { load(); });
       else { try { localStorage.setItem(KH, JSON.stringify(lh().filter(function (x) { return x.id !== did; }))); } catch (er) {} load(); } }
   });

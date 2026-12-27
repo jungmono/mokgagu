@@ -502,7 +502,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
     $('v-info').innerHTML = '<div style="font-size:13px;color:#111;font-weight:700">' + owners(x.owner) + esc(x.kind || '소장품') + (st(x) !== '소장' ? ' <span class="stb in' + (st(x) === '판매함' ? ' done' : '') + '">' + st(x) + '</span>' : '') + '</div><h3>' + esc(x.name) + '</h3><dl>' +
       row('상태', st(x)) + (st(x) !== '소장' ? row('판매일', fmtD(x.sold)) + row(st(x) === '판매함' ? '판매가' : '받을 금액', won(x.sprice)) + row('판매처', x.sto) : '') + row('구입일', fmtD(x.bought)) + row('구입처', x.place) + row('구입가', won(x.price)) + row('크기', x.size) + row('연대', x.era) + row('재질·수종', x.wood) + row('비고', x.note) + row('감정·관찰', x.memo) + '</dl>' +
-      '<div class="acts"><button class="btn k" id="v-edit">✎ 고치기</button><button class="btn del" id="v-del">지우기</button></div>' +
+      '<div class="acts"><button class="btn k" id="v-edit">✎ 수정</button><button class="btn del" id="v-del">삭제</button></div>' +
       (x.pending ? '<p class="note" style="margin-top:14px">이 기기에만 저장되어 있어요. 시트 스크립트를 새로 배포하면 자동으로 올라가요.</p>' : '');
     $('v-pos').textContent = (vi + 1) + ' / ' + shown.length;
     $('v-prev').disabled = vi === 0; $('v-next').disabled = vi === shown.length - 1;
@@ -518,7 +518,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     else if (b.id === 'v-edit') { var x = shown[vi]; $('vw').close(); openForm(x, []); }
     else if (b.id === 'v-del') {
       if (b.dataset.sure) { var it = shown[vi]; $('vw').close(); remove(it); }
-      else { b.dataset.sure = '1'; b.textContent = '정말 지울까요? 한 번 더 누르면 지워요'; }
+      else { b.dataset.sure = '1'; b.textContent = '정말 삭제할까요? 한 번 더 누르면 삭제돼요'; }
     }
   });
   /* 사진 확대·끌기·넘기기 — 첫 화면 사진 창과 같은 손놀림 (photozoom.js). 밀면 같은 기물의 다음 사진, 마지막 사진 다음은 다음 기물 */
@@ -538,7 +538,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   function openForm(x, files) {
     editing = x; pics = (x && x.photos ? x.photos.map(function (p) { return { f: p.f, t: p.t }; }) : []);
     var f = $('fm-f'); f.reset(); $('fm-msg').textContent = '';
-    $('fm-t').textContent = x ? '소장품 고치기' : '소장품 넣기';
+    $('fm-t').textContent = x ? '소장품 수정' : '소장품 넣기';
     if (x) ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { f.elements[k].value = (k === 'price' || k === 'sprice') ? won(x[k]) : (x[k] || ''); });
     setOwner(x && x.owner ? x.owner : owner); setSt(x ? st(x) : '소장');
     drawPics(); if (!$('fm').open) $('fm').showModal();
@@ -765,7 +765,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     items = items.filter(function (x) { return x.id !== it.id; }); render();
     if (it.pending) { idb.del('local', it.id).catch(function () {}); return; }
     apiPost({ action: 'cdel', id: it.id }).then(function (j) { if (!j.ok) throw j; ls.set('mokgagu_col_cache', JSON.stringify(items.filter(function (x) { return !x.pending; }))); })
-      .catch(function () { items.push(it); note = '지우지 못했어요. 잠시 뒤에 다시 해 주세요.'; render(); });
+      .catch(function () { items.push(it); note = '삭제하지 못했어요. 잠시 뒤에 다시 해 주세요.'; render(); });
   }
   /* 이 기기에만 있던 소장품을 시트로 올리기 */
   function syncLocal(loc) {

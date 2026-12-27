@@ -40,11 +40,11 @@
       el.innerHTML = head() + '<div class="card"><div class="sum"><div><b>' + done + '<small style="font-size:13px;font-weight:500">/' + all.length + '</small></b><span>풀어 본 문제</span></div><div><b>' + rate + '</b><span>정답률</span></div><div><b>' + wrongAll + '</b><span>다시 볼 문제</span></div></div>' +
         '<p class="lab">어느 수업으로 풀까요</p><div class="chips" id="qz-chips">' + chips + '</div>' +
         '<button class="big" id="qz-go">' + ROUND + '문제 풀기</button><button class="big sub" id="qz-gw"' + (wl ? '' : ' disabled') + '>틀린 것만 다시 (' + wl + ')</button></div>' +
-        '<div class="note">수업 노트에서 뽑은 참고용 문제예요. 노트에 물음표(?)가 있던 내용은 뺐어요.<br>푼 기록은 이 기기에만 저장돼요. <button id="qz-rs">기록 지우기</button></div>';
+        '<div class="note">수업 노트에서 뽑은 참고용 문제예요. 노트에 물음표(?)가 있던 내용은 뺐어요.<br>푼 기록은 이 기기에만 저장돼요. <button id="qz-rs">기록 삭제</button></div>';
       el.querySelector('#qz-chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; scope = b.dataset.s; home(); };
       el.querySelector('#qz-go').onclick = function () { start(pick(ROUND)); };
       el.querySelector('#qz-gw').onclick = function () { if (wl) start(shuffle(wrongList()).slice(0, ROUND)); };
-      el.querySelector('#qz-rs').onclick = function () { if (confirm('푼 기록을 모두 지울까요?')) { ST = {}; save(); home(); } };
+      el.querySelector('#qz-rs').onclick = function () { if (confirm('푼 기록을 모두 삭제할까요?')) { ST = {}; save(); home(); } };
     }
     function start(list) { if (!list.length) return; run = { L: list, i: 0, ok: 0, miss: [] }; ask(); }
     function ask() {

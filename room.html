@@ -64,7 +64,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
 <div id="g5out"></div>
 </div></main>
-<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261223"></script>
+<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261227"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -252,7 +252,7 @@ $('g5qr').onclick=()=>{if(bg){$('g5out').innerHTML='<p class="note">평면도 �
   $('g5out').innerHTML='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1.5px solid #111;border-radius:12px;padding:12px;max-width:520px;background:#fff"><div id="g5qrc"></div><div style="flex:1;min-width:180px"><b style="font-size:16px">'+us.map(o=>esc(o.n)).join(' · ')+'</b><br><small style="color:#666">방 '+R.w+'×'+R.d+'cm에 놓은 그대로 열립니다.</small><br><button class="rbtn w" id="g5cp" style="margin-top:8px">링크 복사</button> <span id="g5cpm" class="note"></span></div></div>';
   $('g5cp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$('g5cpm').textContent='복사했습니다';},()=>{prompt('아래 주소를 복사하세요',url);});};
   try{new QRCode($('g5qrc'),{text:url,width:150,height:150,colorDark:'#111',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.L});}catch(e){$('g5qrc').innerHTML='<small class="note">기물이 많아 QR로는 담지 못했습니다.<br>링크 복사를 써 주세요.</small>';}};
-$('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 지우고 처음 방으로 돌아갈까요?'))return;try{localStorage.removeItem(KEY);}catch(e){}
+$('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 삭제하고 처음 방으로 돌아갈까요?'))return;try{localStorage.removeItem(KEY);}catch(e){}
   R={w:410,d:560};rt='living';bg=null;shared=false;items=[];sel=-1;pend=[];$('g5msg').hidden=true;$('g5out').innerHTML='';$('g5cal').hidden=true;homeSet();showSet(SHOW);roomOn();draw();bkDraw();};
 
 /* ───── 3D로 보기: 누를 때만 three.js를 불러오고, 배치는 여기 것을 그대로 쓴다(room3d.js) ───── */

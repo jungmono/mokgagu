@@ -84,15 +84,15 @@
   }
   function itemHTML(q) {
     var id = esc(q.id), b = '<div class="aq' + (q.done ? ' done' : '') + '">';
-    if (editId === q.id) return b + '<textarea data-ev rows="3" maxlength="2000" aria-label="질문 고치기">' + esc(editVal) + '</textarea><div class="r"><button type="button" data-a="esave" data-id="' + id + '">저장</button><button type="button" data-a="cancel">그만두기</button></div></div>';
+    if (editId === q.id) return b + '<textarea data-ev rows="3" maxlength="2000" aria-label="질문 수정">' + esc(editVal) + '</textarea><div class="r"><button type="button" data-a="esave" data-id="' + id + '">저장</button><button type="button" data-a="cancel">그만두기</button></div></div>';
     b += '<div class="t">' + owTag(q.who) + esc(q.text) + '</div>' + photos(q.photos, 'ask-' + q.id);
     if (ansId === q.id) return b + '<div class="r"><textarea data-ev rows="4" maxlength="4000" placeholder="선생님 말씀을 적어 주세요" aria-label="선생님 말씀">' + esc(editVal) + '</textarea><button type="button" data-a="asave" data-id="' + id + '">말씀 저장</button><button type="button" data-a="cancel">그만두기</button></div></div>';
     if (q.ans) b += '<div class="an"><b>선생님 말씀</b>' + esc(q.ans) + '</div>';
     return b + '<div class="r"><button type="button" class="ck' + (q.done ? ' on' : '') + '" data-a="done" data-id="' + id + '" aria-pressed="' + !!q.done + '">' + (q.done ? '✓ 여쭤봤어요' : '여쭤봤어요') + '</button>' +
-      '<button type="button" data-a="ans" data-id="' + id + '">선생님 말씀 ' + (q.ans ? '고치기' : '적기') + '</button>' +
-      '<button type="button" data-a="edit" data-id="' + id + '">고치기</button>' +
+      '<button type="button" data-a="ans" data-id="' + id + '">선생님 말씀 ' + (q.ans ? '수정' : '적기') + '</button>' +
+      '<button type="button" data-a="edit" data-id="' + id + '">수정</button>' +
       (!q.done && q.cls && q.cls < CL.today() ? '<button type="button" data-a="later" data-id="' + id + '">다음 수업으로</button>' : '') +
-      '<button type="button" data-a="pics" data-id="' + id + '">📷</button><button type="button" data-a="del" data-id="' + id + '">지우기</button>' +
+      '<button type="button" data-a="pics" data-id="' + id + '">📷</button><button type="button" data-a="del" data-id="' + id + '">삭제</button>' +
       (q.cid ? '<a class="see" href="index.html#see=' + String(q.cid).split('/').map(encodeURIComponent).join('/') + '">기물 사진 보기 ›</a>' : '') + '</div></div>';
   }
   function listHTML() {
@@ -164,16 +164,16 @@
     else if (!q) return;
     else if (a === 'edit') { editId = id; ansId = ''; editVal = q.text; draw(); }
     else if (a === 'ans') { ansId = id; editId = ''; editVal = q.ans || ''; draw(); }
-    else if (a === 'esave') { var v = editVal.trim(); if (v) set(id, { text: v }, '고쳤어요'); else toast('질문을 적어 주세요'); }
+    else if (a === 'esave') { var v = editVal.trim(); if (v) set(id, { text: v }, '수정했어요'); else toast('질문을 적어 주세요'); }
     else if (a === 'asave') { var s = editVal.trim(); set(id, s ? { ans: s, done: true } : { ans: '' }, s ? '선생님 말씀을 적어 두었어요' : '말씀을 비웠어요'); }
     else if (a === 'done') set(id, { done: !q.done }, q.done ? '' : '여쭤봤어요 ✓');
     else if (a === 'later') { var nx = CL.next(); set(id, { cls: nx }, short(nx) + ' 수업으로 옮겼어요'); }
     else if (a === 'pics') window.MOKGAGU_PHOTO.pick(6, (q.photos || []).length, function (m) { if (m) toast(m); }, function (n) { if (n.length) set(id, { photos: (find(id).photos || []).concat(n) }, '사진을 붙였어요'); });
     else if (a === 'del') {
-      if (!window.confirm('이 질문을 지울까요?\n' + q.text.slice(0, 60))) return;
+      if (!window.confirm('이 질문을 삭제할까요?\n' + q.text.slice(0, 60))) return;
       post({ action: 'qdel', id: id }).then(function (j) {
-        if (!j || !j.ok) { toast('지우지 못했어요. 다시 해 주세요'); return; }
-        Q = Q.filter(function (x) { return x.id !== id; }); keep(); draw(); if (onChange) onChange(); toast('지웠어요');
+        if (!j || !j.ok) { toast('삭제하지 못했어요. 다시 해 주세요'); return; }
+        Q = Q.filter(function (x) { return x.id !== id; }); keep(); draw(); if (onChange) onChange(); toast('삭제했어요');
       });
     }
   }

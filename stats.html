@@ -371,7 +371,7 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
       '<div class="blk"><h3>⚖️ 비교해 본 기물 <small>' + P.cmps.length + '번</small></h3>' +
         (P.cmps.length ? '<div class="cmps">' + P.cmps.slice(0, 8).map(function (x) {
           var ks = x.cid.split(' '), nm = (x.q || '').split(' | ');
-          return '<div class="cmp1"><button type="button" class="cmp-x" data-delcmp="' + esc(x.t) + '" data-cid="' + esc(x.cid) + '" data-w="' + w + '" aria-label="이 비교 기록 지우기">✕ 지우기</button><div class="cmp-h">' + ago(x.t) + '</div><div class="th">' + ks.map(function (k, i) { return k.indexOf('col/') === 0 ? '<span class="cmpc" title="소장품">' + esc(nm[i] || '소장품') + '</span>' : thA(k, '', 'cmp-' + w); }).join('') + '</div><div class="cmp-n">' + esc(nm.join(' · ')) + '</div>' + (ks.some(function (k) { return k.indexOf('col/') === 0; }) ? '' : '<button type="button" data-recmp="' + esc(x.cid) + '">다시 비교하기</button>') + '</div>';
+          return '<div class="cmp1"><button type="button" class="cmp-x" data-delcmp="' + esc(x.t) + '" data-cid="' + esc(x.cid) + '" data-w="' + w + '" aria-label="이 비교 기록 삭제">✕ 삭제</button><div class="cmp-h">' + ago(x.t) + '</div><div class="th">' + ks.map(function (k, i) { return k.indexOf('col/') === 0 ? '<span class="cmpc" title="소장품">' + esc(nm[i] || '소장품') + '</span>' : thA(k, '', 'cmp-' + w); }).join('') + '</div><div class="cmp-n">' + esc(nm.join(' · ')) + '</div>' + (ks.some(function (k) { return k.indexOf('col/') === 0; }) ? '' : '<button type="button" data-recmp="' + esc(x.cid) + '">다시 비교하기</button>') + '</div>';
         }).join('') + '</div>' : '<p class="empty">아직 비교해 본 기물이 없어요. 기물 사진 창의 「비교에 담기」로 시작해요.</p>') + '</div>' +
       '<div class="blk"><h3>📚 많이 본 도록</h3>' +
         (bk.length ? '<ul class="rank">' + bk.map(function (b) { return '<li><span>' + esc(BOOK[b] || b) + '</span><i style="width:' + Math.max(6, P.books[b] / mx * 100) + '%"></i><b>' + P.books[b] + '번</b></li>'; }).join('') + '</ul>' : '<p class="empty">아직 기록이 없어요.</p>') + '</div>' +
@@ -387,7 +387,7 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
     if (dx) {
       var tt = dx.getAttribute('data-delcmp'), cid = dx.getAttribute('data-cid'), who = dx.getAttribute('data-w');
       D.logs.push({ t: new Date().toISOString(), who: who, kind: 'compare', cid: cid, q: '__del__|' + tt }); draw();
-      post({ action: 'log', who: who, kind: 'compare', cid: cid, q: '__del__|' + tt, page: 'stats.html' }).then(function (ok) { if (!ok) toast('지우지 못했어요. 다시 눌러 주세요'); });
+      post({ action: 'log', who: who, kind: 'compare', cid: cid, q: '__del__|' + tt, page: 'stats.html' }).then(function (ok) { if (!ok) toast('삭제하지 못했어요. 다시 눌러 주세요'); });
       return;
     }
     var b = e.target.closest && e.target.closest('[data-recmp]'); if (!b) return;
@@ -399,13 +399,13 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
     var w = q.who, ed = editId === q.id, an = ansId === q.id;
     return '<div class="qi' + (q.done ? ' done' : '') + '"><button type="button" class="ck" data-done="' + esc(q.id) + '" title="' + (q.done ? '아직 안 여쭤봤어요로' : '여쭤봤어요') + '">' + (q.done ? '✓' : '') + '</button><div>' +
       '<div class="qh"><span class="ow2 ' + (w === '거믄' ? 'g' : 'h') + '">' + esc(w) + '</span>' + ago(q.t) + (q.id.indexOf('cm_') === 0 ? ' · <span class="from">💬 기물 이야기에서</span>' : '') + (q.done ? ' · 여쭤봤어요' : '') + '</div>' +
-      (ed ? '<div class="qed"><textarea data-et="' + esc(q.id) + '">' + esc(q.text) + '</textarea><div class="r"><button type="button" data-cancel="1">그만두기</button><button type="button" class="ok" data-esave="' + esc(q.id) + '">고친 내용 저장</button></div></div>' : '<p class="qt">' + esc(q.text) + '</p>') +
+      (ed ? '<div class="qed"><textarea data-et="' + esc(q.id) + '">' + esc(q.text) + '</textarea><div class="r"><button type="button" data-cancel="1">그만두기</button><button type="button" class="ok" data-esave="' + esc(q.id) + '">수정한 내용 저장</button></div></div>' : '<p class="qt">' + esc(q.text) + '</p>') +
       ((q.photos && q.photos.length) ? '<div class="mp-row" style="margin:8px 0 2px">' + window.MOKGAGU_PHOTO.thumbs(q.photos, 'q-' + q.id, { big: true }) + '</div>' : '') +
       (q.cid ? '<a class="qobj" href="' + link(q.cid) + '" data-seq="' + esc(grp) + '" data-k="' + esc(q.cid) + '">' + (thumb(q.cid) ? '<img src="' + thumb(q.cid) + '" alt="">' : '') + esc(name(q.cid)) + '<small style="color:#8a837a">· ' + esc(BOOK[q.cid.split('/')[0]] || '') + '</small><em>사진 보기 ›</em></a>' : '') +
       (q.ans && !an ? '<div class="qans"><b>선생님 말씀</b>' + esc(q.ans) + '</div>' : '') +
       (an ? '<div class="qed"><textarea data-at="' + esc(q.id) + '" placeholder="선생님 말씀을 적어 두세요">' + esc(q.ans) + '</textarea><div class="r"><button type="button" data-cancel="1">그만두기</button><button type="button" class="ok" data-asave="' + esc(q.id) + '">말씀 저장</button></div></div>' : '') +
-      (ed || an ? '' : '<div class="qact"><button type="button" data-ans="' + esc(q.id) + '">✎ 선생님 말씀 ' + (q.ans ? '고치기' : '적기') + '</button><button type="button" data-edit="' + esc(q.id) + '">질문 고치기</button><button type="button" data-qpic="' + esc(q.id) + '">📷 사진 ' + ((q.photos && q.photos.length) ? '더 ' : '') + '붙이기</button>' +
-        (!q.done ? '<button type="button" data-later="' + esc(q.id) + '">다음 수업으로 미루기</button>' : '') + '<button type="button" class="del" data-del="' + esc(q.id) + '">지우기</button></div>') +
+      (ed || an ? '' : '<div class="qact"><button type="button" data-ans="' + esc(q.id) + '">✎ 선생님 말씀 ' + (q.ans ? '수정' : '적기') + '</button><button type="button" data-edit="' + esc(q.id) + '">질문 수정</button><button type="button" data-qpic="' + esc(q.id) + '">📷 사진 ' + ((q.photos && q.photos.length) ? '더 ' : '') + '붙이기</button>' +
+        (!q.done ? '<button type="button" data-later="' + esc(q.id) + '">다음 수업으로 미루기</button>' : '') + '<button type="button" class="del" data-del="' + esc(q.id) + '">삭제</button></div>') +
       '</div></div>';
   }
   /* 한 수업의 질문 목록 → 사진 창에서 넘길 목록 (질문 글과 말씀도 함께 넘겨 사진 창에 보여 준다) */
@@ -788,13 +788,13 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
     if (b.dataset.edit) { editId = b.dataset.edit; ansId = ''; draw(); var et = app.querySelector('[data-et]'); if (et) et.focus(); return; }
     if (b.dataset.ans) { ansId = b.dataset.ans; editId = ''; draw(); var at = app.querySelector('[data-at]'); if (at) at.focus(); return; }
     if (b.dataset.cancel) { editId = ansId = ''; draw(); return; }
-    if (b.dataset.esave) { var v = app.querySelector('[data-et]').value.trim(); if (v) qset(b.dataset.esave, { text: v }, '고쳤어요'); return; }
+    if (b.dataset.esave) { var v = app.querySelector('[data-et]').value.trim(); if (v) qset(b.dataset.esave, { text: v }, '수정했어요'); return; }
     if (b.dataset.asave) { qset(b.dataset.asave, { ans: app.querySelector('[data-at]').value.trim(), done: true }, '선생님 말씀을 적어 두었어요 — 공부방에도 쌓여요'); return; }
     if (b.dataset.later) { var q2 = D.questions.filter(function (x) { return x.id === b.dataset.later; })[0], up = upcoming(4), cur = q2.cls || up[0], nxt = up.filter(function (d) { return d > cur; })[0] || up[1]; qset(b.dataset.later, { cls: nxt }, md(nxt) + ' 수업으로 미뤘어요'); return; }
     if (b.dataset.del) {
-      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 지울까요? 한 번 더 누르세요'; setTimeout(function () { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '지우기'; } }, 3000); return; }
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 삭제할까요? 한 번 더 누르세요'; setTimeout(function () { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '삭제'; } }, 3000); return; }
       var id = b.dataset.del, keepQ = D.questions.slice(); D.questions = D.questions.filter(function (x) { return x.id !== id; }); draw();
-      post({ action: 'qdel', id: id }).then(function (ok) { if (!ok) { D.questions = keepQ; draw(); toast('지우지 못했어요'); } else toast('지웠어요'); });
+      post({ action: 'qdel', id: id }).then(function (ok) { if (!ok) { D.questions = keepQ; draw(); toast('삭제하지 못했어요'); } else toast('삭제했어요'); });
       return;
     }
     if (b.id === 'past') { past = !past; draw(); return; }
