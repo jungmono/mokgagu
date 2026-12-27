@@ -97,7 +97,7 @@ select{font:inherit;font-size:13px;border:1px solid #d9d4cc;border-radius:8px;pa
   }
   function drawWho() {
     var w = $('who');
-    if (C.isFam()) w.innerHTML = '<span>🔑 <b>가족 암호 확인됨</b> — 거믄·힌의 비공개 이야기까지 모두 보여요.</span><button type="button" class="btn ghost" id="out" style="margin-left:auto">이 기기에서 암호 지우기</button>';
+    if (C.isFam()) w.innerHTML = '<span>🔑 <b>가족 암호 확인됨</b> — 거믄·힌의 비공개 이야기까지 모두 보여요.</span><button type="button" class="btn ghost" id="out" style="margin-left:auto">이 기기에서 암호 삭제</button>';
     else w.innerHTML = '<span>지금은 <b>공개된 이야기</b>만 보여요. 거믄·힌은 가족 암호를 넣으면 비공개 이야기도 볼 수 있어요.</span>' +
       '<span style="display:inline-flex;gap:6px;margin-left:auto"><input type="password" id="code" placeholder="가족 암호" inputmode="text" autocapitalize="off" autocomplete="off"><button type="button" class="btn" id="go">확인</button></span>' +
       (C.state.codeErr ? '<span class="err">' + C.esc(C.state.codeErr) + '</span>' : '');
@@ -117,20 +117,20 @@ select{font:inherit;font-size:13px;border:1px solid #d9d4cc;border-radius:8px;pa
     var acts = '';
     if (editing === c.id) {
       return '<div class="cl-card editing' + (pub ? '' : ' priv') + '" data-cid="' + C.esc(c.cid) + '" data-no-star="1">' +
-        '<div class="cl-ph">' + ph + '</div><div class="cl-bd"><div class="cl-hd"><span class="cl-who ' + cls + '">' + C.esc(label) + '</span><span class="cl-item" style="font-size:15px">' + C.esc(r.name || c.cid) + '</span><span>고치는 중</span></div>' +
+        '<div class="cl-ph">' + ph + '</div><div class="cl-bd"><div class="cl-hd"><span class="cl-who ' + cls + '">' + C.esc(label) + '</span><span class="cl-item" style="font-size:15px">' + C.esc(r.name || c.cid) + '</span><span>수정하는 중</span></div>' +
         '<textarea class="cl-edit" id="cl-edit">' + C.esc(c.text) + '</textarea>' +
-        '<div class="cl-ebtn"><button type="button" class="btn ghost" data-ecancel="1">그만두기</button><button type="button" class="btn" data-esave="' + C.esc(c.id) + '">고친 내용 저장</button></div></div></div>';
+        '<div class="cl-ebtn"><button type="button" class="btn ghost" data-ecancel="1">그만두기</button><button type="button" class="btn" data-esave="' + C.esc(c.id) + '">수정한 내용 저장</button></div></div></div>';
     }
-    if (sure === c.id) acts = '<span class="cl-act">지울까요? <button type="button" data-yes="' + C.esc(c.id) + '">예</button><button type="button" data-no="1">아니오</button></span>';
+    if (sure === c.id) acts = '<span class="cl-act">삭제할까요? <button type="button" data-yes="' + C.esc(c.id) + '">예</button><button type="button" data-no="1">아니오</button></span>';
     else {
-      if (C.canEdit && C.canEdit(c)) acts += '<button type="button" data-edit="' + C.esc(c.id) + '">✎ 고치기</button>';
+      if (C.canEdit && C.canEdit(c)) acts += '<button type="button" data-edit="' + C.esc(c.id) + '">✎ 수정</button>';
       if (C.isFam() && fam && !c.pending) acts += '<button type="button" data-pub="' + C.esc(c.id) + '" data-to="' + (pub ? 0 : 1) + '">' + (pub ? '비공개로' : '공개하기') + '</button>';
-      if (C.canDel(c)) acts += '<button type="button" data-del="' + C.esc(c.id) + '">지우기</button>';
+      if (C.canDel(c)) acts += '<button type="button" data-del="' + C.esc(c.id) + '">삭제</button>';
       if (acts) acts = '<span class="cl-act">' + acts + '</span>';
     }
     return '<a class="cl-card' + (pub ? '' : ' priv') + '" href="index.html#see=' + encodeURIComponent(b) + '/' + encodeURIComponent(c.cid.slice(b.length + 1)) + '" data-cid="' + C.esc(c.cid) + '" data-no-star="1">' +
       '<div class="cl-ph">' + ph + '</div><div class="cl-bd"><div class="cl-hd"><span class="cl-who ' + cls + '">' + C.esc(label) + '</span>' +
-      (fam ? '<span class="cl-vis' + (pub ? ' pub' : '') + '">' + (pub ? '공개' : '🔒 비공개') + '</span>' : '') + '<span>' + C.esc(C.when(c.t)) + (c.edited ? ' · 고침' : '') + '</span>' + acts + '</div>' +
+      (fam ? '<span class="cl-vis' + (pub ? ' pub' : '') + '">' + (pub ? '공개' : '🔒 비공개') + '</span>' : '') + '<span>' + C.esc(C.when(c.t)) + (c.edited ? ' · 수정함' : '') + '</span>' + acts + '</div>' +
       '<div><span class="cl-item">' + C.esc(r.name || c.cid) + '</span><span class="cl-book">' + C.esc(BOOK[b] || b) + '</span></div>' +
       '<div class="cl-tx">' + C.esc(c.text) + '</div></div></a>';
   }

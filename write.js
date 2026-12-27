@@ -127,7 +127,7 @@
         return '<div class="wr-pc"><span class="mp-th">' + '<button type="button" class="mp-open" data-g="wr-ed" data-i="' + i + '"><img data-pid="' + esc(p.t || p.f) + '" alt=""></button><button type="button" class="mp-x" data-mpx="' + i + '" aria-label="사진 빼기">×</button></span><input data-cap="' + i + '" value="' + esc(p.c || '') + '" placeholder="사진 설명 (안 써도 돼요)" maxlength="80"></div>';
       }).join('');
       PH().thumbs(ED.photos, 'wr-ed');
-      return '<div class="wr-ed" id="wr-ed"><div class="wr-row">' + (ED.isNew ? '' : '<span class="wr-hint">' + esc(ED.who) + '이(가) 쓴 글 · 고치는 사람</span>') + '<span class="wr-seg">' + ['거믄', '힌'].map(function (w) { return '<button type="button" data-who="' + w + '" class="' + ((ED.isNew ? ED.who : me) === w ? 'on' : '') + '">' + w + '</button>'; }).join('') + '</span>' +
+      return '<div class="wr-ed" id="wr-ed"><div class="wr-row">' + (ED.isNew ? '' : '<span class="wr-hint">' + esc(ED.who) + '이(가) 쓴 글 · 수정하는 사람</span>') + '<span class="wr-seg">' + ['거믄', '힌'].map(function (w) { return '<button type="button" data-who="' + w + '" class="' + ((ED.isNew ? ED.who : me) === w ? 'on' : '') + '">' + w + '</button>'; }).join('') + '</span>' +
         '<select id="wr-cls" aria-label="수업 날짜">' + opts + '</select></div>' +
         '<input class="wr-title" id="wr-title" maxlength="100" placeholder="제목 — 예: 안궤와 책반닫이의 비례" value="' + esc(ED.title) + '">' +
         '<textarea class="wr-body" id="wr-body" placeholder="오늘 수업에서 보고 배운 것, 선생님 말씀, 기물의 특징을 바로 적어 주세요.&#10;&#10;## 작은 제목&#10;- 목록은 이렇게&#10;**굵게** 도 쓸 수 있어요">' + esc(ED.body) + '</textarea>' +
@@ -135,17 +135,17 @@
         '<div class="wr-row" style="margin:8px 0 0"><span class="wr-hint">' + (busy ? '<b>' + esc(busy) + '</b>' : '앨범·카메라에서 여러 장 · 최대 12장 · 종이 노트를 찍어 올려도 돼요. 적는 동안 이 기기에 임시저장돼요.') + '</span></div>' +
         (ED.audio.length ? '<div class="wr-au">' + ED.audio.map(function (a, i) { return auHTML(a, '<button type="button" class="x" data-aux="' + i + '">글에서 빼기</button>'); }).join('') + '</div>' : '') +
         '<div class="wr-msg" id="wr-msg">' + esc(msg) + '</div>' +
-        '<div class="wr-foot"><button type="button" class="no" id="wr-cancel">그만두기</button><button type="button" class="ok" id="wr-save"' + (saving ? ' disabled' : '') + '>' + (saving ? '저장하는 중…' : (ED.isNew ? '저장하고 공부방에 쌓기' : '고친 내용 저장')) + '</button></div></div>';
+        '<div class="wr-foot"><button type="button" class="no" id="wr-cancel">그만두기</button><button type="button" class="ok" id="wr-save"' + (saving ? ' disabled' : '') + '>' + (saving ? '저장하는 중…' : (ED.isNew ? '저장하고 공부방에 쌓기' : '수정한 내용 저장')) + '</button></div></div>';
     }
     function itemHTML(x) {
       var edited = x.editor && x.editor !== x.who;
       return '<article class="wr-it" id="wi-' + esc(x.id) + '"><div class="wr-meta"><i class="wr-ow ' + (x.who === '힌' ? 'h' : 'g') + '">' + esc(x.who) + '</i>' +
-        '<span>' + ago(x.created) + ' 작성</span>' + (edited || (x.updated && x.updated !== x.created) ? '<span>· <b>' + esc(x.editor || x.who) + '</b>이(가) ' + ago(x.updated) + ' 고침</span>' : '') +
+        '<span>' + ago(x.created) + ' 작성</span>' + (edited || (x.updated && x.updated !== x.created) ? '<span>· <b>' + esc(x.editor || x.who) + '</b>이(가) ' + ago(x.updated) + ' 수정함</span>' : '') +
         '<span class="wr-st' + (x.status === '정리됨' ? ' done' : '') + '">' + (x.status === '정리됨' ? '정리됨' : '정리 전') + '</span></div>' +
         (x.title ? '<h3>' + esc(x.title) + '</h3>' : '') + '<div class="wr-b">' + render(x.body) + '</div>' +
         ((x.audio || []).length ? '<div class="wr-au">' + x.audio.map(function (a) { return auHTML(a, ''); }).join('') + '</div>' : '') +
         (x.photos.length ? '<div class="mp-row" style="margin-top:10px">' + PH().thumbs(x.photos, 'wr-' + x.id, { big: true, cap: true }) + '</div>' : '') +
-        '<div class="wr-act"><button type="button" data-edit="' + esc(x.id) + '">고치기</button><button type="button" class="del" data-del="' + esc(x.id) + '">지우기</button></div></article>';
+        '<div class="wr-act"><button type="button" data-edit="' + esc(x.id) + '">수정</button><button type="button" class="del" data-del="' + esc(x.id) + '">삭제</button></div></article>';
     }
     function keepText() { var t = el.querySelector('#wr-title'), b2 = el.querySelector('#wr-body'); if (t) ED.title = t.value; if (b2) ED.body = b2.value; }
     /* 글에 붙은 녹음: 한 번 받은 것은 이 화면에 두고 바로 재생 */
@@ -171,7 +171,7 @@
       }).catch(function (j) { btn.disabled = false; btn.textContent = '▶ 녹음 듣기'; toast(j && j.err === 'code' ? '가족 암호가 맞지 않아요' : j && j.err === 'none' ? '드라이브에서 녹음을 찾지 못했어요' : '녹음을 받지 못했어요. 다시 눌러 주세요'); });
     }
     function draw() {
-      var h = '<p class="wr-tip"><b>수업 내용을 여기서 바로 적어요.</b> 거믄·힌이 서로의 글을 고칠 수 있고, 고치기 전 글은 시트에 남아요. 「정리 전」 글은 <b>「바로 쓰기 정리해줘」</b> 하면 수업 노트·퀴즈로 정리해 올려요.</p>';
+      var h = '<p class="wr-tip"><b>수업 내용을 여기서 바로 적어요.</b> 거믄·힌이 서로의 글을 수정할 수 있고, 수정하기 전 글은 시트에 남아요. 「정리 전」 글은 <b>「바로 쓰기 정리해줘」</b> 하면 수업 노트·퀴즈로 정리해 올려요.</p>';
       if (ED) h += edHTML(); else h += '<button type="button" class="wr-new" id="wr-new">＋ 새 글 쓰기' + (ls.get(K_DRAFT) ? ' <small style="font-weight:600">(적던 글이 있어요)</small>' : '') + '</button>';
       var g = groups(), days = Object.keys(g).sort().reverse();
       if (!loaded) h += '<p style="text-align:center;color:#756e65;margin:26px 0">불러오는 중…</p>';
@@ -204,7 +204,7 @@
           var n = j.item, at = -1; LIST.forEach(function (x, i) { if (x.id === n.id) at = i; }); if (at >= 0) LIST[at] = n; else LIST.push(n);
           ls.set(K_CACHE, JSON.stringify(LIST)); if (ED.isNew) ls.del(K_DRAFT); ED = null; draw(); toast('저장했어요 — 공부방에 쌓였어요');
         } else if (j && j.err === 'conflict') {
-          msg = '그 사이 ' + (j.item.editor || '다른 사람') + '이(가) 이 글을 고쳤어요. 「그만두기」 후 다시 열어 최신 글에서 고쳐 주세요. (지금 적은 글은 아래에 남겨 둬요)'; draw();
+          msg = '그 사이 ' + (j.item.editor || '다른 사람') + '이(가) 이 글을 수정했어요. 「그만두기」 후 다시 열어 최신 글에서 수정해 주세요. (지금 적은 글은 아래에 남겨 둬요)'; draw();
         } else { msg = '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; draw(); }
       }).catch(function () { saving = false; msg = '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (적은 글은 이 기기에 남아 있어요)'; draw(); });
     }
@@ -226,10 +226,10 @@
       if (b.dataset.edit) { var x = LIST.filter(function (y) { return y.id === b.dataset.edit; })[0]; if (x) { open(x); var ed = el.querySelector('#wr-ed'); if (ed) ed.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
       if (b.dataset.del) {
         var y = LIST.filter(function (z) { return z.id === b.dataset.del; })[0]; if (!y) return;
-        if (!confirm('이 글을 지울까요?\n「' + (y.title || '제목 없음') + '」 (사진은 드라이브에 그대로 남아요)')) return;
+        if (!confirm('이 글을 삭제할까요?\n「' + (y.title || '제목 없음') + '」 (사진은 드라이브에 그대로 남아요)')) return;
         fetch(API, { method: 'POST', body: JSON.stringify({ action: 'wdel', code: code(), id: y.id }) }).then(function (r) { return r.json(); }).then(function (j) {
-          if (j && j.ok) { LIST = LIST.filter(function (z) { return z.id !== y.id; }); ls.set(K_CACHE, JSON.stringify(LIST)); draw(); toast('지웠어요'); } else toast('지우지 못했어요. 다시 해 주세요');
-        }).catch(function () { toast('지우지 못했어요. 인터넷 연결을 확인해 주세요'); });
+          if (j && j.ok) { LIST = LIST.filter(function (z) { return z.id !== y.id; }); ls.set(K_CACHE, JSON.stringify(LIST)); draw(); toast('삭제했어요'); } else toast('삭제하지 못했어요. 다시 해 주세요');
+        }).catch(function () { toast('삭제하지 못했어요. 인터넷 연결을 확인해 주세요'); });
       }
     });
     el.addEventListener('input', function (e) {
@@ -267,7 +267,7 @@
           (PURL[r.id] ? '<audio controls src="' + PURL[r.id] + '"></audio>' : '') +
           (up ? '<div class="bar"><i style="width:' + Math.round(UP.i / UP.n * 100) + '%"></i></div><div class="hint">드라이브에 올리는 중 ' + Math.round(UP.i / UP.n * 100) + '% — 화면을 닫지 마세요</div>' :
             '<div class="rb" style="margin-top:6px">' + (PURL[r.id] ? '' : '<button type="button" data-pv="' + r.id + '">▶ 미리 듣기</button>') +
-            '<button type="button" class="up" data-dl="' + r.id + '">⬇ 휴대폰에 저장</button><button type="button" class="del" data-pdel="' + r.id + '"' + (UP ? ' disabled' : '') + '>지우기</button></div>') + '</div>';
+            '<button type="button" class="up" data-dl="' + r.id + '">⬇ 휴대폰에 저장</button><button type="button" class="del" data-pdel="' + r.id + '"' + (UP ? ' disabled' : '') + '>삭제</button></div>') + '</div>';
       }).join('') + '</div>';
     }
     function rpaint() {
@@ -360,7 +360,7 @@
       if (b.dataset.pv) { PURL[r.id] = URL.createObjectURL(r.blob); rpaint(); return; }
       if (b.dataset.up) { if (!UP) upload(r); return; }
       if (b.dataset.dl) { var a = document.createElement('a'); a.href = PURL[r.id] || URL.createObjectURL(r.blob); a.download = '수업녹음-' + new Date(r.t + 9 * 3600e3).toISOString().slice(0, 10) + '.' + (r.ext || 'webm'); document.body.appendChild(a); a.click(); a.remove(); return; }
-      if (b.dataset.pdel) { if (!confirm('이 녹음을 이 기기에서 지울까요?\n「휴대폰에 저장」으로 받아 두지 않았다면 되살릴 수 없어요.')) return; PEND = PEND.filter(function (x) { return x.id !== r.id; }); IDB.del(r.id).catch(function () {}); rpaint(); }
+      if (b.dataset.pdel) { if (!confirm('이 녹음을 이 기기에서 삭제할까요?\n「휴대폰에 저장」으로 받아 두지 않았다면 되살릴 수 없어요.')) return; PEND = PEND.filter(function (x) { return x.id !== r.id; }); IDB.del(r.id).catch(function () {}); rpaint(); }
     });
     window.addEventListener('beforeunload', function (e) { if (RC.on || UP) { e.preventDefault(); e.returnValue = ''; } });
     IDB.all().then(function (L) { if (L && L.length) { PEND = L.filter(function (r) { return r && r.blob; }).sort(function (a, b) { return a.t - b.t; }); rpaint(); } }).catch(function () {});

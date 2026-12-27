@@ -108,7 +108,7 @@
     var old = d.getElementById('hb-ask'); if (old) old.remove();
     var F = [['w', '가로'], ['d', '깊이'], ['h', '높이']], a = d.createElement('dialog'); a.id = 'hb-ask'; a.setAttribute('data-noshare', ''); a.setAttribute('aria-label', '치수 넣기');
     a.innerHTML = '<h2>' + esc(it.n) + '</h2><p>자료에서 ' + F.filter(function (f) { return !have[f[0]]; }).map(function (f) { return f[1]; }).join(', ') + ' 치수를 찾지 못했습니다.</p>' + (size ? '<p>적힌 치수: ' + esc(String(size).replace(/cm\s*cm/g, 'cm')) + '</p>' : '') +
-      '<p>' + (g ? '점선 칸은 ' + esc(g.by + g.kind + ' ' + g.n + '점') + '의 가운데값으로 어림했습니다. 아는 값이 있으면 고쳐 주세요.' : '아는 치수를 넣어 주세요.') + '</p>' +
+      '<p>' + (g ? '점선 칸은 ' + esc(g.by + g.kind + ' ' + g.n + '점') + '의 가운데값으로 어림했습니다. 아는 값이 있으면 수정해 주세요.' : '아는 치수를 넣어 주세요.') + '</p>' +
       F.map(function (f) { var v = have[f[0]] || g && g[f[0]] || '', e = !have[f[0]] && v; return '<label><span>' + f[1] + '</span><input type="number" inputmode="decimal" min="2" max="400" step="any" data-f="' + f[0] + '" value="' + v + '"' + (e ? ' class="est"' : '') + '><span>cm' + (e ? ' 어림' : '') + '</span></label>'; }).join('') +
       '<div class="bt"><button type="button" class="hb-go ok">이 치수로 담기</button><button type="button" class="hb-go hb-no">그만두기</button></div>';
     a.querySelector('.hb-no').onclick = function () { a.close(); };

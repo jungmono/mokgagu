@@ -66,8 +66,8 @@
   }
   function bar(s) {
     var k = esc(keyOf(s)), v = view(s);
-    return '<span class="ne-bar"><button type="button" data-ne="edit" data-nk="' + k + '">✏️ 고치기</button><button type="button" data-ne="photo" data-nk="' + k + '">📷 사진 추가</button></span>' +
-      (v.edited ? '<span class="ne-tag" title="' + esc(v.editor) + '이(가) 고침">고친 글</span>' : '');
+    return '<span class="ne-bar"><button type="button" data-ne="edit" data-nk="' + k + '">✏️ 수정</button><button type="button" data-ne="photo" data-nk="' + k + '">📷 사진 추가</button></span>' +
+      (v.edited ? '<span class="ne-tag" title="' + esc(v.editor) + '이(가) 수정함">수정한 글</span>' : '');
   }
   function photos(s) {
     var v = view(s); if (!v.photos.length) return '';
@@ -113,12 +113,12 @@
       return '<div class="ne-pc"><span class="mp-th"><button type="button" class="mp-open" data-g="ne-ed" data-i="' + i + '"><img data-pid="' + esc(p.t || p.f) + '" alt=""></button><button type="button" class="mp-x" data-nx="' + i + '" aria-label="사진 빼기">×</button></span><input type="text" data-ncap="' + i + '" value="' + esc(p.c || '') + '" placeholder="사진 설명 (안 써도 돼요)" maxlength="80"></div>';
     }).join('');
     PH().thumbs(ED.photos, 'ne-ed');
-    dlg.innerHTML = '<form id="ne-f" autocomplete="off"><h2>✏️ 노트 고치기 <small style="font-weight:500;color:#756e65">' + esc(s.owner || '거믄') + ' · ' + esc(s.date) + '</small></h2>' +
-      '<div class="ne-row"><span class="ne-hint">고치는 사람</span><span class="ne-seg">' + ['거믄', '힌'].map(function (w) { return '<button type="button" data-nwho="' + w + '" class="' + (ED.me === w ? 'on' : '') + '">' + w + '</button>'; }).join('') + '</span></div>' +
+    dlg.innerHTML = '<form id="ne-f" autocomplete="off"><h2>✏️ 노트 수정 <small style="font-weight:500;color:#756e65">' + esc(s.owner || '거믄') + ' · ' + esc(s.date) + '</small></h2>' +
+      '<div class="ne-row"><span class="ne-hint">수정하는 사람</span><span class="ne-seg">' + ['거믄', '힌'].map(function (w) { return '<button type="button" data-nwho="' + w + '" class="' + (ED.me === w ? 'on' : '') + '">' + w + '</button>'; }).join('') + '</span></div>' +
       '<div><label for="ne-title">제목</label><input type="text" id="ne-title" maxlength="100" value="' + esc(ED.t.title) + '"></div>' +
       '<div><label for="ne-lead">한 줄 요약</label><textarea id="ne-lead" rows="2" maxlength="600">' + esc(ED.t.lead) + '</textarea></div>' +
       '<div><label for="ne-tags">태그 <span class="ne-hint" style="font-weight:400">쉼표로 나눠요</span></label><input type="text" id="ne-tags" maxlength="200" value="' + esc(ED.t.tags) + '"></div>' +
-      '<div><label for="ne-body">본문</label><textarea id="ne-body" maxlength="20000">' + esc(ED.t.body) + '</textarea><div class="ne-hint">## 작은 제목 · - 목록 · **굵게** 로 꾸밀 수 있어요. 원래 노트의 낱말 뜻풀이 점선은 글을 고치면 사라질 수 있어요.</div></div>' +
+      '<div><label for="ne-body">본문</label><textarea id="ne-body" maxlength="20000">' + esc(ED.t.body) + '</textarea><div class="ne-hint">## 작은 제목 · - 목록 · **굵게** 로 꾸밀 수 있어요. 원래 노트의 낱말 뜻풀이 점선은 글을 수정하면 사라질 수 있어요.</div></div>' +
       '<div><label>덧붙인 사진</label><div id="ne-ph">' + ph + '</div><button type="button" class="mp-add" id="ne-pick"' + (busy ? ' disabled' : '') + '><b>＋</b>사진 추가</button><div class="ne-hint" id="ne-busy">' + esc(busy) + '</div></div>' +
       '<div id="ne-msg">' + esc(ED.msg || '') + '</div>' +
       '<div class="ne-act">' + (ED.had ? '<button type="button" class="rs" data-nact="reset">원래대로</button>' : '') + '<button type="button" data-nact="cancel">취소</button><button type="submit" class="go">저장</button></div></form>';
@@ -148,7 +148,7 @@
   }
   function finish(j, fromDlg) {
     if (j && j.ok) { save(); if (fromDlg && dlg.open) dlg.close(); ED = null; onChange(); toast('저장했어요'); return; }
-    var m = j && j.err === 'conflict' ? '다른 기기에서 먼저 고쳤어요. 창을 닫고 다시 열어 주세요.' : j && j.err === 'code' ? '가족 암호가 맞지 않아요.' : j && j.err === 'text' ? '바꾼 곳이 없어요.' : '저장하지 못했어요. 인터넷 연결을 확인해 주세요.';
+    var m = j && j.err === 'conflict' ? '다른 기기에서 먼저 수정했어요. 창을 닫고 다시 열어 주세요.' : j && j.err === 'code' ? '가족 암호가 맞지 않아요.' : j && j.err === 'text' ? '바꾼 곳이 없어요.' : '저장하지 못했어요. 인터넷 연결을 확인해 주세요.';
     if (j && j.err === 'conflict' && j.item) { EDITS[ED.key] = j.item; save(); }
     if (fromDlg && ED) { ED.msg = m; grab(); draw(); } else toast(m);
   }
@@ -179,7 +179,7 @@
     }
     if (b.dataset.nact === 'cancel') { dlg.close(); ED = null; return; }
     if (b.dataset.nact === 'reset') {
-      if (!confirm('이 노트를 원래대로 되돌릴까요? 고친 글과 덧붙인 사진이 빠져요.')) return;
+      if (!confirm('이 노트를 원래대로 되돌릴까요? 수정한 글과 덧붙인 사진이 빠져요.')) return;
       post({ action: 'ndel', key: ED.key, editor: ED.me }).then(function (j) { if (j && j.ok) { delete EDITS[ED.key]; } finish(j, true); }, function () { finish(null, true); });
     }
   });

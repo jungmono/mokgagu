@@ -90,7 +90,7 @@
       if (j && j.ok) { save(); return true; }
       if (j && j.err === 'action') return editByReplace(c, was);   // 시트 쪽이 아직 '고치기'를 모를 때: 새 글로 올리고 옛 글은 지움
       throw j;
-    }).catch(function () { c.text = was.text; c.edited = was.edited; state.err = '고치지 못했어요. 잠시 뒤에 다시 해 주세요.'; changed(); return false; });
+    }).catch(function () { c.text = was.text; c.edited = was.edited; state.err = '수정하지 못했어요. 잠시 뒤에 다시 해 주세요.'; changed(); return false; });
   }
   function editByReplace(c, was) {
     var n = { id: uid(), cid: c.cid, author: c.author, name: c.name || '', text: c.text, t: c.t, page: c.page || '', pub: !!c.pub, edited: c.edited };
@@ -107,7 +107,7 @@
     if (local.some(function (x) { return x.id === id; })) { local = local.filter(function (x) { return x.id !== id; }); save(); changed(); return; }
     all.forEach(function (x) { if (x.id === id) x.del = 1; }); changed();
     apiPost({ action: 'del', id: id, key: keys[id] || '' }).then(function (j) { if (!j.ok) throw j; all = all.filter(function (x) { return x.id !== id; }); delete keys[id]; save(); }).catch(function () {
-      all.forEach(function (x) { if (x.id === id) delete x.del; }); state.err = '지우지 못했어요. 잠시 뒤에 다시 해 주세요.'; changed();
+      all.forEach(function (x) { if (x.id === id) delete x.del; }); state.err = '삭제하지 못했어요. 잠시 뒤에 다시 해 주세요.'; changed();
     });
   }
   function setPub(id, pub) {
@@ -176,19 +176,19 @@
     var pub = isPub(c), vis = FAMW[c.author] ? '<span class="cm-vis' + (pub ? ' pub' : '') + '">' + (pub ? '공개' : '🔒 비공개') + '</span>' : '';
     var tail;
     if (editId === c.id) {
-      return '<div class="cm-it' + (pub ? '' : ' priv') + '"><div class="cm-hd"><span class="cm-who ' + cls + '">' + esc(label) + '</span>' + vis + '<span>고치는 중</span></div>' +
+      return '<div class="cm-it' + (pub ? '' : ' priv') + '"><div class="cm-hd"><span class="cm-who ' + cls + '">' + esc(label) + '</span>' + vis + '<span>수정하는 중</span></div>' +
         '<textarea class="cm-edit" data-eid="' + esc(c.id) + '">' + esc(c.text) + '</textarea>' +
-        '<div class="cm-row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="cm-go ghost" data-ecancel="1">그만두기</button><button type="button" class="cm-go" data-esave="' + esc(c.id) + '">고친 내용 저장</button></div></div>';
+        '<div class="cm-row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="cm-go ghost" data-ecancel="1">그만두기</button><button type="button" class="cm-go" data-esave="' + esc(c.id) + '">수정한 내용 저장</button></div></div>';
     }
-    if (sureId === c.id) tail = '<span class="cm-sure">지울까요?<button type="button" data-yes="' + esc(c.id) + '">예</button><button type="button" data-no="1">아니오</button></span>';
+    if (sureId === c.id) tail = '<span class="cm-sure">삭제할까요?<button type="button" data-yes="' + esc(c.id) + '">예</button><button type="button" data-no="1">아니오</button></span>';
     else {
       var acts = '';
-      if (canEdit(c)) acts += '<button type="button" data-edit="' + esc(c.id) + '">✎ 고치기</button>';
+      if (canEdit(c)) acts += '<button type="button" data-edit="' + esc(c.id) + '">✎ 수정</button>';
       if (fam && FAMW[c.author] && !c.pending) acts += '<button type="button" data-pub="' + esc(c.id) + '" data-to="' + (pub ? 0 : 1) + '">' + (pub ? '비공개로' : '공개하기') + '</button>';
-      if (canDel(c)) acts += '<button type="button" class="cm-del" data-del="' + esc(c.id) + '">지우기</button>';
+      if (canDel(c)) acts += '<button type="button" class="cm-del" data-del="' + esc(c.id) + '">삭제</button>';
       tail = acts ? '<span class="cm-act">' + acts + '</span>' : '';
     }
-    return '<div class="cm-it' + (pub ? '' : ' priv') + '"><div class="cm-hd"><span class="cm-who ' + cls + '">' + esc(label) + '</span>' + vis + '<span>' + esc(when(c.t)) + (c.edited ? ' · 고침' : '') + (c.pending ? ' · 이 기기에만 저장됨' : '') + '</span>' + tail + '</div><div class="cm-tx">' + esc(c.text) + '</div></div>';
+    return '<div class="cm-it' + (pub ? '' : ' priv') + '"><div class="cm-hd"><span class="cm-who ' + cls + '">' + esc(label) + '</span>' + vis + '<span>' + esc(when(c.t)) + (c.edited ? ' · 수정함' : '') + (c.pending ? ' · 이 기기에만 저장됨' : '') + '</span>' + tail + '</div><div class="cm-tx">' + esc(c.text) + '</div></div>';
   }
   function panelHTML(cid) {
     var cs = byCid(cid), w = who();

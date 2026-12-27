@@ -311,8 +311,8 @@ ${base()}
       panel.innerHTML = `<h3>${esc(r[1])} <small style="font-weight:400;color:#7a6c50">${r[2]}${pn ? ' · ' + pn : ''}</small></h3>
 ${jgHTML(JG[id])}
 <div id="bm-d" style="white-space:pre-wrap;line-height:1.6;font-size:15px">${esc(d)}</div>
-<div class="src">출처: ${esc(r[9])}${edits[id] != null ? ' · (고친 글' + (meta[id] && meta[id].editor ? ' · ' + esc(meta[id].editor) : '') + ')' : ''}</div>
-<div class="bm-b"><button type="button" id="bm-e">편집</button></div>
+<div class="src">출처: ${esc(r[9])}${edits[id] != null ? ' · (수정한 글' + (meta[id] && meta[id].editor ? ' · ' + esc(meta[id].editor) : '') + ')' : ''}</div>
+<div class="bm-b"><button type="button" id="bm-e">수정</button></div>
 <div class="bm-it">${items(p) || '<span class="src">이 지역으로 분류된 기물이 아직 없어요.</span>'}</div>
 ${KEY ? '<div id="bm-k"></div>' : ''}`;
       fillOwn(panel); emit(p);

@@ -122,7 +122,7 @@
     }
     function draw(label) {
       res.hidden = false;
-      var h = '<h3>‘' + esc(label) + '’ — 「' + esc(title) + '」에서 <b>' + hits.length.toLocaleString('ko-KR') + '</b>건<button type="button" data-clear="1">지우기</button></h3>';
+      var h = '<h3>‘' + esc(label) + '’ — 「' + esc(title) + '」에서 <b>' + hits.length.toLocaleString('ko-KR') + '</b>건<button type="button" data-clear="1">삭제</button></h3>';
       if (!hits.length) h += '<div class="st-empty">이 도록에는 찾는 물건이 없어요. 다른 이름으로 찾아보거나, 처음 화면에서 모든 도록을 찾아보세요.</div>';
       else h += '<div class="st-grid">' + hits.slice(0, limit).map(function (r, i) {
         return '<button type="button" class="st-it" data-i="' + i + '" data-cid="' + esc(r.b + '/' + r.pid) + '"><div class="ph">' + (r.t ? '<img loading="lazy" src="' + (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang|silpae|sopum)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg') + '" alt="">' : '') + '</div>' +
