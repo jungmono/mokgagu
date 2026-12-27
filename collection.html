@@ -62,9 +62,9 @@ button{font:inherit;cursor:pointer}
 .it{display:flex;flex-direction:column;text-align:left;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;transition:box-shadow .15s,transform .15s}
 .it:hover{box-shadow:0 10px 26px rgba(0,0,0,.1);transform:translateY(-2px)}
 .it:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.it .ph{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;overflow:hidden;position:relative}
-.it .ph img{width:100%;height:100%;object-fit:cover}
-.it .ph .none{width:46%;opacity:.25}
+.it .ph{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;overflow:hidden;position:relative}
+.it .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}   /* 잘라내지 않고 전체를 줄여서 (2026-12-27) */
+.it .ph .none{position:static;width:46%;opacity:.25}
 .it .ph .n{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:999px;padding:2px 8px}
 .it .ph .pend{position:absolute;left:8px;top:8px;background:#fbf7ec;color:#6b5a2a;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
 .it .tx{padding:12px 14px 14px}
@@ -85,7 +85,7 @@ dialog::backdrop{background:rgba(20,20,24,.58)}
 .vw .main .none{width:40%;opacity:.25;padding:40px 0}
 .strip{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
 .strip button{flex:none;width:64px;height:64px;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;background:var(--soft)}
-.strip button.on{border-color:var(--fg)}.strip img{width:100%;height:100%;object-fit:cover}
+.strip button.on{border-color:var(--fg)}.strip img{width:100%;height:100%;object-fit:contain}
 .vw .info{flex:1 1 40%;min-width:240px}
 .vw .info h3{margin:2px 0 10px;font-size:24px;font-weight:900;letter-spacing:-.04em;line-height:1.25}
 .vw dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:15px}
@@ -107,7 +107,7 @@ dialog::backdrop{background:rgba(20,20,24,.58)}
 .pic{position:relative;width:104px}
 .pic .im{width:104px;height:104px;border-radius:10px;overflow:hidden;background:var(--soft);border:2px solid transparent}
 .pic.first .im{border-color:var(--fg)}
-.pic img{width:100%;height:100%;object-fit:cover}
+.pic img{width:100%;height:100%;object-fit:contain}
 .pic .x{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--k);color:#fff;font-size:13px;line-height:24px;padding:0}
 .pic .mk{display:block;width:100%;margin-top:4px;border:0;background:none;font-size:12px;color:var(--muted);padding:0}
 .pic.first .mk{color:var(--fg);font-weight:900}
@@ -298,8 +298,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       (function (j) { apiGet({ action: 'cimg', id: j.id }).then(j.ok, j.no).then(function () { netN--; pump(); }); })(j);
     }
   }
-  /* 작은 사진은 24장씩 묶어서 받는다 (시트 스크립트 v23 이상). 옛 배포본이면 아래 한 장씩 받기로 넘어간다. */
-  var bulkQ = [], bulkT = 0, bulkOK = true, bulkWait = {};
+  /* 작은 사진은 6장씩 묶어 네 줄로 함께 받는다 — 24장을 한 묶음으로 받으면 마지막 장이 준비될 때까지 한 장도 안 보인다 (2026-12-27).
+     (시트 스크립트 v23 이상) 옛 배포본이면 아래 한 장씩 받기로 넘어간다. */
+  var bulkQ = [], bulkN = 0, bulkT = 0, bulkOK = true, bulkWait = {};
   function bulkGet(id) {
     return new Promise(function (ok, no) {
       (bulkWait[id] = bulkWait[id] || []).push({ ok: ok, no: no }); bulkQ.push(id);
@@ -307,13 +308,16 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     });
   }
   function bulkRun() {
-    var ids = bulkQ.splice(0, 24); if (!ids.length) return;
+    while (bulkN < 4 && bulkQ.length) bulkOne(bulkQ.splice(0, 6));
+  }
+  function bulkOne(ids) {
+    function give(got) { ids.forEach(function (id) { var w = bulkWait[id] || []; delete bulkWait[id]; w.forEach(function (x) { x.ok(got && got[id] ? { ok: true, data: got[id].data, type: got[id].type } : null); }); }); }
+    bulkN++;
     apiGet({ action: 'cimgs', ids: ids }).then(function (j) {
       var got = j && j.ok && j.imgs;
       if (!got) bulkOK = false;
-      ids.forEach(function (id) { var w = bulkWait[id] || []; delete bulkWait[id]; w.forEach(function (x) { x.ok(got && got[id] ? { ok: true, data: got[id].data, type: got[id].type } : null); }); });
-    }, function () { ids.forEach(function (id) { var w = bulkWait[id] || []; delete bulkWait[id]; w.forEach(function (x) { x.ok(null); }); }); });
-    if (bulkQ.length) setTimeout(bulkRun, 0);
+      give(got);
+    }, function () { give(null); }).then(function () { bulkN--; bulkRun(); });
   }
   /* 큰 사진 미리 받아 두기 (2026-12-22): 사진은 이미 올릴 때 긴 변 1800px로 줄여 두었는데(화질 유지),
      시트 스크립트를 거치면 크기와 상관없이 한 장에 2~3초가 걸린다. 그래서 목록을 연 뒤 뒤에서 큰 사진을
@@ -326,6 +330,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       var todo = want.filter(function (id, i) { return !have[i]; }), run = 0;
       function next() {
         if (!todo.length) return;
+        if (bulkN || bulkQ.length || netQ.length) { if (!run) setTimeout(next, 500); return; }   /* 목록의 작은 사진이 먼저 */
         if ($('vw') && $('vw').open && run) return;   /* 사진 창이 열려 있으면 그 사진이 먼저 — 한 줄로만 받는다 */
         var ids = todo.splice(0, 3); run++;
         apiGet({ action: 'cimgs', ids: ids }).then(function (j) {
@@ -359,7 +364,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   }, { rootMargin: '600px 0px' }) : null;
   function fillOne(im, front) {
     var id = im.dataset.pid; if (!id) return; im.removeAttribute('data-pid');
-    imgURL(id, front, im.dataset.th === '1').then(function (u) { if (u) im.src = u; else im.replaceWith(Object.assign(document.createElement('img'), { src: 'mark_angwe.png', className: 'none', alt: '' })); });
+    imgURL(id, front, im.dataset.th === '1').then(function (u) { if (u) im.src = u; else if (!im.getAttribute('src')) im.replaceWith(Object.assign(document.createElement('img'), { src: 'mark_angwe.png', className: 'none', alt: '' })); });
   }
   function fillImgs(root) {
     (root || document).querySelectorAll('img[data-pid]').forEach(function (im) {
@@ -453,7 +458,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       '<div class="bar"><span class="seg st" id="stf">' + ['소장', '판매 예정', '판매함', '전체'].map(function (k) { var n = k === '전체' ? items.length : items.filter(function (x) { return st(x) === k; }).length; return '<button type="button" data-st="' + k + '" class="' + (stf === k ? 'on' : '') + '">' + k + ' <small>' + n + '</small></button>'; }).join('') + '</span></div>';
     h += '<div class="grid" id="grid">' + (shown.length ? shown.map(function (x, i) {
       var p = (x.photos || [])[0];
-      return '<button type="button" class="it" data-i="' + i + '"><div class="ph">' + (p ? '<img data-th="' + (p.t ? 1 : 0) + '" data-pid="' + esc(p.t || p.f) + '" alt="">' : '<img class="none" src="mark_angwe.png" alt="">') +
+      return '<button type="button" class="it" data-i="' + i + '"><div class="ph">' + (p ? '<img data-th="' + (p.t ? 1 : 0) + '" data-pid="' + esc(p.t || p.f) + '"' + (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p.s || '') ? ' src="' + p.s + '"' : '') + ' alt="">' : '<img class="none" src="mark_angwe.png" alt="">') +
         ((x.photos || []).length > 1 ? '<span class="n">📷 ' + x.photos.length + '</span>' : '') + (x.pending ? '<span class="pend">이 기기에만</span>' : '') + (st(x) !== '소장' ? '<span class="stb' + (st(x) === '판매함' ? ' done' : '') + '">' + st(x) + '</span>' : '') + '</div>' +
         '<div class="tx"><div class="nm">' + owners(x.owner) + esc(x.name) + '</div>' + (x.kind ? '<div class="kd">' + esc(x.kind) + '</div>' : '') +
         '<div class="mt">' + esc([fmtD(x.bought), x.place].filter(Boolean).join(' · ')) + '</div>' + (st(x) !== '소장' && (x.sprice || x.sold) ? '<div class="mt sl">' + esc([st(x) === '판매함' ? '판매' : '판매 예정', fmtD(x.sold), won(x.sprice)].filter(Boolean).join(' · ')) + '</div>' : '') + '</div></button>';
@@ -704,26 +709,45 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     p.busy = true; $('cr').close(); drawPics();
     Promise.all([shrink(c, 1800, .88), shrink(c, 480, .8)]).then(function (b) {
       p.blobF = b[0]; p.blobT = b[1]; if (p.url && /^blob:/.test(p.url)) URL.revokeObjectURL(p.url);
-      p.url = URL.createObjectURL(b[1]); delete p.f; delete p.t;      // 자른 사진은 새 사진으로 올라간다
+      p.url = URL.createObjectURL(b[1]); delete p.f; delete p.t; delete p.s; delete p.done;      // 자른 사진은 새 사진으로 올라간다
       p.crop = { x: r.x, y: r.y, w: r.w, h: r.h, rot: CR.rot, ratio: CR.ratio };
       p.busy = false; drawPics();
       $('fm-msg').textContent = '잘랐어요. 「저장」을 눌러야 소장품에 반영돼요.';
     });
   });
 
-  function uploadPic(p, n, total) {
-    if (p.f) return Promise.resolve({ f: p.f, t: p.t });
-    $('fm-msg').textContent = '사진 올리는 중… ' + n + ' / ' + total;
-    return Promise.all([toB64(p.blobF), toB64(p.blobT)]).then(function (b) {
-      return apiPost({ action: 'cphoto', data: b[0], name: 'full' }).then(function (j1) {
-        if (!j1.ok) throw j1;
-        return apiPost({ action: 'cphoto', data: b[1], name: 'thumb' }).then(function (j2) {
-          if (!j2.ok) throw j2;
-          idb.put('img', p.blobF, j1.id).catch(function () {}); idb.put('img', p.blobT, j2.id).catch(function () {});
-          return { f: j1.id, t: j2.id };
-        });
+  function uploadPic(p) {   // 큰 사진·작은 사진을 함께 올린다
+    if (p.f) return Promise.resolve({ f: p.f, t: p.t, s: p.s });
+    function up(blob, name) {
+      return toB64(blob).then(function (b) { return apiPost({ action: 'cphoto', data: b, name: name }); }).then(function (j) {
+        if (!j.ok) throw j;
+        urls[j.id] = URL.createObjectURL(blob); idb.put('img', blob, j.id).catch(function () {});   // 방금 올린 사진은 다시 받지 않고 바로 보인다
+        return j.id;
       });
-    });
+    }
+    return Promise.all([up(p.blobF, 'full'), up(p.blobT, 'thumb')]).then(function (r) { return p.done = { f: r[0], t: r[1] }; });
+  }
+  function uploadAll(list) {   // 사진 두 장씩 나란히 올리고, 순서는 그대로 둔다. 실패하고 다시 저장하면 이미 올린 사진은 건너뛴다
+    var out = [], at = 0, done = 0, bad = null, total = list.filter(function (p) { return !p.f && !p.done; }).length;
+    function say() { if (total) $('fm-msg').textContent = '사진 올리는 중… ' + done + ' / ' + total; }
+    function run() {
+      if (bad || at >= list.length) return Promise.resolve();
+      var i = at++, p = list[i], fresh = !p.f && !p.done;
+      return (p.done ? Promise.resolve(p.done) : uploadPic(p)).then(function (r) { out[i] = r; if (fresh) { done++; if (!bad) say(); } return run(); }, function (e) { bad = bad || e || {}; });
+    }
+    say(); return Promise.all([run(), run()]).then(function () { if (bad) throw bad; return out; });
+  }
+  /* 대표 사진의 아주 작은 미리보기(200px, 약 5KB)를 목록 글과 함께 적어 둔다.
+     다른 기기에서 처음 열어도 목록이 뜨는 순간 사진이 보이고, 선명한 사진은 뒤이어 바뀐다 (2026-12-27) */
+  function withPreview(photos) {
+    var out = photos.map(function (p) { return { f: p.f, t: p.t }; }), p = photos[0];
+    if (!p) return Promise.resolve(out);
+    if (p.s) { out[0].s = p.s; return Promise.resolve(out); }
+    return imgURL(p.t || p.f, true, !!p.t).then(function (u) {
+      if (!u) return out;
+      return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = u; })
+        .then(function (im) { return shrink(im, 200, .55); }).then(toB64).then(function (b) { if (b && b.length < 20000) out[0].s = 'data:image/jpeg;base64,' + b; return out; });
+    }).catch(function () { return out; });
   }
   function localPic(p) {   // 시트가 아직 없을 때: 이 기기에 사진을 넣어 둔다
     if (p.f) return Promise.resolve({ f: p.f, t: p.t });
@@ -739,10 +763,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { it[k] = f.elements[k].value.trim(); if (k === 'price' || k === 'sprice') it[k] = unwon(it[k]); });
     busy = true; $('fm-go').disabled = true; $('fm-x').disabled = true;
     var useServer = mode === 'server' && !(editing && editing.pending);
-    var total = pics.filter(function (p) { return !p.f; }).length, n = 0;
-    var chain = Promise.resolve([]);
-    pics.forEach(function (p) { chain = chain.then(function (acc) { if (!p.f) n++; return (useServer ? uploadPic(p, n, total) : localPic(p)).then(function (r) { acc.push(r); return acc; }); }); });
-    chain.then(function (photos) {
+    (useServer ? uploadAll(pics).then(withPreview) : Promise.all(pics.map(localPic))).then(function (photos) {
       it.photos = photos;
       if (!useServer) {
         it.created = editing && editing.created || new Date().toISOString();
@@ -775,9 +796,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
         return (it.photos || []).reduce(function (q2, x) {
           return q2.then(function () {
             if (!/^L/.test(x.f)) { ph.push(x); return; }
-            return Promise.all([idb.get('img', x.f), idb.get('img', x.t)]).then(function (b) { return uploadPic({ blobF: b[0], blobT: b[1] }, 0, 0); }).then(function (r) { ph.push(r); });
+            return Promise.all([idb.get('img', x.f), idb.get('img', x.t)]).then(function (b) { return uploadPic({ blobF: b[0], blobT: b[1] }); }).then(function (r) { ph.push(r); });
           });
-        }, Promise.resolve()).then(function () {
+        }, Promise.resolve()).then(function () { return withPreview(ph); }).then(function (ph) {
           var send = Object.assign({}, it, { photos: ph }); delete send.pending;
           return apiPost({ action: 'csave', item: send });
         }).then(function (j) {
