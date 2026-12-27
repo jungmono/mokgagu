@@ -1,6 +1,6 @@
 /* 도록 목록 — 한 곳. 새 도록을 넣을 때는 여기에만 한 줄 추가한다(홈 화면 index.html 과 도록 머리 site.js 가 함께 읽음). */
 window.MOKGAGU_BOOKS = [
-  { path: 'nmk', title: '국립중앙박물관 소장품', desc: '국립중앙박물관 소장품 검색으로 모은 우리 목가구', items: 432, icon: 'bandaji', tone: 'meok', added: '2026-10-18', group: 'museum' },
+  { path: 'nmk', title: '국립중앙박물관 소장품', desc: '국립중앙박물관 소장품 검색으로 모은 우리 목가구', items: 431, icon: 'bandaji', tone: 'meok', added: '2026-10-18', group: 'museum' },
   { path: 'heritage', title: '국가유산 목공예', desc: '국가유산포털 유물·생활공예·목공예 — 국보·보물·민속문화유산 등 지정 문화유산', items: 19, icon: 'ham', tone: 'ju', added: '2026-10-18', group: 'museum' },
   { path: 'museums-open', title: '박물관 공개자료 모음', desc: 'e뮤지엄 전국 박물관·메트로폴리탄·V&A·시카고·클리블랜드 공개 API 목가구 — 박물관·이용조건·원문 링크', items: 5711, icon: 'bandaji', tone: 'nok', added: '2026-12-21', group: 'museum' },
   { path: 'ewha', title: '이화여대박물관 목기·목가구', desc: '이화여자대학교 박물관 소장 나무 유물 31점 — 소반·탁자·장·농·함·서안, 박물관 해설과 원본 사진', items: 31, icon: 'bandaji', tone: 'meok', added: '2026-10-23', group: 'museum' },

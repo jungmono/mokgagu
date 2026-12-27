@@ -318,9 +318,9 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 </div>
 
 <script src="menu-data.js?v=202612261150"></script>
-<script src="books.js?v=202612261150"></script>
+<script src="books.js?v=202612270458"></script>
 <script src="find.js?v=202612271000"></script>
-<script src="quick-n.js?v=202612270108"></script>
+<script src="quick-n.js?v=202612270459"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -503,7 +503,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=202612261150'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612270458'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
