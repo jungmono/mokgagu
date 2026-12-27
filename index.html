@@ -96,6 +96,8 @@ h1 .ttl-ico.ttl-angwe{height:clamp(30px,4.8vw,55px)}
 /* 기물 단추 아이콘: 힌 — 밝은 바탕에 검은 그림 하나로 */
 .qi.m0,.qi.m1,.qi.m2,.qi.m3,.qi.m4,.qi.m5,.qi.m6,.qi.m7{background:#f1efeb;color:#1d1b18}
 .quick svg{width:32px;height:32px}
+.quick button{padding-bottom:8px;white-space:nowrap}.quick .qn{font-size:12px;font-weight:600;color:#6b665e;margin-top:-4px;line-height:1.2}
+@media (max-width:560px){.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.quick button{width:auto;padding:8px 0 7px;gap:4px;font-size:12px;letter-spacing:-.04em;border-radius:12px}.quick .qi{width:38px;height:38px;border-radius:10px}.quick svg{width:28px;height:28px}.quick .qn{font-size:11.5px;margin-top:-3px}}/* 휴대폰: 6개씩 두 줄 (2026-12-27) */
 #results{margin-bottom:12px}
 .r-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin:0 0 16px}
 .r-head h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em}
@@ -160,7 +162,7 @@ footer{margin-top:44px;text-align:center;font-size:13px;color:var(--muted);line-
 .eyebrow.eb-top{position:absolute;top:14px;left:16px;right:auto;justify-content:flex-start;margin:0;z-index:5}
 body{position:relative}
 .ew .mid{margin:0 .3em;font-weight:900;color:#111}
-.r-fac{margin:0 0 12px}.r-fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.r-fl{font-size:13px;color:#6b665e;min-width:36px}.r-sub{font-size:15px;font-weight:600;color:#8a2f22}.r-clr{border-color:#8a2f22!important;color:#8a2f22}
+.r-fac{margin:0 0 12px}.r-fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}#r-spg{width:100%;margin:4px 0 2px}.r-spg .r-more,.r-gp .r-more{display:inline-block;margin:0;font-size:13px;font-weight:600;padding:5px 12px;border:1px dashed #999}.r-spg{padding:0 0 6px;border-bottom:1px dashed rgba(179,154,106,.45)}.r-chip.r-spn{font-weight:800;border-color:#8c8270}.r-fl{font-size:13px;color:#6b665e;min-width:36px}.r-sub{font-size:15px;font-weight:600;color:#8a2f22}.r-clr{border-color:#8a2f22!important;color:#8a2f22}
 
 /* ───── 첫 화면: 고정 메뉴 줄 · 도록 서가 · 탐색 도구/자료 묶음 · 거믄·힌의 방 (2026-10-27) ───── */
 html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--kraft:#f9f4e6;--kraft-line:#d9cfb4;--board:#3a2a1c}
@@ -280,7 +282,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   <nav class="quick" id="quick" aria-label="기물로 바로 찾기"></nav>
 
   <section id="results" hidden>
-    <div class="r-head"><h2 id="r-title"></h2><button type="button" class="r-home" id="r-home" title="검색을 닫고 첫 화면으로">✕ 홈으로</button><div class="r-chips" id="r-chips"></div></div>
+    <div class="r-head"><h2 id="r-title"></h2><button type="button" class="r-home" id="r-home" title="검색을 닫고 첫 화면으로">✕ 홈으로</button><div id="r-spg" class="r-fac"></div><div class="r-chips" id="r-chips"></div></div>
     <div id="r-own"></div>
     <div id="r-fac" class="r-fac"></div>
     <div class="r-isort" id="r-isort" hidden></div>
@@ -317,10 +319,12 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 
 <script src="menu-data.js?v=202612261150"></script>
 <script src="books.js?v=202612261150"></script>
+<script src="find.js?v=202612271000"></script>
+<script src="quick-n.js?v=202612270048"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
-   icon  : bandaji(반닫이) · seoan(서안) · soban(소반) · takja(사방탁자) · duiju(뒤주) · yakjang(약장) · jang(장)·nong(농) · ham(함) · sopum(소품) 중 하나
+   icon  : bandaji(반닫이) · seoan(서안) · soban(소반) · takja(사방탁자) · duiju(뒤주) · yakjang(약장) · jang(장)·nong(농) · ham(함) · mungap(문갑) · sopum(소품) 중 하나
    tone  : ju(주칠) · meok(먹) · hwang(황동) · jjok(쪽빛) · nok(녹색) · jaju(자주) 중 하나
    added : 추가한 날짜 (가장 최근 날짜의 도록이 위 큰 배너에 나옵니다)            */
 const DASHBOARDS = window.MOKGAGU_BOOKS;
@@ -332,6 +336,8 @@ const ICONS = {
   seoan: '<path d="M2.5 9.2c.6 1.4 1.4 1.8 2.6 1.8h21.8c1.2 0 2-.4 2.6-1.8"/><path d="M6 11v16M26 11v16"/><rect x="9" y="11" width="14" height="4.2"/><path d="M15 13.1h2"/><path d="M6 19.5h20"/><path d="M6 24.5h20"/>',
   /* 소반(나주반): 변죽 두른 네모 천판, 단순한 운각, 곧은 일자 다리와 낮은 중대 */
   soban: '<path d="M2.5 9.5h27"/><path d="M3.5 9.5v1.8h25V9.5"/><path d="M6.5 11.5v2.2c2.2 0 2.6 1.8 4.8 1.8h9.4c2.2 0 2.6-1.8 4.8-1.8v-2.2"/><path d="M7.5 11.5v16.5M24.5 11.5v16.5"/><path d="M11 15.5v10.5M21 15.5v10.5"/><path d="M7.5 23.5h17"/>',
+  /* 문갑: 낮고 긴 몸에 서랍과 여닫이문, 짧은 다리 */
+  mungap: '<path d="M2 10h28"/><rect x="3.5" y="10" width="25" height="12.5"/><path d="M3.5 14.8h25M12 10v12.5M20 10v12.5"/><path d="M7 12.4h1.6M15.2 12.4h1.6M23.4 12.4H25"/><path d="M14.6 18.6h2.8"/><path d="M5 22.5V26M27 22.5V26"/>',
   /* 사방탁자: 네 기둥에 층널, 가운데 서랍 */
   takja: '<path d="M9 2.5v27M23 2.5v27"/><path d="M8 3.5h16"/><path d="M9 10.5h14M9 17.5h14M9 22h14M9 26h14"/><path d="M15 19.75h2"/>',
   /* 뒤주: 긴 기둥다리, 천판 위 반쪽 뚜껑과 자물쇠 앞바탕 */
@@ -363,7 +369,7 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.24';
+const SITE_UPDATED='2026.12.27';
 document.getElementById('updated').textContent = fmt(SITE_UPDATED > latest.added ? SITE_UPDATED : latest.added) + '.';
 
 const grid = document.getElementById('grid');
@@ -479,8 +485,7 @@ window.addEventListener('hashchange', () => { if (location.hash.startsWith('#see
 render();
 
 /* ───────── 물건 이름 검색 ───────── */
-const PROV = /(경기|강원|충청|전라|경상|황해|평안|함경|제주)(남|북)?도/g;
-const norm = (s) => s.toLowerCase().replace(/\s+/g, '').replace(PROV, '$1$2');
+const norm = MKFIND.norm;
 const ORDER = DASHBOARDS.map((d) => d.path);
 /* e뮤지엄 서가 5곳: 사진은 photos/emuseum/<pid>.jpg, 작은 사진은 thumbs/emu/<pid>.jpg, 좋아요·이야기는 emuseum/<pid> */
 const EMUB = ['nfm', 'gjfolk', 'dgu', 'yecheon', 'sokcho', 'miribeol', 'andong', 'jeonjudae', 'busancity', 'wonjuemu', 'sangju', 'gimhae', 'namgaram', 'bupyeong', 'gyeongun', 'tongyeong', 'ulsan', 'snu', 'cheonan', 'dolmun', 'gwangju', 'gbforest', 'sooltema', 'jnagri', 'busanpo', 'jejufolk', 'nmdaegu', 'songpa', 'hwaseong', 'cwfolk', 'chuncheon', 'samcheok', 'sosu', 'nmjeonju', 'hanbat', 'ojukheon', 'nmjeju', 'dgcity', 'daegwallyeong', 'eunpyeong', 'haenyeo', 'unjoru', 'jeonjuhist', 'dgmodern', 'hanlim', 'cheongsong', 'yeungnam', 'sookmyung', 'dgedu', 'yeongcheon', 'changnyeong', 'ghfolk', 'masan', 'miryang', 'nmjinju', 'onyang', 'silpae', 'sopum'];
@@ -492,13 +497,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 let hits = [], shown = [], only = '', cur = -1, seqFrom = '', seqLabel = '', seqBack = '', seqNotes = null;
 
 /* 검색 색인(search.js, 1.5MB)은 처음 화면에서는 받지 않고, 검색창을 누르거나 검색·기물 열기가 필요할 때 불러온다 */
-let idxLoading = null;
+let idxLoading = null, loadIdxDone = null;
 function loadIdx() {
   /* 표준 칸(std.json: 표준 기종·시대·치수 숫자, tools/build_std_fields.js 로 만듦)도 함께 받는다. 못 받아도 검색은 그대로 된다 */
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=202612261150'; s.onload = ok; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612261150'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
@@ -536,7 +541,7 @@ function ownImgs(box) {
 /* 처음 검색할 때 색인(search.js 2MB)을 받는 동안 결과 칸을 먼저 열어 「불러오는 중」, 못 받으면 「다시 시도」 (2026-12-21) */
 function idxWait(again) {
   $('results').hidden = false; $('home').hidden = true;
-  $('r-title').textContent = ''; $('r-chips').innerHTML = ''; $('r-fac').innerHTML = ''; $('r-own').innerHTML = ''; $('r-isort').hidden = true; $('r-pg').hidden = true;
+  $('r-title').textContent = ''; $('r-chips').innerHTML = ''; $('r-fac').innerHTML = ''; $('r-spg').innerHTML = ''; $('r-own').innerHTML = ''; $('r-isort').hidden = true; $('r-pg').hidden = true;
   if ($('r-share')) $('r-share').hidden = true;
   $('r-grid').innerHTML = '<div class="r-empty r-loading">기물 목록을 불러오는 중…</div>';
   loadIdx().then(() => {
@@ -546,39 +551,23 @@ function idxWait(again) {
   });
 }
 let idxWant = '';
-/* 소품: 나무로 만든 작은 기물 — 이름에 아래 말이 든 것(2026-12-26 MONO). 종류를 보태려면 이 줄에 더한다.
-   빗접·반짇고리·연상·가께수리는 「함」에 두고, 도자기·금속 도록과 이름에 도자기·쇠붙이가 적힌 것은 뺀다 */
-const SOPUM = ['실패', '망건통', '필통', '붓통', '필갑', '필가', '붓걸이', '지통', '고비', '책갑', '벼룻집', '벼루집', '시전지판', '능화판', '서판', '서견대', '경대', '좌경', '갓집', '목침', '베갯모', '팔걸이', '침척', '얼레빗', '얼레', '다식판', '떡살', '찬합', '함지', '주병', '도시락', '등잔대', '촛대', '등가', '좌등', '목안', '기러기', '부적판', '용수판', '인두판', '표주박', '먹통', '제기', '약연', '인장함', '장기판', '홍두깨', '다듬잇방망이', '이남박', '포백척', '선추', '호패', '안경집', '담배합', '연초갑', '재떨이', '화약통', '약통', '바둑', '주판', '윤도', '먹줄통', '다듬이', '나막신', '목어'];
-const SOPUM_AS = { 벼루집: '벼룻집', 등가: '등가·등잔대', 등잔대: '등가·등잔대', 바둑: '바둑판·장기판', 장기판: '바둑판·장기판', 다듬이: '다듬이·홍두깨', 다듬잇방망이: '다듬이·홍두깨', 홍두깨: '다듬이·홍두깨', 함지: '함지박', 이남박: '함지박', 먹줄통: '먹통', 연초갑: '담배합', 기러기: '목안', 침척: '자', 포백척: '자' };   /* 같은 종류끼리 묶는 이름 — 국립박물관 나무 소품(sopum) 서가의 기종과 같게 */
-const sopumOf = (r) => { const n = r.name; if (r.b === 'sopum') return r.kind; if (/^(dojagi|geumsok|wajeon|jikmul|seokjo)$/.test(r.b) || (!/실패/.test(n) && /철제|무쇠|백동|은제|동제|유기|도제|백자|청자|분청|대리석|어피안경|대모안경/.test(n)) || /문갑|빗접|반짇고리|연상|가께수리|각게수리/.test(n)) return ''; const k = SOPUM.find((w) => n.includes(w)) || ''; return SOPUM_AS[k] || k || (n.includes('떡압판') ? '떡살' : ''); };
+const sopumOf = MKFIND.sopumOf;
+/* 소품 4묶음(2026-12-27 MONO): 결과의 「종류」를 쓰임새로 묶어 보여 준다. 새 종류를 보태면 여기에도 — 없는 것은 마지막 묶음에 들어간다 */
+const SOPUM_G = [
+  ['문방', ['필통', '붓통', '필갑', '필가', '붓걸이', '지통', '고비', '책갑', '벼룻집', '시전지판', '능화판', '서판', '서견대', '먹통', '인장함', '주판']],
+  ['안방 살림', ['실패', '베갯모', '목침', '경대', '좌경', '얼레빗', '갓집', '망건통', '안경집', '선추', '호패', '나막신', '팔걸이', '자', '얼레', '인두판']],
+  ['부엌 살림', ['떡살', '다식판', '표주박', '함지박', '다듬이·홍두깨', '찬합', '도시락', '주병', '목기', '되·말']],
+  ['조명·의례·기타', []]];
+const sopumG = (k) => (SOPUM_G.find(([, L]) => L.includes(k)) || SOPUM_G[SOPUM_G.length - 1])[0];
+const SPG_TOP = 6; let spgOpen = {};   /* 묶음마다 많은 것 6가지만 먼저, 「+○ 더」를 누르면 모두 */
 function search(raw) {
   if (!window.SEARCH && raw && raw.trim()) { idxWant = raw; idxWait(() => { if (idxWant === raw) search(raw); }); return; }
-  let terms = raw.split(/[·,]/).map(norm).filter(Boolean);   // '장·농' → 장 또는 농
-  /* 같은 말 — 흔히 쓰는 다른 이름도 함께 찾는다(용어 사전의 「같은 말」과 같은 내용) */
-  const SYN = [['반닫이', '반다지', '드닫이'], ['궤', '궤짝'], ['사방탁자', '책탁자'], ['뒤주', '쌀뒤주'], ['소반', '밥상', '개다리소반']];
-  { const extra = []; terms.forEach((t) => { SYN.forEach((g) => { if (g.includes(t)) g.forEach((n) => extra.push(n)); }); }); /* 「금산 반닫이」를 찾으면 「금산 앞닫이(궤)」도, 반대로도 함께 — 지역 이름이 앞에 붙은 말만 */
-    terms.forEach((t) => { const m = t.match(/^(.+?)(반닫이|앞닫이)(궤)?$/); if (!m) return; extra.push(m[1] + (m[2] === '반닫이' ? '앞닫이' : '반닫이')); });
-    terms = [...new Set(terms.concat(extra))]; }
+  const terms = MKFIND.termsOf(raw);   // '장·농' → 장 또는 농, 같은 말도 함께
   if (!terms.length) { $('results').hidden = true; $('home').hidden = false; return; }
   lastTerms = terms;
   const all = window.SEARCH || [];
-  /* 한 글자(장·농)는 '소장품'·'장석'·'장터경매'에도 들어 있으니, 물건 이름이 그 글자로 끝나는 것만 (반닫이·뒤주·약장은 각자 자리에서) */
-  /* 빗접·반짇고리·연상·연갑·가께수리(각게수리)는 이름이 장·농으로 끝나도 모두 함 — 연상문갑은 문갑이라 장·농에 둔다 */
-  const isHam = (n) => !/문갑/.test(n) && /빗접|반짇고리|연상|연갑|가께수리|가게수리|각게수리|갑게수리|개수리/.test(n);
-  const nameEnd = (r, q) => { const n = r.name.replace(/\([^)]*\)|[^가-힣]/g, ''); return n.endsWith(q) && !n.includes('반닫이') && !n.includes('뒤주') && !n.includes('약장') && !isHam(n); };
-  /* 「함」은 책장의 다른 이름(책함)·의함 같은 풀이에도 들어 있으니, 이름이 장·농으로 끝나는 것(책장 등)은 장·농에 넣고 뺀다 */
-  const hamOk = (r) => { const n = r.name.replace(/\([^)]*\)|[^가-힣]/g, ''); if (/문갑/.test(n)) return false;
-    if (isHam(n)) return true;   /* 빗접·반짇고리·연상·연갑·가께수리는 함 */
-    if (/(장|농)$/.test(n)) return false;
-    if (/^(상자|합)( |·|$)/.test(r.kind || '')) return true;   /* 나전·화각의 상자·합도 나무로 만든 함 */
-    return r.q.includes('함') && r.fam !== '장·농'; };
-  const nm = (r) => r.name.replace(/\([^)]*\)|[^가-힣]/g, '');
-  /* 장: 이름이 장으로 끝나는 것(이층장·삼층장·관복장·의걸이장·책장·머릿장…) · 농: 이름이 농으로 끝나는 것(이층농·삼층농·사층농…) */
-  const jangNong = (r, q) => isHam(nm(r)) ? false : q === '농' ? (nameEnd(r, '농')) : (nameEnd(r, '장') || ((r.fam === '장·농' || /문갑/.test(r.name)) && !/농$/.test(nm(r))));
-  /* 경상(經床): 서안을 찾으면 경상도 함께 — 이름에 경상이 든 책상(경상도 반닫이·청동 경상 불교 의기는 뺌)을 먼저 보여 준다 */
-  const gyeong = (r) => /경상/.test(r.name.replace(/경상(남|북)?도/g, '')) && !/반닫이/.test(r.name) && r.b !== 'geumsok';
-  const seoan = terms.includes('서안');
-  hits = all.filter((r) => (seoan && gyeong(r)) || terms.some((q) => q === '소품' ? !!sopumOf(r) : (q.length === 1 && (q === '장' || q === '농')) ? jangNong(r, q) : q === '함' ? hamOk(r) : r.q.includes(q)));
+  hits = MKFIND.pick(all, terms);
+  const seoan = terms.includes('서안'), gyeong = MKFIND.gyeong;
   hits.sort((a, b) => (seoan ? (gyeong(b) ? 1 : 0) - (gyeong(a) ? 1 : 0) : 0) || ORDER.indexOf(a.b) - ORDER.indexOf(b.b) || a.n - b.n);
   only = ''; fa = {}; lastLabel = null; seqFrom = ''; seqLabel = ''; seqBack = ''; seqNotes = null;
   $('results').hidden = false; $('home').hidden = true;
@@ -591,13 +580,25 @@ const regOf = (r) => { const m = (r.name || '').match(new RegExp(REG.join('|')))
 const eraOf = (r) => { const e = r.era || ''; if (!e || /미상/.test(e)) return '시대 미상'; if (/고려/.test(e)) return '고려'; if (/(19|20)세기.*(20)세기|20세기|일제|근대/.test(e) && !/^조선 19세기$|^19세기$/.test(e)) return '19말~20세기'; if (/15세기|16세기|조선 전기/.test(e)) return '조선 전기'; if (/17세기|18세기|조선 후기/.test(e)) return '조선 후기'; if (/19세기/.test(e)) return '19세기'; return '조선'; };
 const woodsOf = (r) => (r.wood || '').split(/\s*[,·]\s*/).filter(Boolean);
 const stdKindOf = (r) => { const v = window.STD && window.STD[r.b + ':' + r.n]; return v && v[0] ? [v[0]] : []; };
-const FAC = [['소품', '종류', (r) => (lastTerms.includes('소품') ? [sopumOf(r)].filter(Boolean) : [])], ['기종', '기종', (r) => (lastTerms.includes('소품') ? [] : stdKindOf(r))], ['지역', '지역', (r) => [regOf(r)].filter(Boolean)], ['시대', '시대', (r) => [eraOf(r)]], ['수종', '수종', woodsOf]];
+const FAC = [['묶음', '묶음', (r) => (lastTerms.includes('소품') ? [sopumOf(r)].filter(Boolean).map(sopumG) : [])], ['소품', '종류', (r) => (lastTerms.includes('소품') ? [sopumOf(r)].filter(Boolean) : [])], ['기종', '기종', (r) => (lastTerms.includes('소품') ? [] : stdKindOf(r))], ['지역', '지역', (r) => [regOf(r)].filter(Boolean)], ['시대', '시대', (r) => [eraOf(r)]], ['수종', '수종', woodsOf]];
 const facOk = (r, skip) => FAC.every(([k, , f]) => k === skip || !fa[k] || f(r).includes(fa[k]));
+/* 소품의 종류를 4묶음 줄로 — 묶음 이름을 누르면 그 묶음 전체, 종류를 누르면 그 종류만 */
+function sopumFac(base, f) {
+  const cnt = {}; base.filter((r) => FAC.every(([k, , g]) => k === '묶음' || k === '소품' || !fa[k] || g(r).includes(fa[k]))).forEach((r) => f(r).forEach((v) => (cnt[v] = (cnt[v] || 0) + 1)));
+  const chip = (k, v, n, c) => `<button class="r-chip${c}" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${fa[k] === v}">${esc(v)}<small>${n.toLocaleString('ko-KR')}</small></button>`;
+  return SOPUM_G.map(([g]) => {
+    const ent = Object.entries(cnt).filter(([v]) => sopumG(v) === g).sort((a, b) => b[1] - a[1]); if (!ent.length) return '';
+    const open = spgOpen[g] || ent.length <= SPG_TOP + 1, V = open ? ent : ent.filter(([v], i) => i < SPG_TOP || fa['소품'] === v);
+    return `<div class="r-fg r-spg">${chip('묶음', g, ent.reduce((s, [, n]) => s + n, 0), ' r-spn')}${V.map(([v, n]) => chip('소품', v, n, '')).join('')}${ent.length > SPG_TOP + 1 ? `<button class="r-more" data-spg="${esc(g)}" aria-expanded="${!!open}">${open ? '접기' : `+${ent.length - V.length} 더`}</button>` : ''}</div>`;
+  }).join('');
+}
 function drawFacets(base) {
   if (!window.STD) loadIdx().then(() => { if (window.STD) drawFacets(base); });   // 표준 칸이 늦게 오면 기종 단추를 채워 다시 그린다
   const out = FAC.map(([k, lab, f]) => {
+    if (k === '묶음') return '';   /* sopumFac 에서 함께 그린다 */
+    if (k === '소품') { $('r-spg').innerHTML = lastTerms.includes('소품') ? sopumFac(base, f) : ''; return ''; }   /* 묶음은 출처 단추보다 위에 */
     const cnt = {}; base.filter((r) => facOk(r, k)).forEach((r) => f(r).forEach((v) => (cnt[v] = (cnt[v] || 0) + 1)));
-    const ent = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, k === '소품' ? 40 : 10);
+    const ent = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
     if (ent.length < 2 && !fa[k]) return '';
     return `<div class="r-fg"><span class="r-fl">${lab}</span>${ent.map(([v, n]) => `<button class="r-chip" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${fa[k] === v}">${esc(v)}<small>${n}</small></button>`).join('')}</div>`;
   }).join('');
@@ -661,7 +662,8 @@ function drawResults(label) {
   $('r-grid').innerHTML = shown.length ? '' : '<div class="r-empty">찾는 물건이 없어요. 다른 이름으로 찾아보세요.</div>';
   drawPage();
 }
-$('r-fac').addEventListener('click', (e) => { const c = e.target.closest('.r-chip'); if (!c) return; srchMark(); if (c.dataset.clr) fa = {}; else fa[c.dataset.fk] = fa[c.dataset.fk] === c.dataset.fv ? '' : c.dataset.fv; drawResults(); });
+['r-fac', 'r-spg'].forEach((id) => $(id).addEventListener('click', (e) => { const m = e.target.closest('[data-spg]'); if (m) { spgOpen[m.dataset.spg] = !spgOpen[m.dataset.spg]; drawFacets(only ? hits.filter((r) => r.b === only) : hits); return; }
+  const c = e.target.closest('.r-chip'); if (!c) return; srchMark(); if (c.dataset.fk === '묶음') fa['소품'] = ''; if (c.dataset.fk === '소품') fa['묶음'] = ''; if (c.dataset.clr) fa = {}; else fa[c.dataset.fk] = fa[c.dataset.fk] === c.dataset.fv ? '' : c.dataset.fv; drawResults(); }));
 $('r-chips').addEventListener('click', (e) => { const m = e.target.closest('.r-more'); if (m) { chipMore = !chipMore; drawResults(); return; } const c = e.target.closest('.r-chip'); if (!c) return; if (c.dataset.srt) { chipSort = c.dataset.srt; drawResults(); return; } if (only !== c.dataset.k) srchMark(); only = c.dataset.k; drawResults(); });
 $('r-grid').addEventListener('click', (e) => { const c = e.target.closest('.r-item'); if (c) openItem(Number(c.dataset.i)); });
 
@@ -748,11 +750,16 @@ window.addEventListener('hashchange', openSeen);
 (function () { const m = location.hash.match(/^#q=(.+)$/); if (!m) return; const q = document.getElementById('q'); if (!q) return; q.value = decodeURIComponent(m[1]); q.dispatchEvent(new Event('input', { bubbles: true })); history.replaceState(null, '', location.pathname); setTimeout(() => q.scrollIntoView({ block: 'center' }), 100); })();
 window.addEventListener('load', openSeen);
 openSeen();
-const QUICK = [['반닫이', 'bandaji', 'jjok'], ['서안', 'seoan', 'meok', '경상·서안'], ['소반', 'soban', 'hwang'], ['사방탁자', 'takja', 'ju'],
-  ['뒤주', 'duiju', 'nok'], ['약장', 'yakjang', 'jaju'], ['장', 'jang', 'meok'], ['농', 'nong', 'meok'], ['함', 'ham', 'ju'], ['소품', 'sopum', 'nok']];
+/* 순서(2026-12-27 MONO): 반닫이·뒤주·약장 / 장·농·함 / 서안·문갑·사방탁자 / 소반·소품. 궤는 따로 두지 않고 반닫이에 함께 */
+const QUICK = [['반닫이', 'bandaji'], ['뒤주', 'duiju'], ['약장', 'yakjang'], ['장', 'jang'], ['농', 'nong'], ['함', 'ham'],
+  ['서안', 'seoan', '경상·서안'], ['문갑', 'mungap'], ['사방탁자', 'takja'], ['소반', 'soban'], ['소품', 'sopum']];
 const MAPICO = '<svg viewBox="-40 -40 798 1357" width="28" height="42" aria-hidden="true"><path d="M622 9 L612 6 L592 6 L584 10 L579 15 L570 37 L565 76 L560 81 L552 84 L539 79 L525 81 L513 100 L511 112 L491 131 L486 133 L421 131 L405 137 L399 148 L398 165 L407 189 L421 204 L421 209 L415 215 L407 215 L397 208 L388 208 L381 212 L371 211 L356 200 L335 201 L321 189 L301 163 L296 160 L282 160 L265 176 L249 177 L246 180 L243 188 L245 213 L215 252 L189 279 L183 282 L173 282 L119 314 L85 325 L67 339 L55 345 L35 369 L27 372 L21 378 L16 393 L7 405 L8 418 L13 424 L28 429 L41 440 L42 452 L46 458 L55 459 L68 453 L96 468 L112 470 L118 477 L117 496 L105 510 L92 538 L89 549 L90 563 L80 571 L75 580 L74 595 L59 620 L59 636 L43 647 L41 652 L43 663 L52 669 L72 668 L76 672 L76 682 L80 690 L97 694 L105 705 L120 715 L129 715 L138 711 L144 705 L154 701 L161 693 L166 692 L174 695 L188 715 L197 720 L211 721 L222 735 L230 738 L235 743 L235 760 L242 772 L241 788 L227 801 L209 801 L204 805 L188 832 L185 850 L193 862 L199 864 L209 877 L216 879 L222 885 L225 909 L223 923 L227 933 L237 942 L237 950 L220 966 L214 977 L212 989 L215 1006 L198 1029 L201 1060 L199 1077 L183 1091 L167 1118 L167 1129 L172 1138 L213 1156 L223 1164 L236 1164 L252 1152 L272 1151 L287 1141 L299 1146 L318 1145 L334 1137 L346 1125 L373 1125 L387 1116 L401 1114 L410 1103 L417 1100 L423 1101 L432 1110 L449 1110 L460 1106 L472 1095 L475 1087 L474 1070 L481 1063 L489 1063 L501 1072 L508 1071 L531 1049 L540 1033 L541 1021 L557 994 L565 975 L571 951 L571 934 L568 924 L554 914 L554 909 L560 897 L560 889 L556 881 L559 854 L559 818 L551 779 L477 665 L462 635 L453 612 L451 598 L442 581 L421 557 L370 515 L373 497 L363 483 L362 476 L364 455 L389 432 L411 418 L441 415 L455 399 L473 390 L477 376 L481 372 L511 355 L545 326 L570 314 L585 298 L590 286 L590 276 L586 262 L597 243 L597 233 L582 214 L579 201 L601 177 L612 149 L617 143 L631 137 L642 126 L661 125 L673 119 L680 102 L679 90 L667 75 L660 60 L651 52 L640 49 L634 44 L633 22ZM220 1220 L218 1216 L204 1210 L195 1203 L188 1203 L180 1207 L168 1207 L149 1218 L133 1219 L118 1237 L114 1245 L114 1253 L118 1261 L130 1269 L143 1268 L148 1271 L163 1271 L176 1265 L187 1265 L214 1248 L220 1233Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><circle cx="688" cy="694" r="16" fill="currentColor"/></svg>';
 buildTools();
-$('quick').innerHTML = QUICK.map(([w, ic, , lb], k) => `<button type="button" data-w="${w}" aria-pressed="false"><span class="qi m${k % 8}">${svg(ic)}</span>${lb || w}</button>`).join('');
+$('quick').innerHTML = QUICK.map(([w, ic, lb], k) => `<button type="button" data-w="${w}" aria-pressed="false"><span class="qi m${k % 8}">${svg(ic)}</span>${lb || w}<small class="qn" data-n="${w}"></small></button>`).join('');
+/* 아이콘 아래 건수: 처음에는 미리 세어 둔 quick-n.js, 색인(search.js)을 받은 뒤에는 그 자리에서 다시 센 수 */
+const drawQn = (N) => document.querySelectorAll('#quick .qn').forEach((el) => { const n = N[el.dataset.n]; el.textContent = n ? n.toLocaleString('ko-KR') : ''; });
+drawQn(window.MOKGAGU_QN || {});
+loadIdxDone = () => { if (window.SEARCH) drawQn(Object.fromEntries(QUICK.map(([w]) => [w, MKFIND.pick(window.SEARCH, MKFIND.termsOf(w)).length]))); };
 const syncQuick = () => document.querySelectorAll('#quick button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === $('q').value.trim())));
 $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -778,9 +785,9 @@ $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') srchTyping = 
 $('q').addEventListener('change', () => { srchTyping = false; });
 let tmr; $('q').addEventListener('input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { search(e.target.value); syncQuick(); }, 150); });
 </script>
-<script>/* 검색 상태를 주소에 담기 — 검색어(q)·도록(b)·지역(r)·시대(e)·수종(w). 주소를 보내면 같은 결과가 열린다 */
+<script>/* 검색 상태를 주소에 담기 — 검색어(q)·도록(b)·소품 묶음(g)·소품 종류(m)·기종(k)·지역(r)·시대(e)·수종(w). 주소를 보내면 같은 결과가 열린다 */
 (function () {
-  const KEYS = { m: '소품', k: '기종', r: '지역', e: '시대', w: '수종' };
+  const KEYS = { g: '묶음', m: '소품', k: '기종', r: '지역', e: '시대', w: '수종' };
   const P = new URLSearchParams(location.search);
   let pend = P.get('q') ? { b: P.get('b') || '', fa: Object.fromEntries(Object.entries(KEYS).map(([k, n]) => [n, P.get(k) || '']).filter(([, v]) => v)) } : null;
   function url() {
@@ -788,7 +795,7 @@ let tmr; $('q').addEventListener('input', (e) => { clearTimeout(tmr); tmr = setT
     q ? u.set('q', q) : u.delete('q');
     only ? u.set('b', only) : u.delete('b');
     Object.entries(KEYS).forEach(([k, n]) => (fa[n] ? u.set(k, fa[n]) : u.delete(k)));
-    if (!q) ['b', 'r', 'e', 'w'].forEach((k) => u.delete(k));
+    if (!q) ['b', ...Object.keys(KEYS)].forEach((k) => u.delete(k));
     const s = u.toString(); return location.pathname + (s ? '?' + s : '') + location.hash;
   }
   const keep = () => history.replaceState(history.state, '', url());

@@ -76,3 +76,6 @@ console.log('기물 ' + R.length + '줄 · 도록 ' + books.length + '개 · ' +
 
 /* 비례 자·지역 퀴즈가 쓰는 반닫이 작은 색인도 함께 다시 만든다 */
 { const r = require('./build_bandaji_idx.js')(); console.log('반닫이 작은 색인 ' + r.n + '줄 · ' + r.kb.toFixed(0) + 'KB → bandaji-idx.js'); }
+
+/* 첫 화면 기물 아이콘 아래 건수(quick-n.js)도 새로 센다 */
+require('./build_quick_n.js');
