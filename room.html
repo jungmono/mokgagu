@@ -58,7 +58,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="sheet" id="g5plan" style="touch-action:none"></div>
 <div id="g5three" hidden></div>
 <div class="eopt" id="g5pp" hidden><label>사람 키 <input id="g5man" type="number" inputmode="decimal" min="100" max="200" value="170"> cm</label><label>사람 <select id="g5who"><option value="m0">선비</option><option value="w0">여인</option><option value="m1">앉은 선비</option><option value="w1">앉은 여인</option></select></label></div>
-<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람, 또는 이름표를 한 번 누른 뒤 기물을 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 서안·함처럼 높이 60cm 이하의 작은 기물은 다른 기물 위로 끌면 올라갑니다. 평면도에도 그대로 남습니다. 「선비의 눈」은 서서, 「여인의 눈」은 바닥에 앉아서 보는 높이이고 사람 키를 따릅니다. 사람을 끌어 옮겨 두면 그 자리에서 봅니다.</div>
+<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람, 또는 이름표를 한 번 누른 뒤 기물을 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 서안·함처럼 높이 60cm 이하의 작은 기물은 다른 기물 위로 끌면 올라갑니다. 평면도에도 그대로 남습니다. 「선비의 눈」은 서서, 「여인의 눈」은 바닥에 앉아서 보는 높이입니다. 기준 키는 선비 170cm, 여인 160cm이고 사람 키를 바꾸면 그 사람의 눈높이도 따라 바뀝니다. 사람을 끌어 옮겨 두면 그 자리에서 봅니다.</div>
 <div class="selbar" id="g5sel"></div>
 <div class="ctl" style="margin-top:14px"><button class="rbtn big" id="g5save">🖼 그림으로 남기기</button><button class="rbtn w big" id="g5qr">🔗 이 배치 QR·링크</button><button class="rbtn w big" id="g5reset">처음부터</button></div>
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
@@ -183,8 +183,12 @@ function draw(){
 }
 
 /* ───── 3D에 세우는 사람: 키와 모습 ───── */
+/* 기준 키: 선비 170cm, 여인 160cm. 사람을 바꾸면 그 사람의 기준 키로 */
+const TALL={m:170,w:160};let whoNow='m';
+function tallSet(){const w=$('g5who').value[0];if(w!==whoNow){whoNow=w;$('g5man').value=TALL[w];}}
 try{const v=localStorage.getItem('mokgagu_mz_p')||'';if(/^[mw][01]$/.test(v))$('g5who').value=v;}catch(e){}
-$('g5who').onchange=()=>{try{localStorage.setItem('mokgagu_mz_p',$('g5who').value);}catch(e){}draw();};
+tallSet();
+$('g5who').onchange=()=>{try{localStorage.setItem('mokgagu_mz_p',$('g5who').value);}catch(e){}tallSet();draw();};
 $('g5man').oninput=()=>draw();
 
 const pt=e=>{const m=sv.getScreenCTM().inverse(),q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(m);};
@@ -259,7 +263,7 @@ $('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 삭제하고 처�
 
 /* ───── 3D로 보기: 누를 때만 three.js를 불러오고, 배치는 여기 것을 그대로 쓴다(room3d.js) ───── */
 window.MOKGAGU_ROOM={
-  state(){return {W:world(),photo:bg&&bg.cmpp?bg.url:'',items,sel,ceil:230,man:Math.max(100,Math.min(200,+$('g5man').value||170)),who:$('g5who').value[0],sit:$('g5who').value[1]==='1'};},
+  state(){return {W:world(),photo:bg&&bg.cmpp?bg.url:'',items,sel,ceil:230,man:Math.max(100,Math.min(200,+$('g5man').value||TALL[whoNow])),tall:TALL,who:$('g5who').value[0],sit:$('g5who').value[1]==='1'};},
   overlap,clash,can,above,par,topOf,
   base(o,has){const p=par(o);return p&&(!has||has(p))?this.base(p,has)+topOf(p):0;},
   select(id){const i=items.findIndex(o=>o.id===id);sel=i;draw();},
@@ -277,7 +281,7 @@ function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').set
   $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5pp').hidden=!on;
   if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
   if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="height:min(68vh,560px);margin:0;padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
-  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261223'));
+  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261228'));
   ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
 $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
 

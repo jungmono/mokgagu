@@ -280,8 +280,10 @@
     dlg.querySelectorAll('.mz-tabs button').forEach(function (b) { b.onclick = function () { state.tab = b.getAttribute('data-t'); paint(); }; });
     var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (dlg.open) paint(); }, 150); });
   }
-  function getH() { try { var v = +localStorage.getItem('mokgagu_mz_h'); return v >= 140 && v <= 190 ? v : 170; } catch (e) { return 170; } }
-  function saveH(v) { try { localStorage.setItem('mokgagu_mz_h', String(v)); } catch (e) {} }
+  /* 기준 키: 선비 170cm, 여인 160cm. 바꾼 키는 사람마다 따로 남긴다 */
+  function hKey(who) { return who === 'w' ? 'mokgagu_mz_hw' : 'mokgagu_mz_h'; }
+  function getH(who) { var std = who === 'w' ? 160 : 170; try { var v = +localStorage.getItem(hKey(who)); return v >= 140 && v <= 190 ? v : std; } catch (e) { return std; } }
+  function saveH(v) { try { localStorage.setItem(hKey(state.who), String(v)); } catch (e) {} }
   function getP() { try { var v = localStorage.getItem('mokgagu_mz_p') || ''; return { who: v.charAt(0) === 'w' ? 'w' : 'm', sit: v.charAt(1) === '1' }; } catch (e) { return { who: 'm', sit: false }; } }
   function saveP() { try { localStorage.setItem('mokgagu_mz_p', state.who + (state.sit ? '1' : '0')); } catch (e) {} }
 
@@ -304,7 +306,7 @@
       opts.innerHTML = seg('w', [['m', '선비'], ['w', '여인']]) + seg('s', [['false', '서기'], ['true', '앉기']]) +
         '<label>키 <input type="range" class="mz-h" min="140" max="190" step="5" value="' + H + '"> <b class="mz-hv">' + H + '</b>cm</label>' + refTxt;
       host.innerHTML = drawPerson(o, kd, state.ref, H, state.sit, vw, maxPx, state.who);
-      opts.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { state.who = b.getAttribute('data-w'); saveP(); paint(); }; });
+      opts.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { state.who = b.getAttribute('data-w'); state.H = getH(state.who); saveP(); paint(); }; });
       opts.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { state.sit = b.getAttribute('data-s') === 'true'; saveP(); paint(); }; });
       note.textContent = '사람은 정수리까지를 키로 맞춘 그림입니다' + (state.who === 'w' ? '' : '(갓은 그 위로 올라옴)') + '. 기물은 도록 치수의 정면 모양입니다.' + (kd.k === 'generic' ? ' 이 기물은 모양을 알 수 없어 상자로 그렸습니다.' : '');
       var rg = opts.querySelector('.mz-h'); rg.oninput = function () { state.H = +rg.value; saveH(state.H); opts.querySelector('.mz-hv').textContent = state.H; host.innerHTML = drawPerson(o, kd, state.ref, state.H, state.sit, vw, maxPx, state.who); };
@@ -314,7 +316,7 @@
 
   function open(ctx, tab) {
     build();
-    var pp = getP(); state = { o: ctx.o, kd: ctx.kd, tab: tab, ref: false, H: getH(), sit: pp.sit, who: pp.who };
+    var pp = getP(); state = { o: ctx.o, kd: ctx.kd, tab: tab, ref: false, H: getH(pp.who), sit: pp.sit, who: pp.who };
     dlg.querySelector('.mz-t').innerHTML = esc(ctx.o.name) + '<small>가로 ' + fmt(ctx.o.w) + (ctx.o.d ? ' × 세로 ' + fmt(ctx.o.d) : '') + ' × 높이 ' + fmt(ctx.o.h) + ' cm' + (ctx.o.round ? ' (지름)' : '') + '</small>';
     if (!dlg.open) dlg.showModal();
     paint();
