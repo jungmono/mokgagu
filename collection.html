@@ -54,6 +54,11 @@ button{font:inherit;cursor:pointer}
 .it .mt.sl{color:#8a5a14;font-weight:700}.seg.st button small{color:inherit;opacity:.65;margin-left:2px}
 .who.sts button.on{background:var(--k)!important;color:#fff!important;box-shadow:none!important}
 .pubt{position:absolute;right:8px;top:8px;background:#fff;color:var(--k);border:1.5px solid var(--k);font-size:12px;font-weight:900;border-radius:999px;padding:1px 9px}
+/* 손님 사진 창: 사진과 닫기만 (2026-12-29) */
+#vw.gst{width:fit-content;max-width:95vw;background:#fff}
+#vw.gst>*:not(.vw):not(.gx),#vw.gst .info,#vw.gst .big>*:not(.main):not(.strip),#vw.gst .main>*:not(img){display:none!important}
+#vw.gst .vw{display:block;padding:12px;max-height:94vh}#vw.gst .main{min-width:min(300px,80vw)}#vw.gst .main img{max-height:78vh}#vw.gst .strip{justify-content:center}#vw.gst .strip:empty{display:none}
+#vw.gst .gx{position:absolute;right:20px;top:20px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font-size:18px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .famgo{display:block;margin:34px auto 0;border:1px solid #d9d4cc;background:#fff;color:var(--muted);border-radius:999px;padding:8px 18px;font-size:13px}
 .who.pubs button.on{background:var(--k)!important;color:#fff!important;box-shadow:none!important}
 .sold-box{background:#fbf7ec;border:1px solid #eadfbf;border-radius:12px;padding:12px}.sold-box[hidden]{display:none}
@@ -476,7 +481,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     shown = view();
     if (GUEST) {
       app.innerHTML = '<header class="rh"><span class="mk"><span class="b">거믄</span><span class="w">힌</span></span><h1>소장품</h1><p>거믄 · 힌이 골라 보여 드리는 기물</p></header><div class="grid" id="grid">' +
-        (shown.length ? shown.map(card).join('') : '<div class="empty">아직 공개한 소장품이 없어요.</div>') + '</div><button type="button" class="famgo" id="fam">거믄 · 힌으로 들어가기</button>';
+        (shown.length ? shown.map(card).join('') : '<div class="empty">아직 공개한 소장품이 없어요.</div>') + '</div>';
       fillImgs(app); return;
     }
     var h = '<header class="rh"><span class="mk"><span class="b">거믄</span><span class="w">힌</span></span><h1>소장품</h1><p>우리 집에 들인 목가구와 기물을 적어 두는 도록</p></header>';
@@ -490,8 +495,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   }
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'fam') lockView();
-    else if (b.id === 'add') openForm(null, []);
+    if (b.id === 'add') openForm(null, []);
     else if (b.id === 'out') { ls.del(K_STUDY); PW = ''; items = []; lockView('이 기기에서 잠갔어요.'); }
     else if (b.dataset.s) { sort = b.dataset.s; ls.set(K_SORT, sort); render(); }
     else if (b.dataset.st) { stf = b.dataset.st; ls.set('mokgagu_col_st', stf); render(); }
@@ -518,6 +522,12 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   }
   function drawView() {
     var x = shown[vi], P = x.photos || [];
+    $('vw').classList.toggle('gst', GUEST);
+    if (GUEST && !$('v-gx')) {
+      var gx = document.createElement('button'); gx.type = 'button'; gx.className = 'gx'; gx.id = 'v-gx'; gx.setAttribute('aria-label', '닫기'); gx.title = '닫기'; gx.textContent = '✕';
+      gx.addEventListener('click', function (e) { e.stopPropagation(); $('vw').close(); }); $('vw').appendChild(gx);
+      if (!MOKGAGU_EMB.on) $('vw').addEventListener('close', function () { if (GUEST) location.replace('index.html#own'); });   /* 공유 주소로 온 손님은 닫으면 첫 화면의 고르는 창으로 */
+    }
     $('vw').dataset.cid = 'col/' + x.id;   /* 좋아요·공유·비교 (2026-12-21) */
     try { var CN = JSON.parse(localStorage.getItem('mokgagu_colnames') || '{}'); if (CN[x.id] !== x.name) { CN[x.id] = x.name; localStorage.setItem('mokgagu_colnames', JSON.stringify(CN)); } } catch (e) {}
     $('v-main').innerHTML = P.length ? '<img data-pid="' + esc(P[vp].f) + '" alt="' + esc(x.name) + '">' : '<img class="none" src="mark_angwe.png" alt="">';
@@ -557,9 +567,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     if (!window.MOKGAGU_PHOTOZOOM) { setTimeout(pzInit, 100); return; }
     var n = function () { return (shown[vi] && shown[vi].photos || []).length; };
     MOKGAGU_PHOTOZOOM.attach({ dialog: $('vw'), area: $('v-main'),
-      canNext: function () { return vp < n() - 1 || vi < shown.length - 1; }, canPrev: function () { return vp > 0 || vi > 0; },
-      next: function () { if (vp < n() - 1) { vp++; drawView(); } else { openView(vi + 1); } },
-      prev: function () { if (vp > 0) { vp--; drawView(); } else { var j = vi - 1; openView(j); vp = Math.max(0, n() - 1); drawView(); } } });
+      canNext: function () { return vp < n() - 1 || (!GUEST && vi < shown.length - 1); }, canPrev: function () { return vp > 0 || (!GUEST && vi > 0); },   /* 손님은 고른 기물의 사진 안에서만 */
+      next: function () { if (vp < n() - 1) { vp++; drawView(); } else if (!GUEST) { openView(vi + 1); } },
+      prev: function () { if (vp > 0) { vp--; drawView(); } else if (!GUEST) { var j = vi - 1; openView(j); vp = Math.max(0, n() - 1); drawView(); } } });
   }
   pzInit();
 
@@ -839,7 +849,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     }, Promise.resolve()).then(function () { note = '이 기기에만 있던 소장품을 시트로 올렸어요. 이제 모든 기기에서 보여요.'; render(); }).catch(function () {});
   }
 
-  var saved = ls.get(K_STUDY);
+  var saved = ls.get(K_STUDY) || (ls.get('mokgagu_cm_fam') === '1' && ls.get(K_CODE)) || '';   /* 「누구세요?」로 들어온 가족 기기도 */
   if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); lockView('암호가 바뀌었어요. 다시 넣어 주세요.'); } }); } else if (location.hash === '#fam') lockView(); else guestStart();
 })();
 </script>
