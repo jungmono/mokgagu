@@ -53,6 +53,9 @@ button{font:inherit;cursor:pointer}
 .stb{position:absolute;left:8px;bottom:8px;background:#fff;color:#8a5a14;border:1.5px solid #c9a35a;font-size:12px;font-weight:900;border-radius:999px;padding:1px 9px}.stb.done{color:#fff;background:#6b665e;border-color:#6b665e}.stb.in{position:static;vertical-align:1px;margin-left:4px}
 .it .mt.sl{color:#8a5a14;font-weight:700}.seg.st button small{color:inherit;opacity:.65;margin-left:2px}
 .who.sts button.on{background:var(--k)!important;color:#fff!important;box-shadow:none!important}
+.pubt{position:absolute;right:8px;top:8px;background:#fff;color:var(--k);border:1.5px solid var(--k);font-size:12px;font-weight:900;border-radius:999px;padding:1px 9px}
+.famgo{display:block;margin:34px auto 0;border:1px solid #d9d4cc;background:#fff;color:var(--muted);border-radius:999px;padding:8px 18px;font-size:13px}
+.who.pubs button.on{background:var(--k)!important;color:#fff!important;box-shadow:none!important}
 .sold-box{background:#fbf7ec;border:1px solid #eadfbf;border-radius:12px;padding:12px}.sold-box[hidden]{display:none}
 .cnt{margin-left:auto;font-size:13px;color:var(--muted)}.cnt b{color:var(--fg)}
 .note{background:#fbf7ec;border:1px solid #eadfbf;color:#6b5a2a;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.55;margin:0 0 16px}
@@ -183,6 +186,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
         <label>종류<input name="kind" list="kinds" maxlength="40" autocomplete="off"><datalist id="kinds"><option>반닫이</option><option>궤</option><option>안궤</option><option>서안</option><option>경상</option><option>소반</option><option>함</option><option>장·농</option><option>사방탁자</option><option>책장·책궤</option><option>뒤주</option><option>약장</option><option>문갑</option><option>떡살</option><option>도자기</option><option>기타</option></datalist></label>
         <label>누구의 소장품<div class="who" id="who"><button type="button" data-o="거믄">거믄</button><button type="button" data-o="힌">힌</button><button type="button" data-o="함께">함께</button></div></label>
         <label class="full">상태<div class="who sts" id="sts"><button type="button" data-s2="소장">소장</button><button type="button" data-s2="판매 예정">판매 예정</button><button type="button" data-s2="판매함">판매함</button></div></label>
+        <label class="full">손님에게 <small>공개하면 이름·종류·크기·연대·재질·사진만 보이고, 구입처·값·메모는 보이지 않아요</small><div class="who pubs" id="pubs"><button type="button" data-pb="">가족만 보기</button><button type="button" data-pb="1">일반 공개</button></div></label>
         <div class="full sold-box" id="sold-box"><div class="fs" style="margin-top:0">
           <label>판매일<input type="date" name="sold"></label>
           <label><span id="sp-l">판매가</span><input name="sprice" maxlength="60" autocomplete="off"></label>
@@ -211,7 +215,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-  var PW = '', items = [], mode = 'server', note = '', sort = ls.get(K_SORT) || 'new', q = '', stf = ls.get('mokgagu_col_st') || '소장';
+  var PW = '', GUEST = false, items = [], mode = 'server', note = '', sort = ls.get(K_SORT) || 'new', q = '', stf = ls.get('mokgagu_col_st') || '소장';
   var ST = ['소장', '판매 예정', '판매함'];
   /* 금액: 숫자(뒤에 「원」까지)만 적힌 값은 세 자리마다 쉼표. 「300만원」「미정」처럼 글이 섞이면 적은 그대로 둔다 */
   function won(v) { v = String(v == null ? '' : v).trim(); var m = /^([\d,]*\d[\d,]*)(\s*원?)$/.exec(v); return m ? m[1].replace(/,/g, '').replace(/\B(?=(\d{3})+$)/g, ',') + m[2] : v; }
@@ -247,14 +251,16 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
   }
   function lockView(msg) {
+    GUEST = false;
     app.innerHTML = '<div class="lock"><div class="ic"><img src="mark_angwe.png" alt="안궤"></div><h2>가족 암호를 넣어 주세요</h2><p>거믄 · 힌의 소장품 도록이에요.<br>암호로 잠가 두어 가족만 볼 수 있어요.</p>' +
       '<form id="f"><input id="pw" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" maxlength="64" aria-label="가족 암호" autofocus>' +
-      '<label><input type="checkbox" id="rem" checked> 이 기기에서 기억하기</label><button class="go" id="go">열기</button><div class="err" id="err">' + esc(msg || '') + '</div></form></div>';
+      '<label><input type="checkbox" id="rem" checked> 이 기기에서 기억하기</label><button class="go" id="go">열기</button><div class="err" id="err">' + esc(msg || '') + '</div></form><button type="button" class="famgo" id="guest">← 공개한 소장품 보기</button></div>';
+    $('guest').addEventListener('click', function () { guestStart(); });
     $('f').addEventListener('submit', function (e) {
       e.preventDefault(); var pw = $('pw').value.trim(); if (!pw) return;
       var b = $('go'); b.disabled = true; b.textContent = '여는 중…'; $('err').textContent = '';
       check(pw).then(function () {
-        PW = pw; if ($('rem').checked) { ls.set(K_STUDY, pw); ls.set(K_CODE, pw); }
+        GUEST = false; items = []; PW = pw; if ($('rem').checked) { ls.set(K_STUDY, pw); ls.set(K_CODE, pw); }
         start();
       }).catch(function (er) { b.disabled = false; b.textContent = '열기'; $('err').textContent = er && er.message === 'net' ? '인터넷 연결을 확인해 주세요.' : '암호가 맞지 않아요.'; });
     });
@@ -392,6 +398,14 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     if (at >= 0) { hashDone = true; openView(at); }   /* 못 찾으면(아직 목록에 없음) 시트에서 새 목록을 받은 뒤 다시 찾는다 */
   }
   window.MOKGAGU_COLOPEN = function (id) { hashDone = false; location.hash = 'open=' + encodeURIComponent(id); openFromHash(); };
+  /* 손님 화면 (2026-12-29): 가족 암호가 없으면 「일반 공개」로 고른 소장품만 보인다. 나머지는 시트에서 아예 내려오지 않는다 */
+  function guestStart() {
+    app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">소장품을 불러오는 중…</p>';
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'cpub' }) }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.pub || !Array.isArray(j.list)) throw new Error('old');
+      GUEST = true; items = j.list; q = ''; note = ''; render(); openFromHash();
+    }).catch(function () { lockView(); });
+  }
   function start() {
     var cached = null; try { cached = JSON.parse(ls.get('mokgagu_col_cache') || 'null'); } catch (e) {}
     var shownKey = '';
@@ -438,7 +452,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   var PIN = [/언양/, /안궤/];
   function pin(x) { for (var i = 0; i < PIN.length; i++) if (PIN[i].test(String(x.name || ''))) return i; return PIN.length; }
   function view() {
-    var L = items.filter(function (x) { return (stf === '전체' || st(x) === stf) && (!q || [x.name, x.kind, x.place, x.note, x.memo, x.wood, x.era, x.sto].join(' ').toLowerCase().indexOf(q) >= 0); });
+    var L = items.filter(function (x) { return (GUEST || stf === '전체' || st(x) === stf) && (!q || [x.name, x.kind, x.place, x.note, x.memo, x.wood, x.era, x.sto].join(' ').toLowerCase().indexOf(q) >= 0); });
     L.sort(function (a, b) {
       if (sort === 'name') return String(a.name).localeCompare(String(b.name), 'ko');
       var pa = pin(a), pb = pin(b); if (pa !== pb) return pa - pb;
@@ -448,26 +462,33 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     return L;
   }
   var shown = [];
+  function card(x, i) {
+      var p = (x.photos || [])[0];
+      return '<button type="button" class="it" data-i="' + i + '"><div class="ph">' + (p ? '<img data-th="' + (p.t ? 1 : 0) + '" data-pid="' + esc(p.t || p.f) + '"' + (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p.s || '') ? ' src="' + p.s + '"' : '') + ' alt="">' : '<img class="none" src="mark_angwe.png" alt="">') +
+        ((x.photos || []).length > 1 ? '<span class="n">📷 ' + x.photos.length + '</span>' : '') + (x.pending ? '<span class="pend">이 기기에만</span>' : '') + (st(x) !== '소장' ? '<span class="stb' + (st(x) === '판매함' ? ' done' : '') + '">' + st(x) + '</span>' : '') + (!GUEST && x.pub === '1' ? '<span class="pubt">공개</span>' : '') + '</div>' +
+        '<div class="tx"><div class="nm">' + owners(x.owner) + esc(x.name) + '</div>' + (x.kind ? '<div class="kd">' + esc(x.kind) + '</div>' : '') +
+        '<div class="mt">' + esc([fmtD(x.bought), x.place].filter(Boolean).join(' · ')) + '</div>' + (st(x) !== '소장' && (x.sprice || x.sold) ? '<div class="mt sl">' + esc([st(x) === '판매함' ? '판매' : '판매 예정', fmtD(x.sold), won(x.sprice)].filter(Boolean).join(' · ')) + '</div>' : '') + '</div></button>';
+    }
   function render() {
     shown = view();
+    if (GUEST) {
+      app.innerHTML = '<header class="rh"><span class="mk"><span class="b">거믄</span><span class="w">힌</span></span><h1>소장품</h1><p>거믄 · 힌이 골라 보여 드리는 기물</p></header><div class="grid" id="grid">' +
+        (shown.length ? shown.map(card).join('') : '<div class="empty">아직 공개한 소장품이 없어요.</div>') + '</div><button type="button" class="famgo" id="fam">거믄 · 힌으로 들어가기</button>';
+      fillImgs(app); return;
+    }
     var h = '<header class="rh"><span class="mk"><span class="b">거믄</span><span class="w">힌</span></span><h1>소장품</h1><p>우리 집에 들인 목가구와 기물을 적어 두는 도록</p></header>';
     if (note) h += '<p class="note' + (mode === 'offline' ? ' bad' : '') + '">' + note + '</p>';
     h += '<div class="bar"><button class="add" id="add"><b>＋</b> 소장품 넣기</button><input type="search" id="q" placeholder="소장품에서 찾기 — 이름, 구입처, 메모" value="' + esc(q) + '">' +
       '<span class="seg" id="sort">' + [['new', '최근 구입'], ['old', '오래된 구입'], ['name', '이름순']].map(function (s) { return '<button type="button" data-s="' + s[0] + '" class="' + (sort === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</span>' +
       '<span class="cnt">소장 <b>' + items.filter(function (x) { return st(x) === '소장'; }).length + '</b>점</span></div>' +
       '<div class="bar"><span class="seg st" id="stf">' + ['소장', '판매 예정', '판매함', '전체'].map(function (k) { var n = k === '전체' ? items.length : items.filter(function (x) { return st(x) === k; }).length; return '<button type="button" data-st="' + k + '" class="' + (stf === k ? 'on' : '') + '">' + k + ' <small>' + n + '</small></button>'; }).join('') + '</span></div>';
-    h += '<div class="grid" id="grid">' + (shown.length ? shown.map(function (x, i) {
-      var p = (x.photos || [])[0];
-      return '<button type="button" class="it" data-i="' + i + '"><div class="ph">' + (p ? '<img data-th="' + (p.t ? 1 : 0) + '" data-pid="' + esc(p.t || p.f) + '"' + (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p.s || '') ? ' src="' + p.s + '"' : '') + ' alt="">' : '<img class="none" src="mark_angwe.png" alt="">') +
-        ((x.photos || []).length > 1 ? '<span class="n">📷 ' + x.photos.length + '</span>' : '') + (x.pending ? '<span class="pend">이 기기에만</span>' : '') + (st(x) !== '소장' ? '<span class="stb' + (st(x) === '판매함' ? ' done' : '') + '">' + st(x) + '</span>' : '') + '</div>' +
-        '<div class="tx"><div class="nm">' + owners(x.owner) + esc(x.name) + '</div>' + (x.kind ? '<div class="kd">' + esc(x.kind) + '</div>' : '') +
-        '<div class="mt">' + esc([fmtD(x.bought), x.place].filter(Boolean).join(' · ')) + '</div>' + (st(x) !== '소장' && (x.sprice || x.sold) ? '<div class="mt sl">' + esc([st(x) === '판매함' ? '판매' : '판매 예정', fmtD(x.sold), won(x.sprice)].filter(Boolean).join(' · ')) + '</div>' : '') + '</div></button>';
-    }).join('') : '<div class="empty">' + (items.length ? (q ? '찾는 소장품이 없어요.' : '「' + stf + '」에 해당하는 소장품이 없어요.') : '아직 넣은 소장품이 없어요.<br><b>＋ 소장품 넣기</b>를 누르거나, 사진을 이 화면에 끌어다 놓으면 바로 시작해요.') + '</div>') + '</div>';
+    h += '<div class="grid" id="grid">' + (shown.length ? shown.map(card).join('') : '<div class="empty">' + (items.length ? (q ? '찾는 소장품이 없어요.' : '「' + stf + '」에 해당하는 소장품이 없어요.') : '아직 넣은 소장품이 없어요.<br><b>＋ 소장품 넣기</b>를 누르거나, 사진을 이 화면에 끌어다 놓으면 바로 시작해요.') + '</div>') + '</div>';
     app.innerHTML = h; fillImgs(app);
   }
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'add') openForm(null, []);
+    if (b.id === 'fam') lockView();
+    else if (b.id === 'add') openForm(null, []);
     else if (b.id === 'out') { ls.del(K_STUDY); PW = ''; items = []; lockView('이 기기에서 잠갔어요.'); }
     else if (b.dataset.s) { sort = b.dataset.s; ls.set(K_SORT, sort); render(); }
     else if (b.dataset.st) { stf = b.dataset.st; ls.set('mokgagu_col_st', stf); render(); }
@@ -506,8 +527,8 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     $('v-strip').innerHTML = P.length > 1 ? P.map(function (p, k) { return '<button type="button" data-p="' + k + '" class="' + (k === vp ? 'on' : '') + '"><img data-th="' + (p.t ? 1 : 0) + '" data-pid="' + esc(p.t || p.f) + '" alt=""></button>'; }).join('') : '';
     var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
     $('v-info').innerHTML = '<div style="font-size:13px;color:#111;font-weight:700">' + owners(x.owner) + esc(x.kind || '소장품') + (st(x) !== '소장' ? ' <span class="stb in' + (st(x) === '판매함' ? ' done' : '') + '">' + st(x) + '</span>' : '') + '</div><h3>' + esc(x.name) + '</h3><dl>' +
-      row('상태', st(x)) + (st(x) !== '소장' ? row('판매일', fmtD(x.sold)) + row(st(x) === '판매함' ? '판매가' : '받을 금액', won(x.sprice)) + row('판매처', x.sto) : '') + row('구입일', fmtD(x.bought)) + row('구입처', x.place) + row('구입가', won(x.price)) + row('크기', x.size) + row('연대', x.era) + row('재질·수종', x.wood) + row('비고', x.note) + row('감정·관찰', x.memo) + '</dl>' +
-      '<div class="acts"><button class="btn k" id="v-edit">✎ 수정</button><button class="btn del" id="v-del">삭제</button></div>' +
+      (GUEST ? '' : row('상태', st(x)) + row('손님에게', x.pub === '1' ? '일반 공개' : '가족만 보기')) + (st(x) !== '소장' ? row('판매일', fmtD(x.sold)) + row(st(x) === '판매함' ? '판매가' : '받을 금액', won(x.sprice)) + row('판매처', x.sto) : '') + row('구입일', fmtD(x.bought)) + row('구입처', x.place) + row('구입가', won(x.price)) + row('크기', x.size) + row('연대', x.era) + row('재질·수종', x.wood) + row('비고', x.note) + row('감정·관찰', x.memo) + '</dl>' +
+      (GUEST ? '' : '<div class="acts"><button class="btn k" id="v-edit">✎ 수정</button><button class="btn del" id="v-del">삭제</button></div>') +
       (x.pending ? '<p class="note" style="margin-top:14px">이 기기에만 저장되어 있어요. 시트 스크립트를 새로 배포하면 자동으로 올라가요.</p>' : '');
     $('v-pos').textContent = (vi + 1) + ' / ' + shown.length;
     $('v-prev').disabled = vi === 0; $('v-next').disabled = vi === shown.length - 1;
@@ -545,7 +566,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     var f = $('fm-f'); f.reset(); $('fm-msg').textContent = '';
     $('fm-t').textContent = x ? '소장품 수정' : '소장품 넣기';
     if (x) ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { f.elements[k].value = (k === 'price' || k === 'sprice') ? won(x[k]) : (x[k] || ''); });
-    setOwner(x && x.owner ? x.owner : owner); setSt(x ? st(x) : '소장');
+    setOwner(x && x.owner ? x.owner : owner); setSt(x ? st(x) : '소장'); setPub(x && x.pub === '1' ? '1' : '');
     drawPics(); if (!$('fm').open) $('fm').showModal();
     if (files && files.length) addFiles(files);
     setTimeout(function () { if (!files || !files.length) f.elements.name.focus(); }, 30);
@@ -554,6 +575,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   var status = '소장';
   function setSt(v) { status = v; [].forEach.call($('sts').children, function (b) { b.classList.toggle('on', b.dataset.s2 === v); }); $('sold-box').hidden = v === '소장'; $('sp-l').textContent = v === '판매함' ? '판매가' : '받을 금액 · 판매 희망가'; }
   $('sts').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSt(b.dataset.s2); });
+  var pub = '';
+  function setPub(v) { pub = v; [].forEach.call($('pubs').children, function (b) { b.classList.toggle('on', b.dataset.pb === v); }); }
+  $('pubs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setPub(b.dataset.pb); });
   function setOwner(o) { owner = o; [].forEach.call($('who').children, function (b) { b.classList.toggle('on', b.dataset.o === o); }); }
   $('who').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { setOwner(b.dataset.o); ls.set(K_OWNER, b.dataset.o); } });
   function drawPics() {
@@ -759,7 +783,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     var f = e.target, name = f.elements.name.value.trim();
     if (!name) { $('fm-msg').textContent = '이름을 적어 주세요.'; f.elements.name.focus(); return; }
     if (pics.some(function (p) { return p.busy; })) { $('fm-msg').textContent = '사진을 줄이는 중이에요. 잠시만요.'; return; }
-    var it = { id: editing ? editing.id : uid(), owner: owner, status: status };
+    var it = { id: editing ? editing.id : uid(), owner: owner, status: status, pub: pub };
     ['name', 'kind', 'bought', 'place', 'size', 'price', 'era', 'wood', 'note', 'memo', 'sold', 'sprice', 'sto'].forEach(function (k) { it[k] = f.elements[k].value.trim(); if (k === 'price' || k === 'sprice') it[k] = unwon(it[k]); });
     busy = true; $('fm-go').disabled = true; $('fm-x').disabled = true;
     var useServer = mode === 'server' && !(editing && editing.pending);
@@ -811,7 +835,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   }
 
   var saved = ls.get(K_STUDY);
-  if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); lockView(); } }); } else lockView();
+  if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); guestStart(); } }); } else guestStart();
 })();
 </script>
 <script src="photozoom.js?v=20261217"></script>

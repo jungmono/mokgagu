@@ -369,7 +369,7 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.28';
+const SITE_UPDATED='2026.12.29';
 document.getElementById('updated').textContent = fmt(SITE_UPDATED > latest.added ? SITE_UPDATED : latest.added) + '.';
 
 const grid = document.getElementById('grid');
@@ -450,7 +450,7 @@ document.getElementById('hm-folds').addEventListener('click', (e) => {
 });
 document.getElementById('hm-folds').addEventListener('click', (e) => { const b = e.target.closest('[data-all]'); if (!b) return; e.preventDefault(); history.replaceState(null, '', location.pathname); render(); showGroup(b.dataset.all); });
 /* 거믄·힌의 방 — 들어가면 각 화면에서 가족 확인을 한다 */
-document.getElementById('hm-home').innerHTML = `<div class="hd"><span class="mark">${MOON}</span><div class="t">거믄·힌의 방<small>거믄·힌만 들어갈 수 있습니다</small></div><nav class="rows">${[['study.html', svg('seoan'), '공부방'], ['collection.html', svg('bandaji'), '소장품'], ['stats.html', SANGAJI, '통계'], ['compare.html', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="1"/><rect x="13.5" y="5" width="7" height="14" rx="1"/><path d="M7 9v6M17 9v6" stroke-width="1.3"/></svg>', '비교하기']].map(([h, ic, t]) => `<a class="row" href="${h}"><span class="i">${ic}</span><b>${t}</b></a>`).join('')}</nav><span class="lk">${LOCK_JS}</span></div>`;
+document.getElementById('hm-home').innerHTML = `<div class="hd"><span class="mark">${MOON}</span><div class="t">거믄·힌의 방<small>소장품은 누구나, 나머지는 거믄·힌만 들어갈 수 있습니다</small></div><nav class="rows">${[['study.html', svg('seoan'), '공부방'], ['collection.html', svg('bandaji'), '소장품'], ['stats.html', SANGAJI, '통계'], ['compare.html', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="1"/><rect x="13.5" y="5" width="7" height="14" rx="1"/><path d="M7 9v6M17 9v6" stroke-width="1.3"/></svg>', '비교하기']].map(([h, ic, t]) => `<a class="row" href="${h}"><span class="i">${ic}</span><b>${t}</b></a>`).join('')}</nav><span class="lk">${LOCK_JS}</span></div>`;
 /* 소장품 단추 아래 「○건」 — 가족 암호를 넣은 기기에서만. 「소장」만 센다(판매 예정·판매함 제외) (2026-12-17) */
 (function () {
   const get = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
