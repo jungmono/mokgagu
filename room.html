@@ -64,7 +64,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
 <div id="g5out"></div>
 </div></main>
-<script src="qrcode.min.js"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261227"></script>
+<script src="qrcode.min.js"></script><script src="roomlink.js?v=20261228"></script><script src="person.js?v=20261112"></script><script src="basket.js?v=20261227"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -120,7 +120,7 @@ function pack(link){return {r:[R.w,R.d,rt],i:items.map(o=>[o.n,o.w,o.d,o.h||0,o.
 function unpack(s){if(!s||!Array.isArray(s.r)||!Array.isArray(s.i))return false;
   const w=+s.r[0],d=+s.r[1];if(!(w>=200&&w<=800&&d>=200&&d<=800))return false;
   R={w,d};rt=['living','bed','small'].includes(s.r[2])?s.r[2]:'living';items=[];
-  const at=[];s.i.slice(0,40).forEach((a,i)=>{const hk=HOME[a[7]]?a[7]:'',o={id:++uid,n:String(a[0]||'기물').slice(0,30),w:+a[1],d:+a[2],h:+a[3]||0,r:((+a[4]||0)%360+360)%360,cx:+a[5]||0,cy:+a[6]||0};
+  const at=[];s.i.slice(0,40).forEach((a,i)=>{const hk=HOME[a[7]]?a[7]:'',o={id:++uid,n:String(a[0]||(HOME[a[7]]||{}).n||'기물').slice(0,30),w:+a[1],d:+a[2],h:+a[3]||0,r:((+a[4]||0)%360+360)%360,cx:+a[5]||0,cy:+a[6]||0};
     if(!(o.w>0&&o.d>0&&o.w<=800&&o.d<=800))return; if(hk){o.home=1;o.hk=hk;o.kind=HOME[hk].kind;o.moved=a[8]?1:0;} else if(a[7]==='show'){o.show=1;o.moved=a[8]?1:0;} if(a[10]){o.k=String(a[10]);o.est=a[11]?1:0;} items.push(o);at[i]=o;});
   items.forEach(clamp);s.i.slice(0,40).forEach((a,i)=>{const o=at[i],p=at[a[9]-1];if(o&&p&&can(o,p)&&inside(o,p))o.on=p.id;});return true;}
 function keep(){if(bg||shared)return;try{localStorage.setItem(KEY,JSON.stringify(pack()));}catch(e){}}
@@ -245,13 +245,15 @@ $('g5save').onclick=()=>{const W=world(),S=Math.min(4,1600/Math.max(W.w,W.d)),c=
     x.fillStyle='#111';x.font=`700 ${Math.max(12,Math.min(18,Math.max(o.w,o.d)*S/6))}px "Noto Sans KR",sans-serif`;x.textAlign='center';x.fillText(o.n,o.cx*S,o.cy*S+5);});
   x.fillStyle='#555';x.font='14px "Noto Sans KR",sans-serif';x.textAlign='left';x.fillText('조선의 목가구 · 우리 집에 놓아 보기 · 가로 '+Math.round(W.w)+'cm × 세로 '+Math.round(W.d)+'cm',8,c.height-14);
   $('g5out').innerHTML='<img alt="배치 그림" src="'+c.toDataURL('image/png')+'"><div class="note">휴대폰에서는 그림을 길게 눌러 저장하거나 카톡으로 보내면 됩니다.</div>';};
-/* 이 배치 QR·링크 — 방 크기와 놓은 기물 전부를 주소에 담는다 */
+/* 이 배치 QR·링크 — 방 크기와 놓은 기물 전부를 짧은 주소에 담는다(roomlink.js). QR은 휴대폰이 읽도록 한 칸을 3px 넘는 정수 크기로 또렷이 그리고 둘레에 네 칸 여백을 둔다 */
+function qrDraw(box,url){const m=new QRCode(document.createElement('div'),{text:url,width:10,height:10,correctLevel:QRCode.CorrectLevel.L})._oQRCode,n=m.getModuleCount(),t=n+8,px=Math.max(3,Math.floor(270/t)),k=px*3,c=document.createElement('canvas'),x=c.getContext('2d');
+  c.width=c.height=t*k;c.style.cssText='display:block;width:'+t*px+'px;max-width:100%';c.setAttribute('role','img');c.setAttribute('aria-label','이 배치를 여는 QR');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(m.isDark(i,j))x.fillRect((j+4)*k,(i+4)*k,k,k);box.appendChild(c);}
 $('g5qr').onclick=()=>{if(bg){$('g5out').innerHTML='<p class="note">평면도 사진 위의 배치는 링크로 보낼 수 없습니다. 「그림으로 남기기」를 써 주세요.</p>';return;}
   if(!items.some(o=>!o.home)){$('g5out').innerHTML='<p class="note">먼저 기물을 넣어 주세요.</p>';return;}
-  const url='https://jungmono.github.io/mokgagu/room.html?L='+encodeURIComponent(JSON.stringify(pack(true))),us=items.filter(o=>!o.home);
-  $('g5out').innerHTML='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1.5px solid #111;border-radius:12px;padding:12px;max-width:520px;background:#fff"><div id="g5qrc"></div><div style="flex:1;min-width:180px"><b style="font-size:16px">'+us.map(o=>esc(o.n)).join(' · ')+'</b><br><small style="color:#666">방 '+R.w+'×'+R.d+'cm에 놓은 그대로 열립니다.</small><br><button class="rbtn w" id="g5cp" style="margin-top:8px">링크 복사</button> <span id="g5cpm" class="note"></span></div></div>';
+  const url='https://jungmono.github.io/mokgagu/room.html?z='+MOKGAGU_LINK.encode(pack(true)),us=items.filter(o=>!o.home);
+  $('g5out').innerHTML='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1.5px solid #111;border-radius:12px;padding:12px;max-width:520px;background:#fff"><div id="g5qrc"></div><div style="flex:1;min-width:180px"><b style="font-size:16px">'+us.map(o=>esc(o.n)).join('<br>')+'</b><br><small style="color:#666">방 '+R.w+'×'+R.d+'cm에 놓은 그대로 열립니다.</small><br><button class="rbtn w" id="g5cp" style="margin-top:8px">링크 복사</button> <span id="g5cpm" class="note"></span></div></div>';
   $('g5cp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$('g5cpm').textContent='복사했습니다';},()=>{prompt('아래 주소를 복사하세요',url);});};
-  try{new QRCode($('g5qrc'),{text:url,width:150,height:150,colorDark:'#111',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.L});}catch(e){$('g5qrc').innerHTML='<small class="note">기물이 많아 QR로는 담지 못했습니다.<br>링크 복사를 써 주세요.</small>';}};
+  try{qrDraw($('g5qrc'),url);}catch(e){$('g5qrc').innerHTML='<small class="note">기물이 많아 QR로는 담지 못했습니다.<br>링크 복사를 써 주세요.</small>';}};
 $('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 삭제하고 처음 방으로 돌아갈까요?'))return;try{localStorage.removeItem(KEY);}catch(e){}
   R={w:410,d:560};rt='living';bg=null;shared=false;items=[];sel=-1;pend=[];$('g5msg').hidden=true;$('g5out').innerHTML='';$('g5cal').hidden=true;homeSet();showSet(SHOW);roomOn();draw();bkDraw();};
 
@@ -303,10 +305,11 @@ function bkSync(){if(!shared){const gone=items.filter(o=>o.k&&!BK().get(o.k));if
 document.addEventListener('mokgagu-basket',bkSync);
 document.addEventListener('mokgagu-basket-go',()=>{const c=document.querySelector('#lk-col .lc-x');if(c)c.click();placeWaiting();$('g5s3').scrollIntoView({block:'start'});});
 
-/* ───── 처음 열 때: 받은 배치(?L) → 이 기기 배치 → 사진 창에서 넘어온 기물(?n&w&d&h) ───── */
+/* ───── 처음 열 때: 받은 배치(?z, 예전에 보낸 긴 링크는 ?L) → 이 기기 배치 → 사진 창에서 넘어온 기물(?n&w&d&h) ───── */
 (function(){let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}
   let ok=false;
-  if(q.get('L')){try{ok=unpack(JSON.parse(q.get('L')));}catch(e){}
+  if(q.get('z')||q.get('L')){try{ok=unpack(q.get('z')?MOKGAGU_LINK.decode(q.get('z')):JSON.parse(q.get('L')));}catch(e){}
+    if(!ok){$('g5msg').hidden=false;$('g5msg').innerHTML='<span>받은 링크가 중간에 잘려 배치를 열지 못했습니다. QR이나 링크를 다시 받아 주세요.</span>';}
     if(ok){shared=true;$('g5msg').hidden=false;$('g5msg').innerHTML='<span>받은 배치를 보고 있습니다. 이 기기의 배치는 그대로 남아 있습니다.</span><a href="room.html">내 배치로 가기</a>';}}
   if(!ok){try{ok=unpack(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){ok=false;}}
   if(!ok){items=[];homeSet();showSet(SHOW.filter(x=>!BK().list().some(b=>b.wait&&b.w===x.w&&b.d===x.d&&b.h===x.h)));}
