@@ -51,3 +51,25 @@ window.MOKGAGU_SHORT = { 'museums-open': '공개자료 모음', seoulhm: '서울
     if (allowed()) window.open(URL_D, '_blank', 'noopener'); else deny();
   }, true);
 })();
+
+/* 장석 감정실 「사진 찍기」가 바로 카메라로 열리게 (2026-12-29) — 거믄으로 들어온 기기만. 힌·벗은 전과 같은 감정실이 열린다.
+   · 컴퓨터: 카메라 권한이 있는 거믄 소유 감정실(PC)로 연다.
+   · 안드로이드: Claude 앱 안에서는 카메라가 열리지 않아, 앱 대신 크롬으로 연다.
+   크롬이 아닌 곳에서도 MOKGAGU_FIND.chrome(주소) 로 쓸 수 있다(jangseok-find.html?cam). */
+(function () {
+  if (window.MOKGAGU_FIND) return;
+  var ALL = 'https://claude.ai/artifact/7JrHGKPQ72y4djSvgSACyB', PC = 'https://claude.ai/artifact/12ACbjcNjDEmsmu77AA1RM';
+  var android = /Android/i.test(navigator.userAgent), phone = android || /iPhone|iPad/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  function get(st, k) { try { return window[st].getItem(k) || ''; } catch (e) { return ''; } }
+  function black() {   /* likes.js 의 me() 와 같은 기준 */
+    var who = get('localStorage', 'mokgagu_lk_shared') === '1' ? get('sessionStorage', 'mokgagu_lk_who_s') : get('localStorage', 'mokgagu_cm_who');
+    return who === '거믄' && get('localStorage', 'mokgagu_cm_fam') === '1' && !!get('localStorage', 'mokgagu_cm_code');
+  }
+  function chrome(u) { return 'intent://' + u.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end'; }
+  window.MOKGAGU_FIND = { url: ALL, android: android, chrome: chrome };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="' + ALL + '"]'); if (!a || !black()) return;
+    if (!phone) { a.href = PC; return; }
+    if (android) { e.preventDefault(); e.stopPropagation(); location.href = chrome(ALL); }
+  }, true);
+})();
