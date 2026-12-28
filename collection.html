@@ -356,7 +356,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     return inflight[id] = idb.get('img', id).catch(function () { return null; }).then(function (blob) {
       if (blob) return blob;
       if (/^L/.test(id)) return null;
-      return (thumb && bulkOK ? bulkGet(id).then(function (j) { return j || netGet(id, front); }) : netGet(id, front)).then(function (j) {
+      return ((thumb || GUEST) && bulkOK ? bulkGet(id).then(function (j) { return j || netGet(id, front); }) : netGet(id, front)).then(function (j) {
         if (!j || !j.ok) return null;
         var b = new Blob([b64u(j.data)], { type: j.type || 'image/jpeg' });
         idb.put('img', b, id).catch(function () {});
@@ -400,6 +400,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   window.MOKGAGU_COLOPEN = function (id) { hashDone = false; location.hash = 'open=' + encodeURIComponent(id); openFromHash(); };
   /* 손님 화면 (2026-12-29): 가족 암호가 없으면 「일반 공개」로 고른 소장품만 보인다. 나머지는 시트에서 아예 내려오지 않는다 */
   function guestStart() {
+    if (!MOKGAGU_EMB.on && !/^#open=/.test(location.hash)) { location.replace('index.html#own'); return; }   /* 손님은 첫 화면의 고르는 창에서 본다 */
+    var had = null; if (PICK) try { had = JSON.parse(sessionStorage.getItem('mokgagu_pub')); } catch (e) {}
+    if (had && had.length) { GUEST = true; items = had; render(); openFromHash(); return; }
     app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">소장품을 불러오는 중…</p>';
     fetch(API, { method: 'POST', body: JSON.stringify({ action: 'cpub' }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.pub || !Array.isArray(j.list)) throw new Error('old');
@@ -503,7 +506,9 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     var x = shown[i]; if (!x) return; vi = i; vp = 0; drawView();
     if (!$('vw').open) $('vw').showModal();
   }
-  if (MOKGAGU_EMB.on) {
+  var PICK = MOKGAGU_EMB.on && /[?&]pick=1/.test(location.search);   /* 첫 화면의 고르는 창(colpick.js)에서 연 사진 창 — 이전·다음은 공개한 기물끼리 */
+  if (PICK) $('vw').addEventListener('close', function () { try { parent.postMessage('mokgagu-see-close', location.origin); } catch (e) {} });
+  else if (MOKGAGU_EMB.on) {
     var _ov = openView;
     openView = function (i) {
       var cx = shown[vi]; if (vi >= 0 && i !== vi && cx) { MOKGAGU_EMB.go('col/' + cx.id, i > vi ? 1 : -1); return; }
@@ -532,7 +537,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
       (x.pending ? '<p class="note" style="margin-top:14px">이 기기에만 저장되어 있어요. 시트 스크립트를 새로 배포하면 자동으로 올라가요.</p>' : '');
     $('v-pos').textContent = (vi + 1) + ' / ' + shown.length;
     $('v-prev').disabled = vi === 0; $('v-next').disabled = vi === shown.length - 1;
-    if (MOKGAGU_EMB.on) { var L = MOKGAGU_EMB.label('col/' + x.id); if (L) { $('v-pos').textContent = L.text; $('v-prev').disabled = L.first; $('v-next').disabled = L.last; } }
+    if (MOKGAGU_EMB.on && !PICK) { var L = MOKGAGU_EMB.label('col/' + x.id); if (L) { $('v-pos').textContent = L.text; $('v-prev').disabled = L.first; $('v-next').disabled = L.last; } }
     fillImgs($('vw'));
   }
   $('vw').addEventListener('click', function (e) {
@@ -835,7 +840,7 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
   }
 
   var saved = ls.get(K_STUDY);
-  if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); guestStart(); } }); } else guestStart();
+  if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); lockView('암호가 바뀌었어요. 다시 넣어 주세요.'); } }); } else if (location.hash === '#fam') lockView(); else guestStart();
 })();
 </script>
 <script src="photozoom.js?v=20261217"></script>
