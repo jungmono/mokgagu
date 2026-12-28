@@ -3,6 +3,7 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v31: cpub 에 비공개 점수(priv) — 상태가 「소장」인데 공개하지 않은 소장품의 수만 센다. 재배포 필요.
  * v30: 소장품 일반 공개 — '소장품' 탭 pub 열. 읽기 cpub(누구나): 공개로 고른 소장품의 이름·종류·크기·연대·재질·사진만. 공개한 소장품의 사진은 암호 없이 cimgs 로 받는다. 재배포 필요.
  * v29: 거믄에게 한마디 — doPost say(누구나: 한마디·기물 정정 제보, 하루 200건·알림 메일) · sayread(가족만, 읽음 표시) · 읽기 says(가족만). 시트 '한마디' 탭. 재배포 필요.
  * v28: 손님 이용 현황 — action=usage(가족만, days=7|30|all). 화면 순위·머문 시간·신규/재방문·유입·기기·날짜별·요일×시간. 읽기만 한다. 재배포 필요.
@@ -250,7 +251,9 @@ function colPubRows_() {
   return rows.filter(function (r) { return r[0] && !r[15] && String(r[COL_HEAD.indexOf('pub')]) === '1'; });
 }
 function colPub_() {
-  return out_({ ok: true, pub: true, list: colPubRows_().map(colRow_).sort(function (a, b) { const x = a.bought || a.created, y = b.bought || b.created; return x < y ? 1 : x > y ? -1 : 0; })
+  const all = colSheet_().getDataRange().getValues(); all.shift();
+  const priv = all.filter(function (r) { const st = String(r[COL_HEAD.indexOf('status')] || '소장'); return r[0] && !r[15] && st === '소장' && String(r[COL_HEAD.indexOf('pub')]) !== '1'; }).length;   // v31
+  return out_({ ok: true, pub: true, priv: priv, list: colPubRows_().map(colRow_).sort(function (a, b) { const x = a.bought || a.created, y = b.bought || b.created; return x < y ? 1 : x > y ? -1 : 0; })
     .map(function (o) { const q = {}; PUB_FIELDS.forEach(function (k) { q[k] = o[k]; }); return q; }) });
 }
 function colGet_(p, fam) {

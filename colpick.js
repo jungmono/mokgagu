@@ -14,6 +14,7 @@
       /* 안궤는 소장품 화면처럼 맨 앞에 */
       var L = j.list.filter(function (x) { return /언양|안궤/.test(x.name); }).concat(j.list.filter(function (x) { return !/언양|안궤/.test(x.name); }));
       try { sessionStorage.setItem('mokgagu_pub', JSON.stringify(L)); } catch (e) {}
+      L.priv = typeof j.priv === 'number' ? j.priv : null;
       return L;
     }).catch(function (e) { req = null; throw e; });
     return req;
@@ -28,8 +29,8 @@
     '#cpk .c:hover{box-shadow:0 8px 22px rgba(0,0,0,.12)}#cpk .c:focus-visible,#cpk .x:focus-visible{outline:3px solid #1d1b18;outline-offset:2px}' +
     '#cpk .p{display:grid;place-items:center;aspect-ratio:1;background:#f6f4f0}#cpk .p img{width:100%;height:100%;object-fit:contain;display:block;min-height:0}#cpk .p img.none{width:46%;opacity:.25}' +
     '#cpk .c b{display:block;padding:10px 12px 12px;font-size:16px;font-weight:900}' +
+    '#cpk .n{margin:16px 0 0;text-align:center;font-size:14px;color:#7a736a}#cpk .n b{color:#1d1b18}' +
     '#cpk .m{margin:0;padding:34px 0;text-align:center;color:#7a736a}' +
-    '#cpk .f{display:block;width:max-content;margin:18px auto 0;font-size:13px;color:#7a736a;text-decoration:underline;text-underline-offset:3px}' +
     '#cpk-f{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482001;background:transparent;color-scheme:normal;opacity:0}#cpk.ld .g{opacity:.45;pointer-events:none}';
   document.head.appendChild(css);
   function draw(L) {
@@ -38,6 +39,7 @@
       var p = (x.photos || [])[0], s = p && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(p.s || '') ? p.s : '';
       return '<button type="button" class="c" data-id="' + esc(x.id) + '"><span class="p"><img ' + (s ? 'src="' + s + '"' : 'class="none" src="mark_angwe.png"') + (!s && p ? ' data-t="' + esc(p.t || p.f) + '"' : '') + ' alt=""></span><b>' + esc(x.name) + '</b></button>';
     }).join('') + '</div>' : '<p class="m">아직 공개한 소장품이 없어요.</p>';
+    if (L.priv != null) b.insertAdjacentHTML('beforeend', '<p class="n">공개 <b>' + L.length + '</b>점 · 비공개 <b>' + L.priv + '</b>점</p>');
     /* 선명한 작은 사진으로 바꾼다 */
     var ids = L.map(function (x) { var p = (x.photos || [])[0]; return p ? p.t || p.f : ''; });
     for (var i = 0; i < ids.length; i += 6) (function (at, part) {
@@ -52,7 +54,7 @@
     if (box) return;
     last = document.activeElement;
     box = document.createElement('div'); box.id = 'cpk';
-    box.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-label="거믄 · 힌의 소장품" tabindex="-1"><h3>거믄 · 힌의 소장품</h3><button type="button" class="x" aria-label="닫기">✕</button><div class="b"><p class="m">불러오는 중…</p></div><a class="f" href="collection.html#fam">거믄 · 힌으로 들어가기</a></div>';
+    box.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-label="거믄 · 힌의 소장품" tabindex="-1"><h3>거믄 · 힌의 소장품</h3><button type="button" class="x" aria-label="닫기">✕</button><div class="b"><p class="m">불러오는 중…</p></div></div>';
     document.body.appendChild(box); document.documentElement.style.overflow = 'hidden'; box.firstChild.focus();
     history.pushState({ mkpick: 1 }, '', location.href);
     box.addEventListener('click', function (e) {
