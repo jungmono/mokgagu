@@ -59,7 +59,7 @@
   function js(src, has) { if (has()) return Promise.resolve(); return loads[src] = loads[src] || new Promise(function (ok, no) { var s = d.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { loads[src] = null; s.remove(); no(); }; d.head.appendChild(s); }); }
   var IX = null, STD = null;
   function index() {
-    return Promise.all([js('search.js', function () { return window.SEARCH; }), js('measure.js?v=20261222', function () { return window.MOKGAGU_MEASURE; })]).then(function () {
+    return Promise.all([js('search.js', function () { return window.SEARCH; }), js('measure.js?v=20261228', function () { return window.MOKGAGU_MEASURE; })]).then(function () {
       if (!IX) { IX = {}; window.SEARCH.forEach(function (r) { IX[norm(r.b + '/' + r.pid)] = r; }); }
     });
   }

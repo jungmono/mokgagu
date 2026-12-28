@@ -336,10 +336,10 @@
   }
 
   /* ───── 보는 자리 ───── */
-  /* 선비는 서서, 여인은 바닥에 앉아서 본다. 눈높이(cm)는 사람 키에 견준 값 */
+  /* 선비는 서서, 여인은 바닥에 앉아서 본다. 눈높이(cm)는 키에 견준 값. 키는 방에 선 사람과 같으면 적은 키, 다르면 기준 키(선비 170, 여인 160) */
   const EYES = { m: { t: '서서 보는 선비의 눈높이', k: .935 }, w: { t: '앉아서 보는 여인의 눈높이', k: .47 } }, ARM = .05;
   let eyeY = 0;
-  const eyeH = (v, s) => Math.round(s.man * EYES[v].k);
+  const eyeH = (v, s) => Math.round((s.who === v ? s.man : s.tall[v]) * EYES[v].k);
   /* 눈으로 볼 때는 눈 바로 앞(ARM)을 축으로 돌려 고개를 돌리는 것처럼 보이게 하고, 나머지는 방 가운데를 축으로 돈다 */
   function limits() {
     ctl.minDistance = walkIn ? ARM : .6; ctl.maxDistance = walkIn ? ARM : 25; ctl.minPolarAngle = walkIn ? .7 : 0; ctl.maxPolarAngle = walkIn ? 2.3 : Math.PI / 2 - .02;
