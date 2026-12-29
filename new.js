@@ -18,7 +18,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.mk-new{display:inline-block;font:900 12px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:0;color:#fff;background:#d83a3a;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}',
+    '.mk-new{display:inline-block;font:900 9px/1.35 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:0;color:#fff;background:#d83a3a;border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:2px;white-space:nowrap}',
     '.mk-new-line{margin-top:6px!important;font-weight:700!important;font-size:15px!important;color:#c22f2f!important}',
     '#mk-upd{border:0;padding:0;border-radius:18px;width:min(620px,94vw);max-height:86vh;color:#1f2433;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}',
     '#mk-upd[open]{display:flex;flex-direction:column}#mk-upd::backdrop{background:rgba(20,20,24,.55)}',
