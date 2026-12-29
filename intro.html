@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>조선의 목가구</title>
+<meta name="description" content="고장별 반닫이를 눌러 보고, 거실에 놓인 옛 가구를 돌려 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="조선의 목가구를 소개합니다">
+<meta property="og:description" content="고장별 반닫이를 눌러 보고, 거실에 놓인 옛 가구를 돌려 보세요.">
+<meta property="og:url" content="https://jungmono.github.io/mokgagu/intro.html">
+<meta property="og:image" content="https://jungmono.github.io/mokgagu/intro/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#16130f;--g:#ecebe7;--red:#b3261a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2{font-family:Hahmlet,"Nanum Myeongjo",serif;font-weight:600;letter-spacing:-.045em;line-height:1.2;margin:0}
+h1{font-size:clamp(50px,9.4vw,124px);line-height:1.05}
+h2{font-size:clamp(34px,5vw,60px)}
+p{margin:14px 0 0;max-width:34em;text-wrap:balance}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+section,header,footer{padding:clamp(60px,9vw,128px) max(5vw,20px)}
+.in{max-width:1180px;margin:auto}
+a.go{display:inline-block;margin-top:22px;padding:8px 0;color:inherit;font-weight:600;text-underline-offset:7px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.o{position:relative}.o img{position:absolute;max-width:none;mix-blend-mode:multiply}
+/* 첫 화면 */
+header{padding-bottom:0}
+header p{font-size:clamp(18px,2vw,23px);margin-top:20px}
+.row{--u:clamp(1.5px,.325vw,2.6px);display:flex;align-items:flex-end;gap:calc(13*var(--u));overflow-x:auto;padding:clamp(48px,6vw,90px) max(5vw,20px) 26px;margin:0 calc(-1*max(5vw,20px));scrollbar-width:thin;scrollbar-color:#bbb6ab transparent}
+.row figure{flex:none}
+figcaption{font-size:14px;line-height:1.45;margin-top:14px;white-space:nowrap}
+/* 고장 */
+.map{background:var(--g)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.show{height:clamp(300px,44vw,560px);display:flex;align-items:flex-end;justify-content:center}
+.show img{max-height:100%;width:auto;mix-blend-mode:multiply}
+.show img[hidden]{display:none}
+.say{min-height:5.2em;margin-top:18px}.say b{font:600 26px/1.3 Hahmlet,serif;display:block;letter-spacing:-.03em}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tabs button,.pick button,.copy{min-height:46px;padding:0 18px;border:1px solid var(--ink);background:none;border-radius:0}
+.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.m{position:relative}.m img{mix-blend-mode:multiply;width:100%}
+.pin{position:absolute;width:44px;height:44px;margin:-22px;border:0;background:none;padding:0}
+.pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.pin[aria-pressed=true]::after{border:3px solid var(--red)}
+/* 맞히기 */
+.quiz .two{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.quiz img{width:100%;max-width:560px;margin:auto}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;max-width:440px}
+.pick button{min-height:60px;font-size:19px;font-weight:600}
+.pick .ok{background:var(--red);border-color:var(--red);color:#fff}.pick .no{opacity:.35}
+.ans{min-height:5em}
+/* 방 */
+.room{background:#efe9db;padding-bottom:0}
+#rm{touch-action:pan-y;cursor:grab;width:min(100%,900px);margin:10px auto 0;display:block;user-select:none}
+#rm.d{cursor:grabbing}
+.turn{display:block;width:min(100%,420px);margin:0 auto;height:44px;accent-color:var(--ink)}
+.room .in{padding-bottom:36px}
+/* 값 */
+.kind{padding-bottom:0}.kind .tabs{margin-top:24px}
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:28px calc(-1*max(5vw,20px)) 0}.wall[hidden]{display:none}
+.wall div{background:var(--g)}.wall img{width:100%;mix-blend-mode:multiply}
+.kind .go{margin:18px 0 clamp(36px,5vw,64px)}
+footer small{display:block;font-size:14px;line-height:1.6;margin-top:28px;color:#5b554c}
+/* 비교 */
+.cmp{background:var(--g)}
+.cpick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}
+.cpick button{border:2px solid transparent;background:#fff;padding:12px;text-align:left;line-height:1.35;font-weight:600;border-radius:0;opacity:.55}
+.cpick [aria-pressed=true]{border-color:var(--c);opacity:1}.cpick span{color:var(--c)}.cpick small{white-space:nowrap;font-size:14px;font-weight:400;color:var(--ink)}
+.cpick img{height:clamp(96px,11vw,150px);width:100%;object-fit:contain;object-position:50% 100%;margin-bottom:10px}
+#g3{display:block;overflow:visible;width:100%;height:clamp(330px,52vw,600px);margin-top:18px;touch-action:pan-y;cursor:grab;user-select:none}#g3:active{cursor:grabbing}
+#g3 text{font:600 16px "IBM Plex Sans KR",sans-serif;paint-order:stroke;stroke:var(--g);stroke-width:4px}#g3 .n{font-weight:400;font-size:14px;fill:#5b554c}
+/* 나무·장석 */
+.duo{padding:0;display:grid;grid-template-columns:1fr 1fr;background:var(--ink);color:#fff}
+.duo .ph{aspect-ratio:3/2;overflow:hidden}.duo .ph img{width:100%;height:100%;object-fit:cover}
+.duo .tx{padding:clamp(30px,4vw,56px) max(5vw,20px) clamp(48px,6vw,80px)}
+.duo h2{font-size:clamp(30px,3.6vw,46px)}
+footer .two{align-items:end}
+.btn{display:block;margin-top:30px;background:var(--ink);color:#fff;padding:20px 24px;font-weight:600;font-size:20px;text-decoration:none;text-align:center}
+#kko{background:#fee500;border-color:#fee500;color:#1d1a12;font-weight:600}
+.copy{width:100%;margin-top:10px;min-height:52px}
+@media(max-width:760px){
+.two,.quiz .two,.duo{grid-template-columns:minmax(0,1fr)}
+.m{max-width:360px;margin:auto}
+.wall{grid-template-columns:repeat(3,1fr)}
+.cpick{grid-template-columns:1fr 1fr}.cpick button{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;padding:8px}.cpick img{margin:0;height:84px}.cpick small{font-size:13px}
+}
+}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>조선의 목가구</h1><p>제가 만든 옛 가구 사이트입니다. 찾아보고, 맞혀 보고, 우리 집 거실에 놓아 볼 수 있습니다.</p>
+<div class="row" tabindex="0" aria-label="실제 키 비율로 놓은 옛 가구 열 점"><figure><div class="o" style="width:calc(115.2*var(--u));height:calc(180.5*var(--u))"><img src="intro/cut/jukjang.webp" width="797" height="1067" alt="삼층장" style="width:calc(140.2*var(--u));left:calc(-12.5*var(--u));top:calc(-1.1*var(--u))"></div><figcaption>삼층장<br>180.5cm</figcaption></figure><figure><div class="o" style="width:calc(43.1*var(--u));height:calc(158.6*var(--u))"><img src="intro/cut/sabang.webp" width="412" height="1043" alt="사방탁자" style="width:calc(65.2*var(--u));left:calc(-11.1*var(--u));top:calc(-0.9*var(--u))"></div><figcaption>사방탁자<br>158.6cm</figcaption></figure><figure><div class="o" style="width:calc(111.2*var(--u));height:calc(144.5*var(--u))"><img src="intro/cut/jang.webp" width="748" height="858" alt="이층장" style="width:calc(131.2*var(--u));left:calc(-10.0*var(--u));top:calc(-1.1*var(--u))"></div><figcaption>이층장<br>144.5cm</figcaption></figure><figure><div class="o" style="width:calc(41.2*var(--u));height:calc(27.8*var(--u))"><img src="intro/cut/soban.webp" width="821" height="518" alt="소반" style="width:calc(46.9*var(--u));left:calc(-2.9*var(--u));top:calc(-0.3*var(--u))"></div><figcaption>소반<br>27.8cm</figcaption></figure><figure><div class="o" style="width:calc(89.0*var(--u));height:calc(76.8*var(--u))"><img src="intro/cut/bandaji.webp" width="890" height="708" alt="반닫이" style="width:calc(101.3*var(--u));left:calc(-6.1*var(--u));top:calc(-0.7*var(--u))"></div><figcaption>반닫이<br>76.8cm</figcaption></figure><figure><div class="o" style="width:calc(101.4*var(--u));height:calc(159*var(--u))"><img src="intro/cut/yakjang.webp" width="703" height="942" alt="약장" style="width:calc(123.5*var(--u));left:calc(-11.1*var(--u));top:calc(-1.1*var(--u))"></div><figcaption>약장<br>159cm</figcaption></figure><figure><div class="o" style="width:calc(45.9*var(--u));height:calc(26*var(--u))"><img src="intro/cut/seoan.webp" width="975" height="520" alt="서안" style="width:calc(52.3*var(--u));left:calc(-3.2*var(--u));top:calc(-0.3*var(--u))"></div><figcaption>서안<br>26cm</figcaption></figure><figure><div class="o" style="width:calc(80.3*var(--u));height:calc(117*var(--u))"><img src="intro/cut/nong.webp" width="654" height="826" alt="이층농" style="width:calc(96.5*var(--u));left:calc(-8.1*var(--u));top:calc(-0.9*var(--u))"></div><figcaption>이층농<br>117cm</figcaption></figure><figure><div class="o" style="width:calc(67.7*var(--u));height:calc(39*var(--u))"><img src="intro/cut/mungap.webp" width="854" height="464" alt="문갑" style="width:calc(77.1*var(--u));left:calc(-4.7*var(--u));top:calc(-0.5*var(--u))"></div><figcaption>문갑<br>39cm</figcaption></figure><figure><div class="o" style="width:calc(118.6*var(--u));height:calc(177*var(--u))"><img src="intro/cut/chaek.webp" width="735" height="946" alt="책장" style="width:calc(143.1*var(--u));left:calc(-12.3*var(--u));top:calc(-1.2*var(--u))"></div><figcaption>책장<br>177cm</figcaption></figure></div></div></header>
+
+<section class="map"><div class="in two">
+<div><h2>고장마다<br>얼굴이 다릅니다</h2>
+<div class="show"><img id="b-bakcheon" src="intro/p/bakcheon.jpg" width="786" height="739" alt="박천 반닫이"><img id="b-ganghwa" src="intro/p/ganghwa.jpg" width="722" height="641" alt="강화 반닫이" hidden><img id="b-gyeonggi" src="intro/p/gyeonggi.jpg" width="771" height="596" alt="경기도 반닫이" hidden><img id="b-gangwon" src="intro/p/gangwon.jpg" width="815" height="748" alt="강원도 반닫이" hidden><img id="b-miryang" src="intro/p/miryang.jpg" width="1200" height="967" alt="밀양 반닫이" hidden><img id="b-naju" src="intro/p/naju.jpg" width="1163" height="838" alt="나주 반닫이" hidden></div>
+<div class="say" aria-live="polite"><b id="bn">박천 반닫이</b><span id="bt">무쇠 판에 구멍을 촘촘히 뚫어 앞면을 채웠습니다.</span></div>
+<div class="tabs"><button type="button" data-k="bakcheon" data-n="박천" data-t="무쇠 판에 구멍을 촘촘히 뚫어 앞면을 채웠습니다." aria-pressed="true">박천</button><button type="button" data-k="ganghwa" data-n="강화" data-t="무늬를 새긴 작은 무쇠 장식을 고루 놓았습니다." aria-pressed="false">강화</button><button type="button" data-k="gyeonggi" data-n="경기도" data-t="노란 놋쇠 장식을 드문드문 달았습니다." aria-pressed="false">경기도</button><button type="button" data-k="gangwon" data-n="강원도" data-t="종과 호리병처럼 생긴 큼직한 무쇠 장식입니다." aria-pressed="false">강원도</button><button type="button" data-k="miryang" data-n="밀양" data-t="경첩이 가늘고 길며, 놋쇠 못이 점처럼 박혔습니다." aria-pressed="false">밀양</button><button type="button" data-k="naju" data-n="나주" data-t="장식을 아껴 나뭇결이 그대로 보입니다." aria-pressed="false">나주</button></div>
+<a class="go" href="https://jungmono.github.io/mokgagu/bandaji-map.html">지도에서 반닫이 768점 보기</a></div>
+<div class="m"><img src="intro/p/map.jpg" width="1170" height="1605" alt="고장별 반닫이 지도. 지도 출처: 동인방"><button type="button" class="pin" data-k="bakcheon" data-n="박천" data-t="무쇠 판에 구멍을 촘촘히 뚫어 앞면을 채웠습니다." aria-label="박천 반닫이 보기" aria-pressed="true" style="left:37.63%;top:24.30%"></button><button type="button" class="pin" data-k="ganghwa" data-n="강화" data-t="무늬를 새긴 작은 무쇠 장식을 고루 놓았습니다." aria-label="강화 반닫이 보기" aria-pressed="false" style="left:21.79%;top:46.96%"></button><button type="button" class="pin" data-k="gyeonggi" data-n="경기도" data-t="노란 놋쇠 장식을 드문드문 달았습니다." aria-label="경기도 반닫이 보기" aria-pressed="false" style="left:48.59%;top:38.41%"></button><button type="button" class="pin" data-k="gangwon" data-n="강원도" data-t="종과 호리병처럼 생긴 큼직한 무쇠 장식입니다." aria-label="강원도 반닫이 보기" aria-pressed="false" style="left:66.47%;top:42.71%"></button><button type="button" class="pin" data-k="miryang" data-n="밀양" data-t="경첩이 가늘고 길며, 놋쇠 못이 점처럼 박혔습니다." aria-label="밀양 반닫이 보기" aria-pressed="false" style="left:55.90%;top:64.81%"></button><button type="button" class="pin" data-k="naju" data-n="나주" data-t="장식을 아껴 나뭇결이 그대로 보입니다." aria-label="나주 반닫이 보기" aria-pressed="false" style="left:21.09%;top:77.20%"></button></div>
+</div></section>
+
+<section class="quiz"><div class="in two">
+<img src="intro/p/quiz.jpg" width="662" height="668" alt="고장을 맞힐 반닫이">
+<div><h2>그럼 이 반닫이는<br>어디 것일까요</h2>
+<div class="pick"><button type="button">강화</button><button type="button">밀양</button><button type="button" data-ok>박천</button><button type="button">나주</button></div>
+<p class="ans" id="ans" aria-live="polite">방금 본 여섯 고장 가운데 하나입니다.</p>
+<a class="go" href="https://jungmono.github.io/mokgagu/region-quiz.html">열 문제 풀어 보기</a></div>
+</div></section>
+
+<section class="room"><div class="in"><h2>우리 집 거실에<br>놓아 봅니다</h2><p>방 크기를 고르고 옛 가구를 실제 치수로 놓습니다. 그림을 옆으로 밀면 방이 돌아갑니다.</p>
+<img id="rm" src="intro/r/20.jpg" width="1089" height="840" alt="삼층장과 반닫이를 놓은 거실" draggable="false">
+<input class="turn" id="turn" type="range" min="0" max="59" value="20" aria-label="방 돌리기">
+<a class="go" href="https://jungmono.github.io/mokgagu/room.html">내 방 크기로 놓아 보기</a></div></section>
+
+<section class="kind"><div class="in"><h2>같은 이름인데<br>다 다릅니다</h2><p>이름을 눌러 보세요. 사이트에서 찾으면 이런 사진이 한꺼번에 나옵니다.</p><div class="tabs"><button type="button" data-w="soban" data-u="https://jungmono.github.io/mokgagu/?q=%EC%86%8C%EB%B0%98" data-c="소반 381건 모두 보기" aria-pressed="true">소반</button><button type="button" data-w="ham" data-u="https://jungmono.github.io/mokgagu/?q=%ED%95%A8" data-c="함 1,747건 모두 보기" aria-pressed="false">함</button><button type="button" data-w="yeonsang" data-u="https://jungmono.github.io/mokgagu/?q=%EC%97%B0%EC%83%81" data-c="연상 128건 모두 보기" aria-pressed="false">연상</button><button type="button" data-w="piltong" data-u="https://jungmono.github.io/mokgagu/?q=%ED%95%84%ED%86%B5" data-c="필통 170건 모두 보기" aria-pressed="false">필통</button></div></div>
+<div class="wall" id="w-soban"><div><img src="intro/k/soban0.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban1.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban2.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban3.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban4.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban5.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban6.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban7.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban8.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban9.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban10.jpg" width="560" height="560" loading="lazy" alt="소반"></div><div><img src="intro/k/soban11.jpg" width="560" height="560" loading="lazy" alt="소반"></div></div><div class="wall" id="w-ham" hidden><div><img src="intro/k/ham0.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham1.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham2.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham3.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham4.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham5.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham6.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham7.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham8.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham9.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham10.jpg" width="560" height="560" loading="lazy" alt="함"></div><div><img src="intro/k/ham11.jpg" width="560" height="560" loading="lazy" alt="함"></div></div><div class="wall" id="w-yeonsang" hidden><div><img src="intro/k/yeonsang0.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang1.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang2.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang3.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang4.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang5.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang6.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang7.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang8.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang9.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang10.jpg" width="560" height="560" loading="lazy" alt="연상"></div><div><img src="intro/k/yeonsang11.jpg" width="560" height="560" loading="lazy" alt="연상"></div></div><div class="wall" id="w-piltong" hidden><div><img src="intro/k/piltong0.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong1.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong2.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong3.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong4.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong5.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong6.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong7.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong8.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong9.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong10.jpg" width="560" height="560" loading="lazy" alt="필통"></div><div><img src="intro/k/piltong11.jpg" width="560" height="560" loading="lazy" alt="필통"></div></div><div class="in"><a class="go" id="kgo" href="https://jungmono.github.io/mokgagu/?q=%EC%86%8C%EB%B0%98">소반 381건 모두 보기</a></div></section>
+
+<section class="cmp"><div class="in"><h2>나란히 놓으면<br>차이가 보입니다</h2><p>반닫이를 눌러 켜고 꺼 보세요. 숫자는 cm입니다. 아래 그림을 옆으로 밀면 상자가 돌아갑니다.</p>
+<div class="cpick"><button type="button" data-c="ganghwa" aria-pressed="true" style="--c:#1f6b45"><img src="intro/p/ganghwa.jpg" width="722" height="641" alt=""><span>강화<br><small>가로 71.3<br>깊이 40.5<br>높이 59.5</small></span></button><button type="button" data-c="naju" aria-pressed="true" style="--c:#2f5f9e"><img src="intro/p/naju.jpg" width="1163" height="838" alt=""><span>나주<br><small>가로 88.5<br>깊이 46<br>높이 60</small></span></button><button type="button" data-c="miryang" aria-pressed="false" style="--c:#b07a12"><img src="intro/p/miryang.jpg" width="1200" height="967" alt=""><span>밀양<br><small>가로 98<br>깊이 47<br>높이 71.5</small></span></button><button type="button" data-c="cbak" aria-pressed="true" style="--c:#b3261a"><img src="intro/p/cbak.jpg" width="653" height="638" alt=""><span>박천<br><small>가로 97.5<br>깊이 48.7<br>높이 97.8</small></span></button></div>
+<svg id="g3" role="img" aria-label="반닫이 네 점의 가로, 깊이, 높이를 같은 눈금에 겹친 입체 그림"></svg>
+<input class="turn" id="yaw" type="range" min="-80" max="80" value="-32" aria-label="입체 그림 돌리기">
+<p>사이트에서는 기물 사진 위의 비교 단추로 다섯 점까지 담아 견줄 수 있습니다.</p>
+<a class="go" href="https://jungmono.github.io/mokgagu/?q=%EB%B0%98%EB%8B%AB%EC%9D%B4">반닫이 골라 비교하기</a></div></section>
+
+<section class="duo">
+<div><div class="ph"><img src="intro/p/mukgam.jpg" width="1200" height="800" alt="검은 산봉우리 무늬가 있는 문 두 짝"></div><div class="tx"><h2>나무가 스스로<br>그린 무늬입니다</h2><p>감나무 속에 먹빛이 번진 먹감나무입니다. 이런 말 180여 개를 용어 사전에 풀어 두었습니다.</p><a class="go" href="https://jungmono.github.io/mokgagu/glossary.html">용어 사전 펴 보기</a></div></div>
+<div><div class="ph"><img src="intro/p/iron.jpg" width="630" height="420" alt="반닫이의 무쇠 자물쇠와 장식"></div><div class="tx"><h2>쇠 장식을 찍으면<br>고장을 가늠합니다</h2><p>장식 사진을 올리면 어느 고장 것에 가까운지 알려 주는 장석 감정실도 있습니다.</p><a class="go" href="https://claude.ai/artifact/7JrHGKPQ72y4djSvgSACyB">장석 감정실 가 보기</a></div></div>
+</section>
+
+<footer><div class="in two"><div><h2>천천히<br>둘러보세요</h2><p>박물관과 도록, 경매에서 모은 자료 14,284건이 들어 있습니다. 가입 없이 휴대폰에서도 바로 열립니다.</p></div>
+<div><a class="btn" href="https://jungmono.github.io/mokgagu/">조선의 목가구 열기</a><button type="button" class="copy" id="kko">카카오톡으로 보내기</button><button type="button" class="copy" id="copy">이 소개 주소 복사</button></div></div>
+<div class="in"><small>사진: 국립중앙박물관, 국립민속박물관, 국립춘천박물관, e뮤지엄, 공공누리 제1유형. 바탕이나 번호표를 지우고 썼습니다. 지도 출처: 동인방.</small></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const reg=all('.map .tabs button,.pin');
+for(const b of reg)b.addEventListener('click',()=>{
+  for(const x of reg)x.setAttribute('aria-pressed',x.dataset.k===b.dataset.k);
+  for(const i of all('.show img'))i.hidden=i.id!=='b-'+b.dataset.k;
+  $('bn').textContent=b.dataset.n+' 반닫이';$('bt').textContent=b.dataset.t;
+});
+const qs=all('.pick button');
+for(const b of qs)b.addEventListener('click',()=>{
+  const ok='ok' in b.dataset;
+  for(const x of qs)x.className='ok' in x.dataset?'ok':'no';
+  $('ans').textContent=(ok?'맞습니다. ':'아쉽습니다. ')+'평안도 박천 반닫이입니다. 구멍을 촘촘히 뚫은 무쇠 판이 실마리입니다.';
+});
+const rm=$('rm'),turn=$('turn'),fr=[];let at=20,sx=null,s0=0;
+const show=n=>{at=Math.max(0,Math.min(59,Math.round(n)));turn.value=at;if(fr[at]?.complete&&fr[at].naturalWidth)rm.src=fr[at].src};
+const load=()=>{for(let i=0;i<60;i++)if(!fr[i]){fr[i]=new Image();fr[i].onload=()=>i===at&&(rm.src=fr[i].src);fr[i].src='intro/r/'+i+'.jpg'}};
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){load();io.disconnect()}},{rootMargin:'800px'});io.observe(rm);
+turn.addEventListener('input',()=>{load();show(+turn.value)});
+rm.addEventListener('pointerdown',e=>{sx=e.clientX;s0=at;rm.setPointerCapture(e.pointerId);rm.classList.add('d');load()});
+rm.addEventListener('pointermove',e=>{if(sx!==null)show(s0+(e.clientX-sx)/rm.clientWidth*59)});
+for(const t of ['pointerup','pointercancel'])rm.addEventListener(t,()=>{sx=null;rm.classList.remove('d')});
+const ks=all('.kind .tabs button');
+for(const b of ks)b.addEventListener('click',()=>{
+  for(const x of ks)x.setAttribute('aria-pressed',x===b);
+  for(const w of all('.wall'))w.hidden=w.id!=='w-'+b.dataset.w;
+  $('kgo').href=b.dataset.u;$('kgo').textContent=b.dataset.c;
+});
+const BX=[["ganghwa", "강화", 71.3, 40.5, 59.5, "#1f6b45"], ["naju", "나주", 88.5, 46, 60, "#2f5f9e"], ["miryang", "밀양", 98, 47, 71.5, "#b07a12"], ["cbak", "박천", 97.5, 48.7, 97.8, "#b3261a"]],g3=$('g3'),yaw=$('yaw'),cb=all('.cpick button');
+const draw=()=>{
+  const W=g3.clientWidth,H=g3.clientHeight,a=yaw.value*Math.PI/180,q=.42,k=Math.min(W/138,H/142);
+  const P=(x,y,z)=>{x-=50;y-=25;const u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a);return [W/2+u*k,H*.8-(z*Math.cos(q)+v*Math.sin(q))*k]};
+  const L=(p,r,c,w,o='')=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+r[0]+'" y2="'+r[1]+'" stroke="'+c+'" stroke-width="'+w+'" '+o+'/>';
+  let s='';
+  for(let x=0;x<=100;x+=25)s+=L(P(x,0,0),P(x,50,0),'#bdb8ad',x%50?1:1.6);
+  for(let y=0;y<=50;y+=25)s+=L(P(0,y,0),P(100,y,0),'#bdb8ad',y%50?1:1.6);
+  s+=L(P(0,0,0),P(0,0,100),'#16130f',1.6);
+  const T=(p,t,c,dx=0,dy=0,an='middle')=>'<text x="'+(p[0]+dx)+'" y="'+(p[1]+dy)+'" text-anchor="'+an+'" '+c+'>'+t+'</text>';
+  for(const z of [50,100])s+=L(P(0,0,z),[P(0,0,z)[0]-6,P(0,0,z)[1]],'#16130f',1.6)+T(P(0,0,z),z,'class="n"',-10,5,'end');
+  s+=T(P(50,0,0),'가로 100cm','class="n"',0,26);
+  const right=P(100,25,0)[0]>P(0,25,0)[0]&&a<0;s+=T(right?P(100,25,0):P(0,25,0),'깊이 50','class="n"',right?10:-10,20,right?'start':'end');
+  const on=BX.filter((b,i)=>cb[i].getAttribute('aria-pressed')==='true').sort((m,n)=>n[2]*n[3]*n[4]-m[2]*m[3]*m[4]);
+  let tx='';
+  for(const [,n,w,d,h,c] of on){
+    const F=(...v)=>'<polygon points="'+v.map(p=>P(...p).map(e=>e.toFixed(1)).join()).join(' ')+'" fill="'+c+'" fill-opacity=".',side=a<0?w:0;
+    s+=F([side,0,0],[side,d,0],[side,d,h],[side,0,h])+'22"/>'+F([0,0,h],[w,0,h],[w,d,h],[0,d,h])+'08"/>'+F([0,0,0],[w,0,0],[w,0,h],[0,0,h])+'14"/>';
+    const back=[[0,0],[w,0],[w,d],[0,d]],hid=a<0?3:2;
+    for(let i=0;i<4;i++){const m=back[i],r=back[(i+1)%4],dash=i===hid||(i+1)%4===hid?'stroke-dasharray="4 5" stroke-opacity=".55"':'';
+      s+=L(P(...m,0),P(...r,0),c,dash?1.4:2.4,dash)+L(P(...m,h),P(...r,h),c,2.4)+L(P(...m,0),P(...m,h),c,i===hid?1.4:2.4,i===hid?'stroke-dasharray="4 5" stroke-opacity=".55"':'')}
+    tx+=T(P(w,0,h),n,'fill="'+c+'"',-8,20,'end');
+  }
+  g3.innerHTML=s+tx;
+};
+for(const b of cb)b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');draw()});
+let gx=null,g0=0;yaw.addEventListener('input',draw);
+g3.addEventListener('pointerdown',e=>{gx=e.clientX;g0=+yaw.value;g3.setPointerCapture(e.pointerId)});
+g3.addEventListener('pointermove',e=>{if(gx!==null){yaw.value=g0+(e.clientX-gx)*.35;draw()}});
+for(const t of ['pointerup','pointercancel'])g3.addEventListener(t,()=>gx=null);
+const ro=new ResizeObserver(draw);ro.observe(g3);
+// 카카오톡 카드 보내기: 앱 키는 share.js 와 같다(jungmono.github.io 에서만 됨)
+const HERE='https://jungmono.github.io/mokgagu/intro.html';
+const copy=async(b,done)=>{try{await navigator.clipboard.writeText(HERE);b.textContent=done}catch{b.textContent='jungmono.github.io/mokgagu/intro.html'}};
+$('copy').addEventListener('click',()=>copy($('copy'),'주소를 복사했습니다'));
+$('kko').addEventListener('click',()=>{
+  const b=$('kko'),bad=()=>copy(b,'주소를 복사했습니다. 카톡에 붙여 넣으세요');
+  const send=()=>{try{
+    const K=window.Kakao,link={mobileWebUrl:HERE,webUrl:HERE};
+    if(!K.isInitialized())K.init('c9f47b5a6780c5bb506586cda58fab6e');
+    K.Share.sendDefault({objectType:'feed',content:{title:'조선의 목가구를 소개합니다',description:'고장별 반닫이를 눌러 보고, 거실에 놓인 옛 가구를 돌려 보세요.',imageUrl:'https://jungmono.github.io/mokgagu/intro/og.jpg',imageWidth:1200,imageHeight:630,link},buttons:[{title:'열어 보기',link}]});
+  }catch{bad()}};
+  if(window.Kakao)return send();
+  const s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';s.onload=send;s.onerror=bad;document.head.append(s);
+});
+}
+</script>
+</body>
+</html>
