@@ -10,7 +10,7 @@
   function blocked() { return beot() || (CMP && !fam()); }
   var was = w.MOKGAGU_BLOCKED = blocked();
   function again() { if (blocked() !== was) location.reload(); }
-  w.addEventListener('mokgagu-who', again);
+  w.addEventListener('mokgagu-who', function () { setTimeout(again, 400); });   /* 고르는 창이 닫히며 하는 「뒤로」(dlgback.js)가 끝난 뒤에. 겹치면 새로 열기가 취소된다 */
   w.addEventListener('pageshow', function (e) { if (e.persisted) again(); });
   if (!was) return;
   d.documentElement.classList.add('fg');
