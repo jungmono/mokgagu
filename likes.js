@@ -45,6 +45,7 @@
     likes.forEach(function (x) { if (FAMW[x.who]) (m[x.cid] = m[x.cid] || {})[x.who] = x.t || 1; });
     pend.forEach(function (p) { var o = m[p.cid] = m[p.cid] || {}; if (p.on) o[p.who] = p.t; else delete o[p.who]; });
     Object.keys(beot).forEach(function (cid) { (m[cid] = m[cid] || {})['벗'] = beot[cid]; });
+    if (me() === '벗') Object.keys(m).forEach(function (k) { if (k.indexOf('col/') === 0 && !m[k]['벗']) delete m[k]; });   // 벗에게는 거믄·힌이 좋아요한 소장품 이름을 보이지 않는다
     return m;
   }
   function isOn(cid, w) { var s = state()[cid]; return !!(s && s[w]); }
@@ -356,7 +357,7 @@
       var step = whoDlg.querySelector('.lk-step'), err = whoDlg.querySelector('.lk-err'), code = whoDlg.querySelector('.lk-code'), go = whoDlg.querySelector('.lk-go');
       var pick = function (w) {
         ls.set(K_SHARED, whoDlg.querySelector('.lk-shared').checked ? '1' : ''); setMe(w); ls.del(K_SKIP);
-        whoDlg.close(); toast(w === '벗' ? '벗으로 둘러봐요' : w + '으로 들어왔어요'); load(); paintAll();
+        whoDlg.close(); toast(w === '벗' ? '벗으로 둘러봐요' : w + '으로 들어왔어요'); load(); paintAll(); window.dispatchEvent(new Event('mokgagu-who'));
         if (window.MOKGAGU_COMMENTS && window.MOKGAGU_COMMENTS.reload) window.MOKGAGU_COMMENTS.reload();
       };
       var check = function () {

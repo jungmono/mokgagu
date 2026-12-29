@@ -849,13 +849,18 @@ body.dragging::after{content:"사진을 놓으면 새 소장품으로 넣어요"
     }, Promise.resolve()).then(function () { note = '이 기기에만 있던 소장품을 시트로 올렸어요. 이제 모든 기기에서 보여요.'; render(); }).catch(function () {});
   }
 
-  var saved = ls.get(K_STUDY) || (ls.get('mokgagu_cm_fam') === '1' && ls.get(K_CODE)) || '';   /* 「누구세요?」로 들어온 가족 기기도 */
+  /* 「벗으로 보는 중」이면 가족 암호가 있는 기기라도 손님 화면. 거믄·힌으로 바꾸면 암호를 다시 묻지 않고 연다 (2026-12-29) */
+  function beot() { try { return (ls.get('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls.get('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } }
+  var wasBeot = beot();
+  window.addEventListener('mokgagu-who', function () { if (beot() !== wasBeot) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && beot() !== wasBeot) location.reload(); });
+  var saved = wasBeot ? '' : ls.get(K_STUDY) || (ls.get('mokgagu_cm_fam') === '1' && ls.get(K_CODE)) || '';   /* 「누구세요?」로 들어온 가족 기기도 */
   if (saved) { app.innerHTML = '<p style="text-align:center;color:#7a736a;padding:60px 0">여는 중…</p>'; check(saved).then(function () { PW = saved; start(); }).catch(function (er) { if (er && er.message === 'net') lockView('인터넷 연결을 확인해 주세요.'); else { ls.del(K_STUDY); lockView('암호가 바뀌었어요. 다시 넣어 주세요.'); } }); } else if (location.hash === '#fam') lockView(); else guestStart();
 })();
 </script>
 <script src="photozoom.js?v=20261217"></script>
 <script src="zoom.js?v=20261217" defer></script>
 <script src="roomnav.js?v=6" defer></script><script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
-<script src="share.js?v=20261221" defer></script><script src="likes.js?v=20261222b" defer></script><script src="measure.js?v=20261228" defer></script>
+<script src="share.js?v=20261221" defer></script><script src="likes.js?v=20261229" defer></script><script src="measure.js?v=20261228" defer></script>
 </body>
 </html>
