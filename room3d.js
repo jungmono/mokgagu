@@ -235,6 +235,48 @@
     return c;
   }
   let wallCv = null;
+  const paper = (w, h) => new T.MeshStandardMaterial({ map: tex(wallCv, [w / 180, h / 180]), roughness: 1 }), DARK = 0x3a352f;
+  /* 창밖 풍경: 옅은 먹으로 겹친 먼 산과 나무, 베란다 난간 */
+  function view4(w, h) {
+    const c = canvas(1400, 1400 * h / w), x = c.getContext('2d'), r = rnd(47), W = c.width, H = c.height, sky = x.createLinearGradient(0, 0, 0, H * .7); sky.addColorStop(0, '#d3dde3'); sky.addColorStop(1, '#f6f3ea'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    [[.44, .1, '#c3ccce'], [.53, .085, '#a3b0b0'], [.63, .06, '#7f8f8b']].forEach(([y, a, col], i) => {
+      const p = r() * 9, f = t => H * (y - a * (Math.sin(t * 5 + p) * .55 + Math.sin(t * 11 + p * 2) * .28 + Math.sin(t * 27 + p) * .09)), g = x.createLinearGradient(0, H * (y - a), 0, H * (y + .2)); g.addColorStop(0, col); g.addColorStop(1, '#eeeade');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, H); for (let k = 0; k <= 200; k++) x.lineTo(W * k / 200, f(k / 200 * (1 + i * .3))); x.lineTo(W, H); x.fill();
+    });
+    for (let i = 0; i < 900; i++) { const q = r(), u = r() * W, v = H * (.74 + q * .28 + Math.sin(u / W * 13) * .018), z = 9 + r() * 24; x.fillStyle = 'rgba(' + (r() < .5 ? '74,88,76' : '104,118,100') + ',' + (.16 + r() * .2) + ')'; x.beginPath(); x.ellipse(u, v, z, z * .7, 0, 0, 7); x.fill(); }
+    x.fillStyle = '#6c6a64'; x.fillRect(0, H * .56, W, H * .012); for (let u = 0; u < W; u += W / 46) x.fillRect(u, H * .56, W * .0022, H * .44);
+    return tex(c);
+  }
+  /* 주름 잡아 옆으로 모아 둔 커튼 */
+  function curtain(g, w, h, x, y, z, mat) {
+    const n = 72, geo = new T.PlaneGeometry(w * U, h * U, n, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const k = i % (n + 1) / n; p.setZ(i, (Math.sin(k * Math.PI * 2 * w / 9) * 2.6 + Math.sin(k * 17) * .7) * U); } geo.computeVertexNormals();
+    return add(g, geo, mat, x * U, (y + h / 2) * U, z * U);
+  }
+  /* 한 면을 짓는다. g는 마주 보일 때의 온 모습, low는 앞을 가려 걷었을 때 남는 낮은 테두리. 앞(방 안쪽)이 +z */
+  const SIDE = {
+    wall(g, low, len, C) {
+      plate(g, len, C, 0, 0, paper(len, C)); box(g, len, 7, 1.2, 0, 0, .6, flat(DARK)); box(g, len, 2.5, 1.2, 0, C - 2.5, .6, flat(DARK));
+      box(low, len, 10, 3, 0, 0, -1.5, flat(0xe4decf)); box(low, len, 1.6, 3.4, 0, 10, -1.5, flat(DARK));
+    },
+    win(g, low, len, C) {
+      const jamb = 14, top = 20, w = len - jamb * 2, h = C - top, fr = flat(0x8d8578), cloth = new T.MeshStandardMaterial({ color: 0xece5d6, roughness: 1, side: T.DoubleSide }), cw = Math.min(60, len * .14);
+      [-1, 1].forEach(a => { const p = plate(g, jamb, C, 0, 0, paper(jamb, C)); p.position.x = a * (len - jamb) / 2 * U; }); plate(g, w, top, h, 0, paper(w, top)); box(g, len, 2.5, 1.2, 0, C - 2.5, .6, flat(DARK));
+      const v = plate(g, w, h, 0, -2, new T.MeshBasicMaterial({ map: view4(w, h) })); v.receiveShadow = false;
+      const n = w > 300 ? 4 : 3; for (let i = 0; i <= n; i++) box(g, i % n ? 5 : 4, h, 4, (i / n - .5) * (w - 4), 0, 0, fr); box(g, w, 6, 4, 0, 0, 0, fr); box(g, w, 4, 4, 0, h - 4, 0, fr);
+      box(g, w, 7, 7, 0, h, 3.5, flat(0xd9d2c3)); [-1, 1].forEach(a => curtain(g, cw, h - 2, a * (w - cw) / 2, 2, 5, cloth));
+      box(low, len, 5, 4, 0, 0, -2, fr); box(low, len, 1.2, 1.2, 0, 11, -2, fr); for (let i = 0; i <= n; i++) box(low, 4, 12, 4, (i / n - .5) * (len - 4), 0, -2, fr);
+    },
+    kit(g, low, len, C) {
+      const jamb = 18, top = 22, dp = 125, w = len - 8, cab = flat(0xe2dccf), top2 = flat(0x9a9488), wood2 = flat(0xcfc6b5), gap = flat(0x8d8578), fz = Math.min(80, w * .2);
+      [-1, 1].forEach(a => box(g, jamb, C, 6, a * (len - jamb) / 2, 0, -3, flat(0xe9e3d6))); box(g, len, top, 6, 0, C - top, -3, flat(0xe9e3d6)); box(g, len, 2.5, 6.6, 0, C - 2.5, -2.9, flat(DARK));
+      box(g, len, 5, dp, 0, -5.2, -dp / 2 - 2, wood2); const bk = plate(g, len, C, 0, -dp, paper(len, C)); bk.material.color.set(0xe6e2d9);
+      /* 안쪽 벽에 붙은 싱크대와 위 찬장, 한쪽 끝의 냉장고 */
+      const cx = fz / 2, cl = w - fz; box(g, cl, 84, 60, cx, 0, -dp + 30, cab); box(g, cl, 4, 62, cx, 84, -dp + 31, top2); box(g, cl, 68, 34, cx, 146, -dp + 17, cab); box(g, fz - 6, 182, 66, -w / 2 + fz / 2, 0, -dp + 33, flat(0xc9c6be)); box(g, .8, 182, .6, -w / 2 + fz / 2, 0, -dp + 66.3, gap);
+      const m = Math.max(3, Math.round(cl / 60)); for (let i = 1; i < m; i++) { const x = cx + (i / m - .5) * cl; box(g, .8, 78, .6, x, 4, -dp + 60.3, gap); box(g, .8, 64, .6, x, 148, -dp + 34.3, gap); }
+      /* 걷었을 때는 턱 없이 이어진 바닥만 남아 벽이 아닌 줄 알게 한다 */
+      box(low, len, 5, 50, 0, -5.2, -27, wood2); [-1, 1].forEach(a => box(low, jamb, 10, 6, a * (len - jamb) / 2, 0, -3, flat(0xe4decf)));
+    }
+  };
   function buildRoom(s) {
     if (room) drop(room); room = new T.Group(); walls = []; scene.add(room);
     const W = s.W.w, D = s.W.d, C = s.ceil, base = box(room, W + 8, 5, D + 8, W / 2, -5.2, D / 2, flat(0x2a2723)); base.castShadow = false;
@@ -242,11 +284,12 @@
     if (s.photo) new T.TextureLoader().load(s.photo, t => { t.colorSpace = T.SRGBColorSpace; fl.material.map = t; fl.material.needsUpdate = true; ask(); }); else fl.material.map = hanjiFloor(W, D);
     if (!s.photo) {   /* 평면도 사진 위에서는 어디가 벽인지 모르므로 벽을 세우지 않는다 */
       wallCv = wallCv || hanjiWall();
-      [[W, W / 2, 0, 0, 0, 1], [D, W, D / 2, -Math.PI / 2, -1, 0], [W, W / 2, D, Math.PI, 0, -1], [D, 0, D / 2, Math.PI / 2, 1, 0]].forEach(([len, x, z, ry, nx, nz]) => {
-        const g = new T.Group(); g.position.set(x * U, 0, z * U); g.rotation.y = ry;
-        const p = plate(g, len, C, 0, 0, new T.MeshStandardMaterial({ map: tex(wallCv, [len / 180, C / 180]), roughness: 1 })); p.receiveShadow = true;
-        const sk = box(g, len, 7, 1.2, 0, 0, .6, flat(0x3a352f)); sk.castShadow = false; const top = box(g, len, 2.5, 1.2, 0, C - 2.5, .6, flat(0x3a352f)); top.castShadow = false;
-        g.userData = { x: x * U, z: z * U, nx, nz }; room.add(g); walls.push(g);
+      /* 네 면의 구실은 방에 붙박이다. 거실은 평면도 위쪽이 베란다 창, 마주 보는 아래쪽이 부엌으로 트인 쪽, 나머지 둘이 벽(MONO 2026-12-30) */
+      const live = s.rt === 'living';
+      [[W, W / 2, 0, 0, 0, 1, live ? 'win' : 'wall'], [D, W, D / 2, -Math.PI / 2, -1, 0, 'wall'], [W, W / 2, D, Math.PI, 0, -1, live ? 'kit' : 'wall'], [D, 0, D / 2, Math.PI / 2, 1, 0, 'wall']].forEach(([len, x, z, ry, nx, nz, role]) => {
+        const at = () => { const q = new T.Group(); q.position.set(x * U, 0, z * U); q.rotation.y = ry; room.add(q); return q; }, g = at(), low = at();
+        SIDE[role](g, low, len, C); [g, low].forEach(q => q.traverse(m => { m.castShadow = false; }));   /* 걷힐 때마다 그림자가 바뀌지 않게 */
+        g.userData = { x: x * U, z: z * U, nx, nz, low, role, C }; walls.push(g);
       });
     }
     const L = Math.max(W, D) * U; sun.position.set(W * U * .5 + L * .55, L * 1.25 + 1.5, D * U + L * .35); sun.target.position.set(W / 2 * U, 0, D / 2 * U);
@@ -269,15 +312,15 @@
     const free = (x, y) => !s.items.some(o => R().overlap(manFoot(x, y), o)), W = s.W;
     const fit = p => p && p.x >= 25 && p.y >= 20 && p.x <= W.w - 25 && p.y <= W.d - 20;
     if (fit(man) && (man.own || free(man.x, man.y))) return;
-    const o = s.items[s.sel] && !s.items[s.sel].home ? s.items[s.sel] : s.items.filter(q => !q.home).pop(), ax = o ? o.cx + o.w / 2 + 45 : W.w / 2, ay = o ? o.cy : W.d / 2; let best = null;
-    for (let y = 25; y <= W.d - 25; y += 10) for (let x = 30; x <= W.w - 30; x += 10) { const a = o ? o.r * Math.PI / 180 : 0, ahead = o ? (y - o.cy) * Math.cos(a) - (x - o.cx) * Math.sin(a) - o.d / 2 : 0, q = Math.hypot(x - ax, y - ay) + Math.max(0, ahead) * 6;   /* 기물 앞을 가리지 않게 */ if ((!best || q < best.q) && free(x, y)) best = { x, y, q }; }
+    const o = s.items[s.sel] && !s.items[s.sel].home ? s.items[s.sel] : s.items.filter(q => !q.home).pop(), t = o ? o.r * Math.PI / 180 : 0, side = o ? [1, -1].map(k => [o.cx + k * (o.w / 2 + 45) * Math.cos(t), o.cy + k * (o.w / 2 + 45) * Math.sin(t)]) : [[W.w / 2, W.d / 2]]; let best = null;
+    for (let y = 25; y <= W.d - 25; y += 10) for (let x = 30; x <= W.w - 30; x += 10) { const ahead = o ? (y - o.cy) * Math.cos(t) - (x - o.cx) * Math.sin(t) - o.d / 2 : 0, q = Math.min(...side.map(([p, v]) => Math.hypot(x - p, y - v))) + Math.max(0, ahead) * 6;   /* 기물 앞을 가리지 않게 */ if ((!best || q < best.q) && free(x, y)) best = { x, y, q }; }
     man = best || { x: W.w / 2, y: W.d / 2 };
   }
 
   /* ───── 배치 읽어 맞추기 ───── */
   function sync() {
     if (!opened) return; const s = S();
-    const sig = [s.W.w, s.W.d, s.ceil, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); }
+    const sig = [s.W.w, s.W.d, s.ceil, s.rt, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); }
     const seen = new Set();
     s.items.forEach(o => {
       const k = [o.n, o.w, o.d, o.h, o.kind || '', o.k && !faceOf(o) ? quadOf(o) ? 'q' : toneOf(o) : ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
@@ -289,7 +332,7 @@
     if (walkIn && !fresh && !tween) { const y = eyeH(view, s) * U, d = y - eyeY; if (d) { eyeY = y; cam.position.y += d; ctl.target.y += d; } }
     paintTags(s); paintBar(s); if (fresh) go(view, true); ask();
   }
-  let manTag;
+  let manTag; const sideTags = {};
   function paintTags(s) {
     objs.forEach(e => { const on = s.items[s.sel] === e.o; e.tag.className = 'r3t' + (on ? ' on' : '') + (on && s.items.some(q => q !== e.o && R().clash(q, e.o)) ? ' bad' : ''); e.tag.textContent = e.o.n + (on ? ' ' + e.o.w + '×' + e.o.d + (e.o.h ? '×' + e.o.h : '') + 'cm' : '') + (e.o.h ? '' : ' (높이 모름)') + (e.o.est ? ' (어림)' : '') + (e.tag.classList.contains('bad') ? ' · 겹침' : ''); const u = e.o.k && !faceOf(e.o) && !quadOf(e.o) && R().thumb(e.o.k); if (u) { const i = new Image(); i.className = 'tb'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ask; i.onerror = () => i.remove(); i.src = u; e.tag.prepend(i); } });
     manTag.textContent = (s.sit ? '앉은 ' : '') + (s.who === 'w' ? '여인 ' : '선비 ') + s.man + 'cm'; manTag.className = 'r3t mn' + (manSel ? ' on' : '');
@@ -322,14 +365,15 @@
     queued = 0; if (!opened) return; let more = false;
     if (tween) { const k = Math.min(1, (t - (tween.t0 = tween.t0 || t)) / 600), e = 1 - Math.pow(1 - k, 3); cam.position.lerpVectors(tween.p0, tween.p1, e); ctl.target.lerpVectors(tween.c0, tween.c1, e); cam.fov = tween.f0 + (tween.f1 - tween.f0) * e; cam.updateProjectionMatrix(); if (k < 1) more = true; else { tween = null; limits(); } }
     if (ctl.update()) more = true;
-    /* 보는 쪽을 가리는 벽은 걷는다 */
-    walls.forEach(g => { const u = g.userData; g.visible = (cam.position.x - u.x) * u.nx + (cam.position.z - u.z) * u.nz > 0; });
+    /* 보는 쪽을 가리는 면은 걷고 낮은 테두리만 남긴다. 어느 면이 무엇인지는 그대로다 */
+    walls.forEach(g => { const u = g.userData; g.visible = (cam.position.x - u.x) * u.nx + (cam.position.z - u.z) * u.nz > 0; u.low.visible = !g.visible; });
     if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = ctl.getPolarAngle() > .4; }   /* 사람의 눈으로 볼 때는 내가 그 자리라 사람을 뺀다 */
     if (person) person.rotation.y = Math.atan2(cam.position.x - person.position.x, cam.position.z - person.position.z);
     ren.render(scene, cam);
     const s = S(), sel = s.items[s.sel];
     objs.forEach(e => put(e.tag, e.g.position.x, ((e.o.kind === 'tv' ? 60 + e.o.w * .45 : e.o.h || 40) + 3) * U + e.g.position.y, e.g.position.z, e.o === sel || names && !e.o.home));
     if (person) put(manTag, person.position.x, (window.MOKGAGU_PERSON.top(s.man, s.who, s.sit) + 4) * U, person.position.z, !walkIn && (names || manSel));
+    walls.forEach(g => { const u = g.userData, t = sideTags[u.role]; if (t) put(t, u.x - u.nx * .2, (g.visible ? u.C : 12) * U, u.z - u.nz * .2, names && !walkIn); }); if (!walls.some(g => sideTags[g.userData.role])) for (const k in sideTags) sideTags[k].hidden = true;
     spread();
     paintKnob(sel, sel ? s.up(sel) * U : 0);
     if (more) ask();
@@ -478,7 +522,7 @@
 
   /* ───── 화면 틀 ───── */
   const CSS = '.r3{position:relative;background:#efe9db;border:1px solid var(--line);border-radius:10px;overflow:hidden}.r3v{position:relative;height:min(68vh,560px);overflow:hidden}.r3v canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.r3v{user-select:none;-webkit-user-select:none}.r3v canvas:active{cursor:grabbing}' +
-    '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t[hidden]{display:none}.r3t .tb{width:30px;height:30px;object-fit:cover;border-radius:4px;margin:0 6px 0 -4px;vertical-align:middle}.r3t.on .tb{display:block;width:92px;height:92px;margin:3px auto 2px}@media(max-width:600px){.r3t{font-size:12px}.r3t .tb{width:24px;height:24px;margin-right:4px}}' +
+    '.r3tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.r3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.3;color:#111;background:rgba(255,255,255,.86);border-radius:6px;padding:2px 7px}.r3t.on{background:#111;color:#fff;z-index:2}.r3t.on.bad{background:#d12b2b}.r3t.mn:not(.on){color:#555;font-weight:400}.r3t.sd{color:#666;font-weight:400;background:rgba(255,255,255,.6)}.r3t[hidden]{display:none}.r3t .tb{width:30px;height:30px;object-fit:cover;border-radius:4px;margin:0 6px 0 -4px;vertical-align:middle}.r3t.on .tb{display:block;width:92px;height:92px;margin:3px auto 2px}@media(max-width:600px){.r3t{font-size:12px}.r3t .tb{width:24px;height:24px;margin-right:4px}}' +
     '.r3k{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;padding:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.25)}.r3k:active{cursor:grabbing;background:#111;color:#fff}.r3k[data-deg]:not([data-deg=""])::after{content:attr(data-deg);position:absolute;bottom:calc(100% + 6px);background:#111;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px}.r3k[hidden]{display:none}' +
     '.r3e{position:absolute;left:10px;top:10px;right:10px;font-size:13px;line-height:1.4;color:#444;pointer-events:none}.r3e b{display:block;font-size:14px;color:#111}.r3e[hidden]{display:none}' +
     '.r3b{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fbfaf7;border-top:1px solid var(--line)}.r3b button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #111;background:#fff;color:#111;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}.r3b button[aria-pressed=true]{background:#111;color:#fff}.r3b [hidden]{display:none!important}' +
@@ -491,7 +535,7 @@
     host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><div class="r3e" hidden></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
       '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="down">내리기</button><button data-a="del">빼기</button></div>' +
       '<button data-v="all">방 전체</button><button data-v="m">선비의 눈</button><button data-v="w">여인의 눈</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
-    cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag);
+    cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag); [['win', '베란다 창'], ['kit', '부엌 쪽']].forEach(([k, n]) => { const t = sideTags[k] = document.createElement('span'); t.className = 'r3t sd'; t.textContent = n; t.hidden = true; tags.appendChild(t); });
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
     scene = new T.Scene(); scene.background = new T.Color(0xefe9db); cam = new T.PerspectiveCamera(38, 1, .05, 80);
     scene.add(new T.HemisphereLight(0xffffff, 0xd2ccc0, 2.1)); sun = new T.DirectionalLight(0xfffaf0, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4; scene.add(sun, sun.target);
