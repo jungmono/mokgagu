@@ -108,6 +108,7 @@
     h += '<h6>자료 묶음</h6>' + foldHTML();
     if (d.getElementById('rv-more')) h += '<h6>내 기록</h6><button type="button" data-ub="recent">' + IC.hist + '최근 본 기물 · 좋아요</button>';
     if (fam()) h += '<h6>거믄·힌의 방</h6>' + link('study.html', 'seoan', '공부방') + link('collection.html', 'box', '소장품') + link('stats.html', 'stats', '통계') + link('compare.html', 'cmp', '비교하기');
+    else h += '<h6>내 비교</h6>' + link('compare.html', 'cmp', '비교하기');   /* 손님·벗도 자기가 담은 비교는 본다 */
     return h;
   }
 

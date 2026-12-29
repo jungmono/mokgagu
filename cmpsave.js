@@ -5,8 +5,11 @@
   var KC = 'mokgagu_cmp', KH = 'mokgagu_cmp_hist';
   function ls(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function code() { return ls('mokgagu_cm_code', ''); }
-  function fam() { return ls('mokgagu_cm_fam', '') === '1' && !!code(); }
-  function cur() { try { var a = JSON.parse(ls(KC, '[]')); return Array.isArray(a) ? a.slice(0, 5) : []; } catch (e) { return []; } }
+  /* 비교 목록은 기기마다 따로. 가족 기기에서 「벗으로 보는 중」이면 거믄·힌의 목록과 섞이지 않게 다른 칸을 쓰고, 손님·벗에게는 소장품(col/)을 빼고 보인다 (2026-12-30) */
+  var BEOT = (function () { try { return (ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } })(), FAMDEV = !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code'));
+  if (FAMDEV && BEOT) { KC += '_beot'; KH += '_beot'; }
+  function fam() { return !BEOT && ls('mokgagu_cm_fam', '') === '1' && !!code(); }
+  function cur() { try { var a = JSON.parse(ls(KC, '[]')); return Array.isArray(a) ? a.filter(function (x) { return (FAMDEV && !BEOT) || String(x.k).indexOf('col/') !== 0; }).slice(0, 5) : []; } catch (e) { return []; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function hid(a) { var s = a.map(function (x) { return x.k; }).sort().join('|'), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return 'c' + h.toString(36); }
   function lh() { try { var a = JSON.parse(ls(KH, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
