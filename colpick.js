@@ -1,12 +1,14 @@
 /* 손님이 첫 화면에서 「소장품」을 누르면 공개한 기물만 작은 창으로 보여 준다 (2026-12-29)
-   - 가족 암호를 넣어 둔 기기는 전처럼 소장품 화면으로 간다.
+   - 가족 암호를 넣어 둔 기기는 전처럼 소장품 화면으로 간다(「벗으로 보는 중」이면 손님과 같다).
    - 기물을 누르면 사진 창(collection.html?embed=1&pick=1)이 그 위에 뜨고, 닫으면 고르는 창으로 돌아온다. */
 (function () {
   if (window.MOKGAGU_COLPICK || document.documentElement.classList.contains('emb')) return;
   var API = 'https://script.google.com/macros/s/AKfycbyQoDpYNaIA034Inb2J-SaW5-dhstcZQBJWOug7FxJKnP-evddQtprYUontg5GlSvkyBA/exec';
   var box = null, fr = null, timer = 0, req = null, last = null;
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function fam() { return !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code')); }
+  /* 「벗으로 보는 중」이면 가족 암호가 있는 기기라도 손님과 똑같이 본다 (2026-12-29) */
+  function beot() { try { return (ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } }
+  function fam() { return !beot() && (!!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code'))); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function load() {
     if (!req) req = fetch(API, { method: 'POST', body: JSON.stringify({ action: 'cpub' }) }).then(function (r) { return r.json(); }).then(function (j) {

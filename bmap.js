@@ -81,6 +81,7 @@
   const API = 'https://script.google.com/macros/s/AKfycbyQoDpYNaIA034Inb2J-SaW5-dhstcZQBJWOug7FxJKnP-evddQtprYUontg5GlSvkyBA/exec';
   const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const code = () => ls('mokgagu_cm_code') || ls('mokgagu_study_pw');
+  const beot = () => { try { return (ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } };   // 벗에게는 우리 소장품을 보이지 않는다
   const who = () => ls('mokgagu_write_who') || (ls('mokgagu_cm_who') === '힌' ? '힌' : '거믄');
   const get = (a) => fetch(API, { method: 'POST', body: JSON.stringify({ action: a, code: code() }) }).then((r) => r.json());
   const post = (o) => fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ code: code() }, o)) }).then((r) => r.json());
@@ -345,7 +346,7 @@ ${jgHTML(JGP[pn])}
     draw();
     if (code()) {   // 가족 암호가 있으면: 시트의 고친 설명과 우리 소장품을 받아 온다
       get('rlist').then((j) => { if (j && j.ok) { Object.keys(j.map).forEach((k) => { edits[k] = j.map[k].text; meta[k] = j.map[k]; }); if (sel) showRegion(sel); } }).catch(() => {});
-      get('clist').then((j) => { if (j && j.ok && Array.isArray(j.list)) { addOwn(P, j.list); refresh(); } }).catch(() => {});
+      if (!beot()) get('clist').then((j) => { if (j && j.ok && Array.isArray(j.list)) { addOwn(P, j.list); refresh(); } }).catch(() => {});
     }
   }
   window.MOKGAGU_BMAP = { mount };
