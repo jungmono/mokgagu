@@ -3,6 +3,8 @@
  *  - 거믄·힌 : 가족 암호가 있어야 쓴다. 기본은 비공개(가족만 봄), 공개로 바꾸면 누구나 본다.
  *  - 벗     : 암호 없이 쓴다. 늘 공개. 자기 글은 그 기기에서만 지울 수 있다(key).
  * 시트: '목가구코멘트' > '코멘트' 탭.  배포: 웹 앱 · 실행 사용자 나 · 액세스 모든 사용자
+ * v31: cpub 에 비공개 점수(priv) — 상태가 「소장」인데 공개하지 않은 소장품의 수만 센다. 재배포 필요.
+ * v30: 소장품 일반 공개 — '소장품' 탭 pub 열. 읽기 cpub(누구나): 공개로 고른 소장품의 이름·종류·크기·연대·재질·사진만. 공개한 소장품의 사진은 암호 없이 cimgs 로 받는다. 재배포 필요.
  * v29: 거믄에게 한마디 — doPost say(누구나: 한마디·기물 정정 제보, 하루 200건·알림 메일) · sayread(가족만, 읽음 표시) · 읽기 says(가족만). 시트 '한마디' 탭. 재배포 필요.
  * v28: 손님 이용 현황 — action=usage(가족만, days=7|30|all). 화면 순위·머문 시간·신규/재방문·유입·기기·날짜별·요일×시간. 읽기만 한다. 재배포 필요.
  * v26: 손님 방문 지역 — action=geo(가족만, days=7|30|all). 고급 서비스 'Google Analytics Data API'(AnalyticsData)를 켜고
@@ -97,9 +99,10 @@ function doGet(e) {
   return read_(p);
 }
 // 읽기 동작 본체. 가족 암호가 필요한 읽기는 POST 본문으로도 받는다(주소에 암호가 남지 않게) — doPost 참고.
-const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cimg', 'cimgs', 'aget', 'geo', 'trail', 'usage', 'says'];
+const READ_POST_ = ['rank', 'nlist', 'list', 'likes', 'stats', 'wlist', 'rlist', 'cmplist', 'clist', 'cpub', 'cimg', 'cimgs', 'aget', 'geo', 'trail', 'usage', 'says'];
 function read_(p) {
   const fam = isFam_(p.code);
+  if (p.action === 'cpub') return colPub_();   // v30
   if (p.action === 'clist' || p.action === 'cimg' || p.action === 'cimgs') return colGet_(p, fam);
   if (p.action === 'likes') return likesGet_(fam);
   if (p.action === 'visit') return visit_(p);
@@ -214,7 +217,7 @@ function 알림준비() {
  * 모든 읽기·쓰기는 가족 암호가 있어야 한다. 사진도 암호를 넣은 화면에서만 받아 볼 수 있다.
  * 처음 배포할 때 드라이브 권한을 한 번 허락해야 한다.                                   */
 const COL_SHEET = '소장품';
-const COL_HEAD = ['id', 'name', 'kind', 'size', 'era', 'wood', 'bought', 'place', 'price', 'note', 'memo', 'photos', 'owner', 'created', 'updated', 'deleted', 'status', 'sold', 'sprice', 'sto'];
+const COL_HEAD = ['id', 'name', 'kind', 'size', 'era', 'wood', 'bought', 'place', 'price', 'note', 'memo', 'photos', 'owner', 'created', 'updated', 'deleted', 'status', 'sold', 'sprice', 'sto', 'pub'];
 const COL_FIELDS = ['name', 'kind', 'size', 'era', 'wood', 'bought', 'place', 'price', 'note', 'memo', 'owner', 'status', 'sold', 'sprice', 'sto'];
 const PHOTO_FOLDER = '조선의 목가구 소장품 사진';
 
@@ -241,7 +244,20 @@ function colFind_(sh, id) {
   for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2;
   return null;
 }
+/* v30: 손님에게 보이는 소장품 — 공개로 고른 것만, 구입처·값·메모·누구 것인지는 내보내지 않는다 */
+const PUB_FIELDS = ['id', 'name', 'kind', 'size', 'era', 'wood', 'photos'];
+function colPubRows_() {
+  const rows = colSheet_().getDataRange().getValues(); rows.shift();
+  return rows.filter(function (r) { return r[0] && !r[15] && String(r[COL_HEAD.indexOf('pub')]) === '1'; });
+}
+function colPub_() {
+  const all = colSheet_().getDataRange().getValues(); all.shift();
+  const priv = all.filter(function (r) { const st = String(r[COL_HEAD.indexOf('status')] || '소장'); return r[0] && !r[15] && st === '소장' && String(r[COL_HEAD.indexOf('pub')]) !== '1'; }).length;   // v31
+  return out_({ ok: true, pub: true, priv: priv, list: colPubRows_().map(colRow_).sort(function (a, b) { const x = a.bought || a.created, y = b.bought || b.created; return x < y ? 1 : x > y ? -1 : 0; })
+    .map(function (o) { const q = {}; PUB_FIELDS.forEach(function (k) { q[k] = o[k]; }); return q; }) });
+}
 function colGet_(p, fam) {
+  if (!fam && p.action === 'cimgs') return colImgs_(p, colPubRows_());   // v30: 공개한 소장품의 사진만
   if (!fam) return out_({ ok: false, err: 'code' });
   if (p.action === 'cimg') {
     const f = DriveApp.getFileById(String(p.id));
@@ -253,9 +269,9 @@ function colGet_(p, fam) {
   return out_({ ok: true, list: rows.filter(r => r[0] && !r[15]).map(colRow_) });
 }
 /* v23: 작은 사진 여러 장을 한 번에 — {action:'cimgs', ids:[…최대 24]} → {ok, imgs:{id:{type,data}}}. 시트 소장품 탭에 적힌 사진 id만 내주고, 6시간 캐시한다. */
-function colImgs_(p) {
+function colImgs_(p, rows) {
   const ids = (p.ids || []).map(String).slice(0, 24), cache = CacheService.getScriptCache(), imgs = {};
-  const okSet = {}; colSheet_().getDataRange().getValues().forEach(function (r) { try { JSON.parse(r[COL_HEAD.indexOf('photos')] || '[]').forEach(function (x) { if (x.f) okSet[x.f] = 1; if (x.t) okSet[x.t] = 1; }); } catch (e) {} });
+  const okSet = {}; (rows || colSheet_().getDataRange().getValues()).forEach(function (r) { try { JSON.parse(r[COL_HEAD.indexOf('photos')] || '[]').forEach(function (x) { if (x.f) okSet[x.f] = 1; if (x.t) okSet[x.t] = 1; }); } catch (e) {} });
   const keys = ids.map(function (i) { return 'ci_' + i; }), hit = cache.getAll(keys);
   ids.forEach(function (id) {
     if (!okSet[id]) return;
@@ -290,6 +306,7 @@ function colPost_(d, fam) {
       if (k === 'created') return row ? sh.getRange(row, COL_HEAD.indexOf('created') + 1).getValue() : now;
       if (k === 'updated') return now;
       if (k === 'deleted') return '';
+      if (k === 'pub') return it.pub === undefined ? (row ? sh.getRange(row, COL_HEAD.indexOf('pub') + 1).getValue() : '') : (String(it.pub) === '1' ? '1' : '');   // 옛 화면에서 저장해도 공개 여부는 그대로
       if (k === 'status') return ['소장', '판매 예정', '판매함'].indexOf(String(it.status)) >= 0 ? String(it.status) : '소장';
       return String(it[k] == null ? '' : it[k]).slice(0, k === 'memo' || k === 'note' ? 6000 : 300);
     });
