@@ -109,7 +109,7 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="조선의 목가구">
-<link rel="stylesheet" href="roomhead.css?v=1"><script src="common.js?v=202612291520" defer></script>
+<link rel="stylesheet" href="roomhead.css?v=1"><script src="famgate.js?v=1"></script><script src="common.js?v=202612291520" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -310,6 +310,7 @@ body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","M
   li.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
   if (!window.crypto || !crypto.subtle) { app.innerHTML = '<div class="lock"><p>이 브라우저에서는 열 수 없어요. 최신 크롬·사파리로 열어 주세요.</p></div>'; return; }
+  if (window.MOKGAGU_BLOCKED) return;   /* 벗에게는 열지 않는다 (famgate.js) */
   var saved = ls.get(K_STUDY) || ls.get(K_CODE);
   if (saved) { app.innerHTML = '<p style="text-align:center;color:#756e65;margin:40px 0">여는 중…</p>'; unlock(saved, false).catch(function () { lockView(); }); }
   else lockView();

@@ -220,7 +220,8 @@
   function alignLike(d) {
     var l = d.querySelector(':scope > .lk-top .lk-big[data-lk]'); if (!l) return;
         var sc = d.querySelector('.shr .wb-c') || d.querySelector('.shr'), cc = d.querySelector('.cmpbtn .wb-c') || d.querySelector('.cmpbtn');
-    if (!sc || !cc || !cc.offsetWidth) return;
+    if (!sc) return;
+    if (!cc || !cc.offsetWidth) { l.style.left = (d.querySelector('.shr').offsetLeft + d.querySelector('.shr').offsetWidth + 6) + 'px'; return; }   /* 비교 단추가 없는 손님·벗 화면 */
     /* 창이 열릴 때 커지는 움직임(transform)에 영향받지 않도록 offset 값으로 잰다 */
     var off = function (el) { var x = 0; while (el && el !== d) { x += el.offsetLeft; el = el.offsetParent; } return x; };
     var aR = off(sc) + sc.offsetWidth, bL = off(cc), bR = bL + cc.offsetWidth, gap = bL - aR;

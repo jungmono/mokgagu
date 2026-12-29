@@ -201,7 +201,7 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="조선의 목가구">
-<link rel="stylesheet" href="roomhead.css?v=1"><script src="common.js?v=202612291520" defer></script>
+<link rel="stylesheet" href="roomhead.css?v=1"><script src="famgate.js?v=1"></script><script src="common.js?v=202612291520" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -297,6 +297,7 @@ h2.sec small{font-size:13px;font-weight:500;color:var(--muted);white-space:norma
     ls.set(K_CACHE, JSON.stringify({ ok: true, logs: D.logs.slice(-1500), likes: D.likes, visits: D.visits, questions: D.questions.concat(D.memos) }));
   }
   function load() {
+    if (window.MOKGAGU_BLOCKED) return;   /* 벗에게는 열지 않는다 (famgate.js) */
     if (!fam()) {
       /* 공부방에서 넣어 둔 암호가 있으면 잠금 화면 없이 확인한 뒤 연다 */
       var sp = ls.get(K_STUDY);

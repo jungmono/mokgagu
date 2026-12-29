@@ -453,21 +453,27 @@ document.getElementById('hm-folds').addEventListener('click', (e) => { const b =
 document.getElementById('hm-home').innerHTML = `<div class="hd"><span class="mark">${MOON}</span><div class="t">거믄·힌의 방</div><nav class="rows">${[['study.html', svg('seoan'), '공부방'], ['collection.html', svg('bandaji'), '소장품'], ['stats.html', SANGAJI, '통계'], ['compare.html', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="1"/><rect x="13.5" y="5" width="7" height="14" rx="1"/><path d="M7 9v6M17 9v6" stroke-width="1.3"/></svg>', '비교하기']].map(([h, ic, t]) => `<a class="row" href="${h}"><span class="i">${ic}</span><b>${t}</b></a>`).join('')}</nav><span class="lk">${LOCK_JS}</span></div>`;
 /* 「벗으로 보는 중」이면 가족 암호가 있는 기기라도 소장품은 손님처럼 (2026-12-29) */
 const isBeot = () => { try { return (localStorage.getItem('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : localStorage.getItem('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } };
-/* 소장품 단추 아래 「○건」 — 가족 암호를 넣은 기기에서만. 「소장」만 센다(판매 예정·판매함 제외) (2026-12-17) */
+/* 소장품 단추 아래 「○건」 — 벗·손님에게도 숫자는 보인다(공개+비공개, 열면 공개한 기물만. MONO 2026-12-29). 「소장」만 센다(판매 예정·판매함 제외) (2026-12-17) */
 (function () {
   const get = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const code = () => (get('mokgagu_cm_fam') === '1' && get('mokgagu_cm_code')) || get('mokgagu_study_pw');
   const API = 'https://script.google.com/macros/s/AKfycbyQoDpYNaIA034Inb2J-SaW5-dhstcZQBJWOug7FxJKnP-evddQtprYUontg5GlSvkyBA/exec';
-  const show = (list) => {
-    if (isBeot()) return;
-    const b = document.querySelector('#hm-home a[href="collection.html"] b'); if (!b || !Array.isArray(list) || !list.length) return;
+  const put = (n) => {
+    const b = document.querySelector('#hm-home a[href="collection.html"] b'); if (!b || !(n > 0)) return;
     let el = document.getElementById('col-n');
     if (!el) { el = document.createElement('span'); el.id = 'col-n'; el.style.cssText = 'display:block;margin-top:2px;font-size:13px;font-weight:700;color:#ffd86b'; b.after(el); }
-    el.textContent = list.filter((x) => x.status !== '판매 예정' && x.status !== '판매함').length + '건';
+    el.textContent = n + '건';
+    try { localStorage.setItem('mokgagu_col_n', n); } catch (e) {}
   };
+  const show = (list) => { if (Array.isArray(list)) put(list.filter((x) => x.status !== '판매 예정' && x.status !== '판매함').length); };
   const run = () => {
-    if (isBeot()) { const el = document.getElementById('col-n'); if (el) el.remove(); return; }
-    const pw = code(); if (!pw) return;
+    put(+get('mokgagu_col_n'));   /* 지난번 숫자로 먼저 */
+    const pw = isBeot() ? '' : code();
+    if (!pw) {
+      fetch(API, { method: 'POST', body: JSON.stringify({ action: 'cpub' }) }).then((r) => r.json())
+        .then((j) => { if (j && j.ok && Array.isArray(j.list) && typeof j.priv === 'number') put(j.list.length + j.priv); }).catch(() => {});
+      return;
+    }
     try { show(JSON.parse(get('mokgagu_col_cache') || '[]')); } catch (e) {}   /* 지난번 목록으로 먼저 */
     fetch(API, { method: 'POST', body: JSON.stringify({ action: 'clist', code: pw }) }).then((r) => r.json())
       .then((j) => { if (j && j.ok && !('fam' in j)) show(j.list); }).catch(() => {});
