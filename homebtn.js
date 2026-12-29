@@ -84,7 +84,7 @@
   d.head.appendChild(css);
 
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function fam() { return !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code')); }
+  function fam() { try { if ((ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗') return false; } catch (e) {} return !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code')); }   /* 벗으로 보는 중이면 손님과 같다 */
   function link(h, ic, t) { return '<a href="' + h + '"' + (h === P ? ' class="on" aria-current="page"' : '') + '>' + IC[ic] + t + '</a>'; }
   /* 목록은 menu-data.js 한 곳에서 읽는다(화면마다 따로 불러오지 않아도 되게 여기서 불러옴) */
   (function () { var g = d.createElement('script'); g.src = 'ga.js?v=1'; d.head.appendChild(g); })();   /* 방문 지역 통계(손님만) */

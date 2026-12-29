@@ -5,6 +5,9 @@
   if (window.MOKGAGU_CMP) return;
   var KEY = 'mokgagu_cmp', MAX = 5;
   var path = location.pathname.split('/').pop();
+  /* 비교하기는 거믄·힌만 (MONO 2026-12-29): 손님·벗에게는 단추와 띠를 보이지 않는다 */
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function mine() { try { if ((ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗') return false; } catch (e) {} return !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code')); }
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.slice(0, MAX) : []; } catch (e) { return []; } }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
   var api = window.MOKGAGU_CMP = { list: load, max: MAX, remove: function (k) { save(load().filter(function (x) { return x.k !== k; })); paint(); }, clear: function () { save([]); paint(); } };
@@ -69,7 +72,7 @@
   function btnHtml(on) { var W = window.MOKGAGU_WB; return W ? W.html(on ? 'check' : 'scale', on ? '담김' : '비교') : (on ? '✓ 담김' : '비교'); }
   function attach(dlg) {
     if (path === 'compare.html') return;
-    if (dlg.id === 'lk-who' || dlg.hasAttribute('data-noshare')) { var o = dlg.querySelector('.cmpbtn'); if (o) o.remove(); return; }   /* 「누구세요?」 같은 안내 창에는 비교 단추를 붙이지 않는다 */
+    if (!mine() || dlg.id === 'lk-who' || dlg.hasAttribute('data-noshare')) { var o = dlg.querySelector('.cmpbtn'); if (o) o.remove(); return; }   /* 「누구세요?」 같은 안내 창에는 비교 단추를 붙이지 않는다 */
     var b = dlg.querySelector('.cmpbtn');
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'cmpbtn wb'; b.innerHTML = btnHtml(false);
@@ -113,7 +116,7 @@
     if (path === 'compare.html') return;
     var a = load();
     if (!tray) { tray = document.createElement('div'); tray.id = 'cmp-tray'; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', '비교에 담은 기물'); document.body.appendChild(tray); }
-    if (!a.length) { tray.style.display = 'none'; return; }
+    if (!a.length || !mine()) { tray.style.display = 'none'; return; }
     /* 통계의 「다시 비교하기」로 담긴 것은 사진 주소·이름이 비어 있으니 색인에서 채운다 */
     if (a.some(function (x) { return !x.u && x.k.indexOf('col/') !== 0; }) && !fillTried) {
       fillTried = true;
@@ -143,6 +146,7 @@
     var r = e.target.closest && e.target.closest('[data-rm]'); if (r) { api.remove(r.getAttribute('data-rm')); scan(); return; }
     if (e.target.closest && e.target.closest('[data-clr]')) { api.clear(); scan(); }
   });
+  window.addEventListener('mokgagu-who', function () { paint(); scan(); });
   window.addEventListener('storage', function (e) { if (e.key === KEY) { paint(); scan(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
 })();
