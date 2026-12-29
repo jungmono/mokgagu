@@ -43,7 +43,8 @@
     seoan: S('<path d="M2.5 8c.5 1 1 1.4 2 1.4h15c1 0 1.5-.4 2-1.4"/><path d="M5 9.4V20M19 9.4V20M5 15h14"/>'),
     tools: S('<circle cx="12" cy="12" r="8"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5l2.1-4.9z"/>'),
     folder: S('<path d="M3.5 6.5h6l2 2h9v10.5h-17z"/>'),
-    dict: S('<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 11.5h6"/>')
+    dict: S('<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 11.5h6"/>'),
+    help: S('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/>')
   };
   /* 이모지 → 아이콘 이름 */
   var EMO = { '📐': 'ruler', '🧍': 'person', '🏠': 'house', '📷': 'camera', '🔒': 'lock', '🔑': 'key', '💬': 'talk', '📚': 'book', '📖': 'book', '📝': 'note', '✏': 'pen', '🎙': 'mic', '🔗': 'link', '📈': 'chart', '📲': 'phone', '📱': 'phone', '🖼': 'plan', '🗓': 'cal', '👣': 'hist', '👀': 'eye', '🖨': 'print', '⚠': 'warn', '⚖': 'scale', '✂': 'cut', '🔎': 'search', '🔍': 'search' };
@@ -102,7 +103,7 @@
   function menuHTML() {
     var T = window.MOKGAGU_TOOLS || [];
     var h = '<h6>조선의 목가구</h6>' + link('index.html#q', 'search', '기물 찾기') + link('index.html', 'home', '홈') + link('index.html#sec-books', 'book', '도록 서가') +
-      link('comments.html', 'talk', '기물 이야기') + link('glossary.html', 'dict', '목가구 용어 사전');
+      link('comments.html', 'talk', '기물 이야기') + link('glossary.html', 'dict', '목가구 용어 사전') + link('guide.html', 'help', '사용설명서');
     h += '<h6>탐색 도구</h6>' + (T.length ? T.map(function (x) { var tag = (x.lock ? '<small class="ub-tag">거믄·힌 전용</small>' : '') + (x.ext ? '<small class="ub-ext" aria-label="(새 창)">↗</small>' : ''); return x.ext ? '<a href="' + x.href + '" target="_blank" rel="noopener">' + IC[TOOL_IC[x.k] || 'tools'] + x.n + tag + '</a>' : link(x.href, TOOL_IC[x.k] || 'tools', x.n); }).join('') : link('index.html#sec-tools', 'tools', '탐색 도구'));
     h += '<h6>자료 묶음</h6>' + foldHTML();
     if (d.getElementById('rv-more')) h += '<h6>내 기록</h6><button type="button" data-ub="recent">' + IC.hist + '최근 본 기물 · 좋아요</button>';
