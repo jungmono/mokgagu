@@ -95,4 +95,5 @@ window.MOKGAGU_BOOKS = [
   { path: 'onyang', title: '온양민속박물관 목가구', desc: 'e뮤지엄 소장품 — 공공누리 사진이 있는 가구 52점', items: 52, icon: 'ham', tone: 'cheong', added: '2026-12-21', group: 'museum' },
   { path: 'silpae', title: '실패(실감개)', desc: '국립중앙박물관·국립민속박물관 소장 — 공공누리 사진이 있는 실패 194점', items: 194, icon: 'sopum', tone: 'ju', added: '2026-12-26', group: 'museum' },
   { path: 'sopum', title: '국립박물관 나무 소품', desc: '국립중앙박물관·국립민속박물관 소장 — 떡살·다식판·목안·필통·목침 등 공공누리 사진이 있는 소품 1475점', items: 1475, icon: 'sopum', tone: 'hwang', added: '2026-12-26', group: 'museum' },
+  { path: 'okchf', title: '국외소재 한국 목가구', desc: '국외소재문화유산재단 조사 — 일본민예관·네덜란드 국립민족학박물관 등 해외 박물관 6곳의 목가구와 나무 소품 476점(사진은 원문 연결)', items: 476, icon: 'bandaji', tone: 'cheong', added: '2026-12-29', group: 'museum' },
 ];
