@@ -38,6 +38,9 @@ jobs:
           SOURCES: ${{ github.event.inputs.sources }}
         run: python -m collect.run $SOURCES
       - if: steps.d.outputs.run == 'true'
+        name: 새 자료 날짜 적기(NEW 표시)
+        run: node tools/build_new.js
+      - if: steps.d.outputs.run == 'true'
         name: PR 만들기
         uses: peter-evans/create-pull-request@v6
         with:
@@ -45,5 +48,8 @@ jobs:
           commit-message: '박물관 공개자료 자동 수집'
           title: '박물관 공개자료 자동 수집'
           body: 'collect-museums 워크플로우가 data/museums/ 를 새로 받았습니다. 수를 확인하고 병합해 주세요.'
-          add-paths: data/museums/**
+          add-paths: |
+            data/museums/**
+            new-data.js
+            tools/new_seen.json
           assignees: jungmono
