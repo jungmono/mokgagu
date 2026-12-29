@@ -26,7 +26,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:6px 4px;b
 /* 구간 색인 */
 .bx-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.bx-h small{color:#8a7f66;font-size:13px}
 .bx-wrap{overflow-x:auto;margin-top:8px}
-@media (max-width:640px){.card:has(#svg){overflow-x:auto}#svg{min-width:640px}}
+/* 휴대폰: 제목 한 줄·입력 한 줄로 줄이고 그래프와 지역 단추까지 한 화면에 */
+@media (max-width:640px){
+main{padding-top:8px}
+body .th{margin-bottom:6px;padding-top:0}body .th-nav{margin-bottom:8px}
+body .th-hero{background:none;border:0;padding:0 2px}body .th-h{margin:10px 0 0;font-size:20px}body .th-s{display:none}
+.card.inp{padding:0;margin-bottom:8px;background:none;border:0}.inp .hint{display:none}
+.in label{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px}.in label small{display:none}
+.in input{flex:1;min-width:0;margin:0;padding:5px 10px;font-size:16px}.in input::placeholder{color:#b3a88c}
+.card:has(#svg){padding:8px}
+.leg{gap:5px;margin-top:6px}.leg button{font-size:12.5px;padding:4px 8px;gap:4px}
+}
 .bx{border-collapse:separate;border-spacing:4px;margin:0 auto;font-size:13px}
 .bx th,.bx td{padding:0}
 .bx button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #e3d6b8;background:#fff;color:#2b2418;min-width:58px;min-height:40px;padding:4px 6px;width:100%}
@@ -73,9 +83,9 @@ circle.pt{cursor:pointer}circle.pt.sel{fill-opacity:1!important;stroke:#111;stro
 </style>
 <script src="common.js?v=202612291520" defer></script></head><body><main>
 <script src="menu-data.js?v=202612291450"></script><script src="tools-head.js?v=20261221" data-k="ruler"></script>
-<div class="card"><div class="in">
-<label>가로 (cm)<input id="w" type="number" inputmode="decimal" min="30" max="160"></label>
-<label>세로 (cm)<input id="h" type="number" inputmode="decimal" min="20" max="160"></label></div>
+<div class="card inp"><div class="in">
+<label><span>가로<small style="font-size:inherit"> (cm)</small></span><input id="w" type="number" inputmode="decimal" min="30" max="160"></label>
+<label><span>세로<small style="font-size:inherit"> (cm)</small></span><input id="h" type="number" inputmode="decimal" min="20" max="160"></label></div>
 <p class="hint">우리 언양 반닫이 가로 102.5 · 세로 58.4</p></div>
 <div id="out"><div class="card"><p class="sub" style="margin:0">자료를 불러오는 중…</p></div></div>
 <p class="note">비례만으로 지역을 정할 수는 없어요. 장석·나무·짜임을 함께 보세요(<a href="https://claude.ai/artifact/7JrHGKPQ72y4djSvgSACyB" target="_blank" rel="noopener" style="display:inline-block;padding:10px 4px">장석으로 지역 찾기</a>). 도록에 지역이 적힌 반닫이만 셉니다.</p>
@@ -137,9 +147,17 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   const qs = (a, q) => { a = a.slice().sort((x, y) => x - y); return a[Math.floor((a.length - 1) * q)]; };
   /* 부채꼴 그래프: 가로·세로 모두 0에서 시작, 1cm 같은 길이
      - 0에서 뻗는 직선 = 같은 비율(가로:세로)  - 0을 중심으로 한 호 = 같은 크기(0에서 앞면 모서리까지 거리) */
-  /* 휴대폰(좁은 화면)에서는 그림 폭을 줄여 그려 눈금·비율 글자가 덜 작아지게 */
-  const XM = 140, YM = 125, W = (window.innerWidth || 800) < 560 ? 470 : 700, L = 44, B = 36, T = 34, R = 12, S = (W - L - R) / XM, H = Math.round(T + B + YM * S);
-  const sx = (v) => L + v * S, sy = (v) => H - B - v * S;
+  /* 휴대폰(좁은 화면): 화면 폭 그대로(글자 크기 = 실제 크기) 그리고, 반닫이가 없는 30cm 아래와 115cm 위 눈금은 잘라 한 화면에 들어오게 한다 */
+  const XM = 140;
+  let MOB, X0, Y0, YM, W, L, B, T, R, S, H;
+  function frame(h) {
+    const vw = document.documentElement.clientWidth || 800; MOB = vw <= 640;
+    if (MOB) { X0 = 30; Y0 = h >= 20 && h < 30 ? 20 : 30; YM = 115; W = Math.max(280, vw - 50); L = 28; B = 32; T = 24; R = 12; }
+    else { X0 = 0; Y0 = 0; YM = 125; W = 700; L = 44; B = 36; T = 34; R = 12; }
+    S = (W - L - R) / (XM - X0); H = Math.round(T + B + (YM - Y0) * S);
+  }
+  frame(0);
+  const sx = (v) => L + (v - X0) * S, sy = (v) => H - B - (v - Y0) * S;
   const REFM = { w: 102.5, h: 58.4 };   /* 소장 언양 반닫이 (compare.js 의 기준과 같은 값) */
   const RAYS = [1, 1.25, 1.5, 1.75, 2];   /* 가로:세로 */
   const PS = P.filter((p) => regs.includes(p.g));
@@ -189,7 +207,7 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   const hiUrl = (r) => 'https://jungmono.github.io/mokgagu-photos/photos/' + (EMU5[r.b] ? 'emuseum' : r.b) + '/' + encodeURIComponent(r.pid) + '.jpg';
   function showPick(scroll) {
     const box = $('pick'), svg = $('svg'); if (!box || !svg) return;
-    svg.querySelectorAll('circle.pt').forEach((c) => { const on = picked.indexOf(+c.dataset.i) >= 0; c.classList.toggle('sel', on); if (on) svg.insertBefore(c, svg.querySelector('text[font-size="13"][fill="#d12b2b"]')); });
+    svg.querySelectorAll('circle.pt').forEach((c) => { const on = picked.indexOf(+c.dataset.i) >= 0; c.classList.toggle('sel', on); if (on) svg.insertBefore(c, svg.querySelector('text[fill="#d12b2b"]')); });
     if (!picked.length) { box.innerHTML = ''; window.__pickKeys = []; return; }
     window.__pickKeys = picked.map((i) => PS[i].r.b + '/' + PS[i].r.pid);
     box.innerHTML = '<div class="card"><div class="hd"><b>고른 점</b><small>' + picked.length + '점 · 겹친 점은 함께 나옵니다</small><button type="button" id="pk-x">닫기</button></div>' + picked.map((i) => {
@@ -212,7 +230,7 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   const ORD = ['평안', '황해', '함경', '강원', '경기', '충청', '전라', '경상', '제주'];
   const BINS = [[0, 1.15, '1.15 미만'], [1.15, 1.3, '1.15~1.3'], [1.3, 1.5, '1.3~1.5'], [1.5, 99, '1.5 이상']];
   function stripCard(ratio, own) {
-    const rg = ORD.filter((g) => P.some((p) => p.g === g)), X0 = 0.8, X1 = 2.3, SW = W, Z = W < 700 ? 1.3 : 1, SL = 56 * Z, SR = 40 * Z, RH = 30 * Z, ST = 22 * Z, SH = ST + rg.length * RH + 30 * Z;   /* 휴대폰: 글자·줄을 1.3배로 */
+    const rg = ORD.filter((g) => P.some((p) => p.g === g)), X0 = 0.8, X1 = 2.3, SW = MOB ? 470 : 700, Z = MOB ? 1.3 : 1, SL = 56 * Z, SR = 40 * Z, RH = 30 * Z, ST = 22 * Z, SH = ST + rg.length * RH + 30 * Z;   /* 휴대폰: 글자·줄을 1.3배로 */
     const xs = (k) => SL + (Math.min(X1, Math.max(X0, k)) - X0) / (X1 - X0) * (SW - SL - SR);
     let s = `<svg viewBox="0 0 ${SW} ${SH}" width="100%" role="img" aria-label="지역별 가로:세로 띠">`;
     for (let k = 1; k <= 2.25; k += 0.25) s += `<line x1="${xs(k)}" y1="${ST - 6}" x2="${xs(k)}" y2="${SH - 26 * Z}" stroke="#efe6cf"/><text x="${xs(k)}" y="${SH - 10 * Z}" text-anchor="middle" font-size="${12 * Z}" fill="#6d6551">${k.toFixed(2).replace(/0$/, '')}</text>`;
@@ -251,22 +269,23 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   }
   function draw() {
     const iw = parseFloat($('w').value), ih = parseFloat($('h').value), own = iw > 0 && ih > 0;
+    frame(own ? ih : 0);
     const w = own ? iw : REFM.w, h = own ? ih : REFM.h, ok = true;
-    let s = `<svg id="svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="지역별 반닫이 크기와 비율 부채꼴 그래프"><defs><clipPath id="pl"><rect x="${L}" y="${T}" width="${XM * S}" height="${YM * S}"/></clipPath></defs>`;
-    for (let v = 0; v <= XM; v += 10) s += `<line x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(YM)}" stroke="#efe6cf"/>` + (v % 20 ? '' : `<text x="${sx(v)}" y="${H - 16}" text-anchor="middle" font-size="12" fill="#6d6551">${v}</text>`);
-    for (let v = 0; v <= YM; v += 10) s += `<line x1="${sx(0)}" y1="${sy(v)}" x2="${sx(XM)}" y2="${sy(v)}" stroke="#efe6cf"/>` + (v % 20 ? '' : `<text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end" font-size="12" fill="#6d6551">${v}</text>`);
+    let s = `<svg id="svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="지역별 반닫이 크기와 비율 부채꼴 그래프"><defs><clipPath id="pl"><rect x="${L}" y="${T}" width="${(XM - X0) * S}" height="${(YM - Y0) * S}"/></clipPath></defs>`;
+    for (let v = X0; v <= XM; v += 10) s += `<line x1="${sx(v)}" y1="${sy(Y0)}" x2="${sx(v)}" y2="${sy(YM)}" stroke="#efe6cf"/>` + (v % 20 ? '' : `<text x="${sx(v)}" y="${H - 16}" text-anchor="middle" font-size="12" fill="#6d6551">${v}</text>`);
+    for (let v = Y0; v <= YM; v += 10) s += `<line x1="${sx(X0)}" y1="${sy(v)}" x2="${sx(XM)}" y2="${sy(v)}" stroke="#efe6cf"/>` + (v % 20 ? '' : `<text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end" font-size="12" fill="#6d6551">${v}</text>`);
     s += `<text x="${W - R}" y="${H - 2}" text-anchor="end" font-size="12" fill="#8a7f66">가로 cm</text><text x="4" y="${T - 14}" font-size="12" fill="#8a7f66">세로 cm</text>`;
     s += `<g clip-path="url(#pl)">${cell(w, h)}`;
-    [[R1, '소 | 중'], [R2, '중 | 대']].forEach(([r, t], ai) => { const x0 = r > YM ? Math.sqrt(r * r - YM * YM) : 0; s += `<path d="M ${sx(x0)} ${sy(Math.min(r, YM))} A ${r * S} ${r * S} 0 0 1 ${sx(r)} ${sy(0)}" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-dasharray="7 5"/><text x="${sx(r) + 4}" y="${sy(W < 700 ? 4 + ai * 9 : 4)}" font-size="${W < 700 ? 12 : 13}" font-weight="700" fill="#8a5a2b">${W < 700 ? t.replace(/ /g, '') : t}</text>`; });
+    [[R1, '소 | 중'], [R2, '중 | 대']].forEach(([r, t], ai) => { const x0 = r > YM ? Math.sqrt(r * r - YM * YM) : 0; s += `<path d="M ${sx(x0)} ${sy(Math.min(r, YM))} A ${r * S} ${r * S} 0 0 1 ${sx(r)} ${sy(0)}" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-dasharray="7 5"/><text x="${sx(Math.sqrt(r * r - Y0 * Y0)) + 4}" y="${sy(Y0 + (MOB ? 2 + ai * 6 : 4))}" font-size="${MOB ? 12 : 13}" font-weight="700" fill="#8a5a2b">${MOB ? t.replace(/ /g, '') : t}</text>`; });
     s += `<rect x="${sx(0)}" y="${sy(REFM.h)}" width="${REFM.w * S}" height="${REFM.h * S}" fill="#d12b2b" fill-opacity=".06" stroke="#d12b2b" stroke-width="1.5"/>`;
     if (own) s += `<rect x="${sx(0)}" y="${sy(h)}" width="${w * S}" height="${h * S}" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>`;
     s += '</g>';
-    RAYS.forEach((k) => { const x = Math.min(XM, YM * k), y = x / k, top = x < XM; s += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(y)}" stroke="#555" stroke-width="1.2"/><text x="${sx(x)}" y="${sy(y) - (top ? 8 : 6)}" text-anchor="${top ? 'middle' : 'end'}" font-size="13" font-weight="700" fill="#333">${k} : 1</text>`; });
-    PS.forEach((p, i) => { s += `<circle class="pt" data-i="${i}" cx="${sx(p.w)}" cy="${sy(p.h)}" r="4.5" fill="${COL[p.g]}" fill-opacity=".6"><title>${p.g} · ${esc(p.r.name)} ${p.w}×${p.h}</title></circle>`; });
-    s += `<text x="${sx(REFM.w / 2)}" y="${sy(REFM.h / 2)}" text-anchor="middle" font-size="13" fill="#d12b2b">우리 언양 반닫이 앞면 (${REFM.w} × ${REFM.h})</text><circle cx="${sx(REFM.w)}" cy="${sy(REFM.h)}" r="8" fill="#d12b2b" stroke="#fff" stroke-width="2"/>`;
-    if (own) s += `<circle cx="${sx(Math.min(w, XM))}" cy="${sy(Math.min(h, YM))}" r="9" fill="#fff" stroke="#111" stroke-width="3"/>`;
+    RAYS.forEach((k) => { const x = Math.min(XM, YM * k), y = x / k, top = x < XM; s += `<line x1="${sx(Math.max(X0, Y0 * k))}" y1="${sy(Math.max(X0, Y0 * k) / k)}" x2="${sx(x)}" y2="${sy(y)}" stroke="#555" stroke-width="1.2"/><text x="${sx(x)}" y="${sy(y) - (top ? 8 : 6)}" text-anchor="${top ? 'middle' : 'end'}" font-size="${MOB ? 12 : 13}" font-weight="700" fill="#333">${k} : 1</text>`; });
+    PS.forEach((p, i) => { s += `<circle class="pt" data-i="${i}" cx="${sx(p.w)}" cy="${sy(p.h)}" r="${MOB ? 3.6 : 4.5}" fill="${COL[p.g]}" fill-opacity=".6"><title>${p.g} · ${esc(p.r.name)} ${p.w}×${p.h}</title></circle>`; });
+    s += `<text x="${sx((X0 + REFM.w) / 2)}" y="${sy((Y0 + REFM.h) / 2)}" text-anchor="middle" font-size="${MOB ? 12 : 13}" fill="#d12b2b">우리 언양 반닫이${MOB ? ` ${REFM.w} × ${REFM.h}` : ` 앞면 (${REFM.w} × ${REFM.h})`}</text><circle cx="${sx(REFM.w)}" cy="${sy(REFM.h)}" r="${MOB ? 6.5 : 8}" fill="#d12b2b" stroke="#fff" stroke-width="2"/>`;
+    if (own) s += `<circle cx="${sx(Math.max(X0, Math.min(w, XM)))}" cy="${sy(Math.max(Y0, Math.min(h, YM)))}" r="${MOB ? 7.5 : 9}" fill="#fff" stroke="#111" stroke-width="3"/>`;
     s += '</svg><div class="leg" id="leg">' + regs.map((g) => `<button type="button" data-reg="${g}" aria-pressed="${selReg === g}"><i style="background:${COL[g]}"></i>${g} ${P.filter((p) => p.g === g).length}</button>`).join('') + '<span class="lh">지역을 누르면 그 지역 점과 반닫이가 나옵니다</span></div>';
-    s += `<p class="sub" style="margin:6px 0 0;font-size:13px;line-height:1.6;text-align:left">점 하나는 반닫이 앞면의 오른쪽 위 모서리입니다. 0에서 뻗은 <b>직선</b> 위의 반닫이는 크기가 달라도 생김새(가로 : 세로)가 같고 아래쪽 직선일수록 납작합니다. <b>점선 호</b>는 0에서 모서리까지 거리가 같은 선으로 바깥일수록 큽니다(경계 ${R1}cm · ${R2}cm, 자료를 셋으로 나눈 값). <b>노란 칸</b>은 ${own ? '넣은 치수' : '우리 언양 반닫이'}가 들어 있는 칸 — <b>${sizeOf(w, h)} 크기 · ${bandTxt(bandOf(w, h))}</b></p>`;
+    s += `<p class="sub" style="margin:6px 0 0;font-size:13px;line-height:1.6;text-align:left">점 하나는 반닫이 앞면의 오른쪽 위 모서리입니다. 0에서 뻗은 <b>직선</b> 위의 반닫이는 크기가 달라도 생김새(가로 : 세로)가 같고 아래쪽 직선일수록 납작합니다. <b>점선 호</b>는 0에서 모서리까지 거리가 같은 선으로 바깥일수록 큽니다(경계 ${R1}cm · ${R2}cm, 자료를 셋으로 나눈 값). ${MOB ? `반닫이가 없는 ${Y0}cm 아래는 잘라 보여 줍니다. ` : ''}<b>노란 칸</b>은 ${own ? '넣은 치수' : '우리 언양 반닫이'}가 들어 있는 칸 — <b>${sizeOf(w, h)} 크기 · ${bandTxt(bandOf(w, h))}</b></p>`;
     let v = '';
     if (ok) {
       const ratio = w / h, K = 15;   /* 가로:세로 = ratio : 1 */
@@ -294,7 +313,9 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   if (!P.length) { $('out').innerHTML = '<div class="card">치수가 적힌 반닫이를 찾지 못했어요.</div>'; return; }
   ['w', 'h'].forEach((id) => $(id).addEventListener('input', draw));
   const q = new URLSearchParams(location.search); if (q.get('w')) $('w').value = q.get('w'); if (q.get('h')) $('h').value = q.get('h');
-  draw(); window.__P = P.length;
+  const ph = () => { $('w').placeholder = MOB ? REFM.w + ' cm' : ''; $('h').placeholder = MOB ? REFM.h + ' cm' : ''; };
+  draw(); ph(); window.__P = P.length;
+  let vw0 = document.documentElement.clientWidth; addEventListener('resize', () => { const v = document.documentElement.clientWidth; if (v === vw0) return; const was = MOB; vw0 = v; frame(0); if (MOB || was) { draw(); ph(); } });   /* 휴대폰을 돌리면 다시 그림(자판이 뜰 때처럼 높이만 바뀌면 그대로) */
   window.__RIX = {}; P.forEach((p) => { window.__RIX[p.r.b + '/' + p.r.pid] = p; });   /* 사진 창에서 쓸 색인 */
 });
 
