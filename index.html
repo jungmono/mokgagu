@@ -317,10 +317,10 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
   </footer>
 </div>
 
-<script src="menu-data.js?v=202612290830"></script>
-<script src="books.js?v=202612270458"></script>
+<script src="menu-data.js?v=202612291450"></script>
+<script src="books.js?v=202612291450"></script>
 <script src="find.js?v=202612271000"></script>
-<script src="quick-n.js?v=202612270459"></script>
+<script src="quick-n.js?v=202612290542"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -424,8 +424,8 @@ function buildTools() {
 /* 자료 묶음 — 누르면 아래에 그 묶음의 도록이 펼쳐진다 */
 /* 자료 묶음 펼침 메뉴에 쓰는 짧은 이름 */
 const SHORT = window.MOKGAGU_SHORT;
-const MREG = {}; [['국립', 'nmk nfm silpae sopum gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
-const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '기타'], mRegOf = (path) => MREG[path] || '기타';
+const MREG = {}; [['국립', 'nmk nfm silpae sopum gwangju nmdaegu chuncheon nmjeonju nmjeju nmjinju'], ['서울·경기·인천', 'ewha horim snu gyeongun bupyeong songpa hwaseong eunpyeong sookmyung'], ['영남', 'dgu yecheon miribeol andong busancity sangju gimhae namgaram tongyeong ulsan gbforest busanpo cwfolk masan miryang changnyeong yeungnam dgcity dgmodern dgedu cheongsong yeongcheon hanlim ghfolk sosu'], ['호남', 'gjfolk jeonjudae jnagri jeonjuhist unjoru'], ['강원·충청', 'sokcho wonjuemu samcheok ojukheon daegwallyeong cheonan hanbat onyang sooltema'], ['제주', 'dolmun jejufolk haenyeo'], ['해외', 'okchf']].forEach(([g, ks]) => ks.split(' ').forEach((k) => (MREG[k] = g)));
+const MREG_ORDER = ['국립', '서울·경기·인천', '영남', '호남', '강원·충청', '제주', '해외', '기타'], mRegOf = (path) => MREG[path] || '기타';
 let MINI_SORT = 'n'; const MINI_MORE = {}, MINI_TOP = 8;
 function miniHtml(k, L) {
   const A = L.slice().sort(MINI_SORT === 'a' ? (a, b) => (SHORT[a.path] || a.title).localeCompare(SHORT[b.path] || b.title, 'ko') : (a, b) => b.items - a.items || (SHORT[a.path] || a.title).localeCompare(SHORT[b.path] || b.title, 'ko'));
@@ -503,7 +503,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=202612270458'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612291450'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
@@ -697,7 +697,7 @@ function openItem(i) {
   $('d-info').innerHTML = `<div class="cat">${esc(TITLE[r.b])}</div>
     <h3>${esc(r.name)}${r.hanja ? `<small>${esc(r.hanja)}</small>` : ''}</h3>
     <dl>${row('종류', r.kind)}${row('연대', r.era)}${row(/^\s*[\d.]+×[\d.]+×[\d.]+/.test(r.size || '') ? '치수(가로×세로×높이)' : '치수', r.size)}${row('재질', r.wood)}${row('소장', r.owner)}${row('도록', r.page ? r.page + '쪽' : '')}</dl>
-    ${askNotes(cidOf(r))}<a href="${r.b}.html"${document.documentElement.classList.contains('emb') ? ' target="_blank" rel="noopener"' : ''}>도록으로 돌아가기 →</a>${seqFrom === 'comments' ? ' <a href="comments.html" style="background:#fff;color:var(--fg);border:1px solid var(--line)">이야기 모아보기로 →</a>' : ''}${seqBack ? ` <a href="${esc(seqBack)}" style="background:#fff;color:var(--fg);border:1px solid var(--line)">${seqFrom === 'ask' ? '여쭤볼 것으로' : '통계로'} →</a>` : ''}`;
+    ${askNotes(cidOf(r))}${r.b === 'okchf' ? `<a href="https://www.overseaschf.or.kr/archive/search/category.do?mode=view&srSearchTy=relic&id=${esc(r.pid)}&iDivCd=1" target="_blank" rel="noopener">원문에서 사진 보기</a> ` : ''}<a href="${r.b}.html"${document.documentElement.classList.contains('emb') ? ' target="_blank" rel="noopener"' : ''}>도록으로 돌아가기 →</a>${seqFrom === 'comments' ? ' <a href="comments.html" style="background:#fff;color:var(--fg);border:1px solid var(--line)">이야기 모아보기로 →</a>' : ''}${seqBack ? ` <a href="${esc(seqBack)}" style="background:#fff;color:var(--fg);border:1px solid var(--line)">${seqFrom === 'ask' ? '여쭤볼 것으로' : '통계로'} →</a>` : ''}`;
   $('d-pos').textContent = (seqFrom === 'comments' ? '이야기 모아보기 ' : seqLabel ? seqLabel + ' ' : '') + `${i + 1} / ${shown.length}`;
   $('d-prev').disabled = i === 0; $('d-next').disabled = i === shown.length - 1;
   if (!$('dlg').open) $('dlg').showModal();
