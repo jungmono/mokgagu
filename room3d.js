@@ -238,9 +238,9 @@
   const paper = (w, h) => new T.MeshStandardMaterial({ map: tex(wallCv, [w / 180, h / 180]), roughness: 1 }), DARK = 0x3a352f;
   /* 창밖 풍경(outside.js): 때와 계절이 바뀌면 같은 그림판에 다시 그리고, 방에 드는 빛도 조금 따라간다 */
   let pane = null, fins = [];
-  function paintSky(s) {
-    const O = window.MOKGAGU_OUTSIDE; if (!pane || !O) { sun.color.set(0xfffaf0); sun.intensity = 1.9; return; } const st = O.at(s.out.t, s.out.s); if (pane.key === st.key) return; pane.key = st.key;
-    O.draw(pane.c, st); pane.t.needsUpdate = true; if (sideTags.win) sideTags.win.textContent = '베란다 창 · ' + st.label;
+  function paintSky() {
+    const O = window.MOKGAGU_OUTSIDE; if (!pane || !O) { sun.color.set(0xfffaf0); sun.intensity = 1.9; return; } const st = O.at(); if (pane.key === st.key) return; pane.key = st.key;
+    O.draw(pane.c, st); pane.t.needsUpdate = true;
     const low = Math.max(0, 1 - Math.abs(st.alt - 1) / 11), night = Math.max(0, Math.min(1, (-1 - st.alt) / 8)); sun.color.set(0xfffaf0).lerp(new T.Color(0xffc48a), Math.max(low * .55, night * .3)); sun.intensity = 1.9 - night * .45; ask();
   }
   /* 주름 잡아 옆으로 모아 둔 커튼 */
@@ -265,11 +265,11 @@
     kit(g, low, len, C) {   /* 거실과 한 칸으로 이어진 부엌: 식탁을 지나 3.6m 안쪽 벽에 싱크대가 있다 */
       const dp = 360, bz = -dp, white = flat(0xece7dc), oak = flat(0xb9a182), stone = flat(0xd8d4cb, .5), steel = flat(0xb4b6b5, .35), gap = flat(0x857c6e), seat = flat(0x8a6f52);
       const pc = canvas(512, 512), x = pc.getContext('2d'), r = rnd(61); for (let i = 0; i < 8; i++) for (let k = -1; k < 3; k++) { const u = k * 256 + (i * 97) % 256; x.fillStyle = ['#cdbb9e', '#c5b193', '#d3c2a7', '#c9b698'][r() * 4 | 0]; x.fillRect(u, i * 64, 256, 64); x.fillStyle = 'rgba(80,60,38,.28)'; x.fillRect(u, i * 64, 256, 1.5); x.fillRect(u, i * 64, 1.5, 64); }
-      const planks = (q, w, d, z) => { const m = add(q, new T.PlaneGeometry(w * U, d * U), new T.MeshStandardMaterial({ map: tex(pc, [w / 180, d / 180]), roughness: .7 }), 0, .0006, z * U); m.rotation.x = -Math.PI / 2; box(q, w, 4.6, d, 0, -5.2, z, flat(0x8f8573)); };
+      const planks = (q, w, d, z) => { const m = add(q, new T.PlaneGeometry(w * U, d * U), new T.MeshStandardMaterial({ map: tex(pc, [w / 180, d / 180]), roughness: .7 }), 0, .006, z * U); m.rotation.x = -Math.PI / 2; box(q, w, 4.6, d, 0, -5.2, z, flat(0x8f8573)); };
       planks(g, len, dp, -dp / 2); plate(g, len, C, 0, bz, paper(len, C)); box(g, len, 2.5, 1.2, 0, C - 2.5, bz + .6, flat(DARK));
       /* 옆벽은 거실 옆벽과 한 줄이라, 거실 벽이 걷히면 함께 걷힌다 */
       [-1, 1].forEach(a => { const f = new T.Group(), e = new T.Group(); [f, e].forEach(q => { q.position.set(a * len / 2 * U, 0, -dp / 2 * U); q.rotation.y = -a * Math.PI / 2; g.add(q); }); SIDE.wall(f, e, dp, C); fins.push({ g, f, e, a, x: len / 2 * U }); });
-      const shade = (w, d, px, z) => { const m = add(g, new T.PlaneGeometry(w * U, d * U), new T.MeshBasicMaterial({ color: 0x2b2116, transparent: true, opacity: .13, depthWrite: false }), px * U, .003, z * U); m.rotation.x = -Math.PI / 2; };
+      const shade = (w, d, px, z) => { const m = add(g, new T.PlaneGeometry(w * U, d * U), new T.MeshBasicMaterial({ color: 0x2b2116, transparent: true, opacity: .13, depthWrite: false }), px * U, .012, z * U); m.rotation.x = -Math.PI / 2; };
       /* 왼쪽부터 냉장고와 키큰장, 싱크대와 위 찬장 */
       const L = -len / 2, fw = 92, tw = 50, s0 = L + fw + tw + 6, cl = len / 2 - s0 - 2, cx = s0 + cl / 2; shade(len - 4, 80, 0, bz + 42);
       box(g, fw, 180, 68, L + fw / 2 + 2, 2, bz + 36, steel); box(g, .8, 180, .6, L + fw / 2 + 2, 2, bz + 70.3, gap); box(g, fw, .8, .6, L + fw / 2 + 2, 72, bz + 70.3, gap); [-1, 1].forEach(a => box(g, 1.6, 42, 2.4, L + fw / 2 + 2 + a * 5, 88, bz + 71, gap)); box(g, fw + 2, 34, 60, L + fw / 2 + 2, 186, bz + 30, white);
@@ -328,7 +328,7 @@
   /* ───── 배치 읽어 맞추기 ───── */
   function sync() {
     if (!opened) return; const s = S();
-    const sig = [s.W.w, s.W.d, s.ceil, s.rt, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); } paintSky(s);
+    const sig = [s.W.w, s.W.d, s.ceil, s.rt, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); } paintSky();
     const seen = new Set();
     s.items.forEach(o => {
       const k = [o.n, o.w, o.d, o.h, o.kind || '', o.k && !faceOf(o) ? quadOf(o) ? 'q' : toneOf(o) : ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
@@ -356,7 +356,7 @@
   }
 
   /* ───── 그리기: 바뀐 때만 ───── */
-  setInterval(() => { if (opened && !document.hidden) paintSky(S()); }, 60000);
+  setInterval(() => { if (opened && !document.hidden) paintSky(); }, 60000);
   function ask() { if (opened && !queued) queued = requestAnimationFrame(frame); }
   const v3 = new T.Vector3();
   function put(tag, x, y, z, show) {
@@ -545,7 +545,7 @@
     host.innerHTML = '<div class="r3v"><canvas aria-label="3D 방 그림. 끌면 돌아가고, 두 손가락이나 바퀴로 확대합니다"></canvas><div class="r3tags"></div><div class="r3e" hidden></div><button type="button" class="r3k" hidden aria-label="끌어서 기물 돌리기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.2v4.6h-4.6"/></svg></button></div>' +
       '<div class="r3b"><div class="r3h" hidden><span></span><button data-a="shapes"></button></div><div class="r3s" hidden><div><b></b><span></span></div><button data-a="l" aria-label="왼쪽으로 15도 돌리기">↺ 15°</button><button data-a="r" aria-label="오른쪽으로 15도 돌리기">↻ 15°</button><button data-a="down">내리기</button><button data-a="del">빼기</button></div>' +
       '<button data-v="all">방 전체</button><button data-v="m">선비의 눈</button><button data-v="w">여인의 눈</button><button data-v="near">기물 앞</button><button data-v="top">위에서</button><button data-a="names" aria-pressed="true">이름표</button><button data-a="full">크게 보기</button></div>';
-    cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag); [['win', '베란다 창'], ['kit', '부엌 쪽']].forEach(([k, n]) => { const t = sideTags[k] = document.createElement('span'); t.className = 'r3t sd'; t.textContent = n; t.hidden = true; tags.appendChild(t); });
+    cv = host.querySelector('canvas'); tags = host.querySelector('.r3tags'); bar = host.querySelector('.r3b'); manTag = document.createElement('span'); tags.appendChild(manTag); [['kit', '부엌 쪽']].forEach(([k, n]) => { const t = sideTags[k] = document.createElement('span'); t.className = 'r3t sd'; t.textContent = n; t.hidden = true; tags.appendChild(t); });
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
     scene = new T.Scene(); scene.background = new T.Color(0xefe9db); cam = new T.PerspectiveCamera(38, 1, .05, 80);
     scene.add(new T.HemisphereLight(0xffffff, 0xd2ccc0, 2.1)); sun = new T.DirectionalLight(0xfffaf0, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4; scene.add(sun, sun.target);
