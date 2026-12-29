@@ -104,6 +104,7 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   /* e뮤지엄 서가 5곳 사진은 thumbs/emu/<pid>.jpg · photos/emuseum/<pid>.jpg */
   const EMU5 = { nfm: 1, gjfolk: 1, dgu: 1, yecheon: 1, sokcho: 1, miribeol: 1, andong: 1, jeonjudae: 1, busancity: 1, wonjuemu: 1, sangju: 1, gimhae: 1, namgaram: 1, bupyeong: 1, gyeongun: 1, tongyeong: 1, ulsan: 1, snu: 1, cheonan: 1, dolmun: 1, gwangju: 1, gbforest: 1, sooltema: 1, jnagri: 1, busanpo: 1, jejufolk: 1, nmdaegu: 1, songpa: 1, hwaseong: 1, cwfolk: 1, chuncheon: 1, samcheok: 1, sosu: 1, nmjeonju: 1, hanbat: 1, ojukheon: 1, nmjeju: 1, dgcity: 1, daegwallyeong: 1, eunpyeong: 1, haenyeo: 1, unjoru: 1, jeonjuhist: 1, dgmodern: 1, hanlim: 1, cheongsong: 1, yeungnam: 1, sookmyung: 1, dgedu: 1, yeongcheon: 1, changnyeong: 1, ghfolk: 1, masan: 1, miryang: 1, nmjinju: 1, onyang: 1 };
   const tu = (r) => EMU5[r.b] ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg';
+  window.__EMU5 = EMU5; window.__tu = tu;   /* 아래 사진 창에서도 씀 */
   const regOf = (r) => { const m = ((r.name || '') + ' ' + (r.hanja || '')).match(new RegExp(REG.join('|'))); return m ? (MAP[m[0]] || m[0]) : ''; };
   /* 치수 글자 → 가로·높이. 이름표(가로·높이)가 있으면 그대로, 없으면 ×로 이은 세 수 중 앞 둘의 큰 쪽이 가로, 마지막이 높이 */
   function dims(s, b) {
@@ -325,10 +326,11 @@ Promise.resolve(window.MOKGAGU_READY).then(function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dRow = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '');
   let L = [], cur = -1;
+  const tu = (r) => window.__tu(r);
   function open(i) {
     const p = L[i]; if (!p) return; cur = i; const r = p.r, img = $('d-img'), jw = r.b === 'joseongwe'; dlg.dataset.cid = r.b + '/' + r.pid;
     img.onerror = () => { if (!img.src.includes('/thumbs/')) img.src = `${tu(r)}`; };
-    img.src = 'https://jungmono.github.io/mokgagu-photos/photos/' + (EMU5[r.b] ? 'emuseum' : r.b) + '/' + encodeURIComponent(r.pid) + '.jpg'; img.alt = r.name || '';
+    img.src = 'https://jungmono.github.io/mokgagu-photos/photos/' + ((window.__EMU5 || {})[r.b] ? 'emuseum' : r.b) + '/' + encodeURIComponent(r.pid) + '.jpg'; img.alt = r.name || '';
     $('d-info').innerHTML = `<div class="cat">${esc(jw ? '정대영, 『조선의 궤』' : (r.cat || ''))}</div><h3>${esc(r.name || '')}${r.hanja ? `<small>${esc(r.hanja)}</small>` : ''}</h3><dl>${dRow('지역', p.g)}${dRow('종류', r.kind)}${dRow('연대', r.era)}${dRow('치수', r.size)}${dRow('가로:세로', p.w && p.h ? (p.w / p.h).toFixed(2) + ' : 1' : '')}${dRow('재질', r.wood)}${dRow('소장', r.owner)}${dRow('도록', r.page ? String(r.page).replace(/쪽$/, '') + '쪽' : '')}${dRow('비고', r.note || r.cap)}</dl>` +
       (jw ? '' : `<a href="index.html#see=${r.b}/${encodeURIComponent(r.pid)}">도록에서 보기 →</a>`);
     $('d-pos').textContent = `${i + 1} / ${L.length}`; $('d-prev').disabled = i === 0; $('d-next').disabled = i === L.length - 1;
