@@ -236,16 +236,12 @@
   }
   let wallCv = null;
   const paper = (w, h) => new T.MeshStandardMaterial({ map: tex(wallCv, [w / 180, h / 180]), roughness: 1 }), DARK = 0x3a352f;
-  /* 창밖 풍경: 옅은 먹으로 겹친 먼 산과 나무, 베란다 난간 */
-  function view4(w, h) {
-    const c = canvas(1400, 1400 * h / w), x = c.getContext('2d'), r = rnd(47), W = c.width, H = c.height, sky = x.createLinearGradient(0, 0, 0, H * .7); sky.addColorStop(0, '#d3dde3'); sky.addColorStop(1, '#f6f3ea'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
-    [[.44, .1, '#c3ccce'], [.53, .085, '#a3b0b0'], [.63, .06, '#7f8f8b']].forEach(([y, a, col], i) => {
-      const p = r() * 9, f = t => H * (y - a * (Math.sin(t * 5 + p) * .55 + Math.sin(t * 11 + p * 2) * .28 + Math.sin(t * 27 + p) * .09)), g = x.createLinearGradient(0, H * (y - a), 0, H * (y + .2)); g.addColorStop(0, col); g.addColorStop(1, '#eeeade');
-      x.fillStyle = g; x.beginPath(); x.moveTo(0, H); for (let k = 0; k <= 200; k++) x.lineTo(W * k / 200, f(k / 200 * (1 + i * .3))); x.lineTo(W, H); x.fill();
-    });
-    for (let i = 0; i < 900; i++) { const q = r(), u = r() * W, v = H * (.74 + q * .28 + Math.sin(u / W * 13) * .018), z = 9 + r() * 24; x.fillStyle = 'rgba(' + (r() < .5 ? '74,88,76' : '104,118,100') + ',' + (.16 + r() * .2) + ')'; x.beginPath(); x.ellipse(u, v, z, z * .7, 0, 0, 7); x.fill(); }
-    x.fillStyle = '#6c6a64'; x.fillRect(0, H * .56, W, H * .012); for (let u = 0; u < W; u += W / 46) x.fillRect(u, H * .56, W * .0022, H * .44);
-    return tex(c);
+  /* 창밖 풍경(outside.js): 때와 계절이 바뀌면 같은 그림판에 다시 그리고, 방에 드는 빛도 조금 따라간다 */
+  let pane = null, fins = [];
+  function paintSky(s) {
+    const O = window.MOKGAGU_OUTSIDE; if (!pane || !O) { sun.color.set(0xfffaf0); sun.intensity = 1.9; return; } const st = O.at(s.out.t, s.out.s); if (pane.key === st.key) return; pane.key = st.key;
+    O.draw(pane.c, st); pane.t.needsUpdate = true; if (sideTags.win) sideTags.win.textContent = '베란다 창 · ' + st.label;
+    const low = Math.max(0, 1 - Math.abs(st.alt - 1) / 11), night = Math.max(0, Math.min(1, (-1 - st.alt) / 8)); sun.color.set(0xfffaf0).lerp(new T.Color(0xffc48a), Math.max(low * .55, night * .3)); sun.intensity = 1.9 - night * .45; ask();
   }
   /* 주름 잡아 옆으로 모아 둔 커튼 */
   function curtain(g, w, h, x, y, z, mat) {
@@ -261,24 +257,36 @@
     win(g, low, len, C) {
       const jamb = 14, top = 20, w = len - jamb * 2, h = C - top, fr = flat(0x8d8578), cloth = new T.MeshStandardMaterial({ color: 0xece5d6, roughness: 1, side: T.DoubleSide }), cw = Math.min(60, len * .14);
       [-1, 1].forEach(a => { const p = plate(g, jamb, C, 0, 0, paper(jamb, C)); p.position.x = a * (len - jamb) / 2 * U; }); plate(g, w, top, h, 0, paper(w, top)); box(g, len, 2.5, 1.2, 0, C - 2.5, .6, flat(DARK));
-      const v = plate(g, w, h, 0, -2, new T.MeshBasicMaterial({ map: view4(w, h) })); v.receiveShadow = false;
+      const pc = canvas(1400, 1400 * h / w), pt = tex(pc), v = plate(g, w, h, 0, -2, new T.MeshBasicMaterial({ map: pt })); v.receiveShadow = false; pane = { c: pc, t: pt, key: '' };
       const n = w > 300 ? 4 : 3; for (let i = 0; i <= n; i++) box(g, i % n ? 5 : 4, h, 4, (i / n - .5) * (w - 4), 0, 0, fr); box(g, w, 6, 4, 0, 0, 0, fr); box(g, w, 4, 4, 0, h - 4, 0, fr);
       box(g, w, 7, 7, 0, h, 3.5, flat(0xd9d2c3)); [-1, 1].forEach(a => curtain(g, cw, h - 2, a * (w - cw) / 2, 2, 5, cloth));
       box(low, len, 5, 4, 0, 0, -2, fr); box(low, len, 1.2, 1.2, 0, 11, -2, fr); for (let i = 0; i <= n; i++) box(low, 4, 12, 4, (i / n - .5) * (len - 4), 0, -2, fr);
     },
-    kit(g, low, len, C) {
-      const jamb = 18, top = 22, dp = 125, w = len - 8, cab = flat(0xe2dccf), top2 = flat(0x9a9488), wood2 = flat(0xcfc6b5), gap = flat(0x8d8578), fz = Math.min(80, w * .2);
-      [-1, 1].forEach(a => box(g, jamb, C, 6, a * (len - jamb) / 2, 0, -3, flat(0xe9e3d6))); box(g, len, top, 6, 0, C - top, -3, flat(0xe9e3d6)); box(g, len, 2.5, 6.6, 0, C - 2.5, -2.9, flat(DARK));
-      box(g, len, 5, dp, 0, -5.2, -dp / 2 - 2, wood2); const bk = plate(g, len, C, 0, -dp, paper(len, C)); bk.material.color.set(0xe6e2d9);
-      /* 안쪽 벽에 붙은 싱크대와 위 찬장, 한쪽 끝의 냉장고 */
-      const cx = fz / 2, cl = w - fz; box(g, cl, 84, 60, cx, 0, -dp + 30, cab); box(g, cl, 4, 62, cx, 84, -dp + 31, top2); box(g, cl, 68, 34, cx, 146, -dp + 17, cab); box(g, fz - 6, 182, 66, -w / 2 + fz / 2, 0, -dp + 33, flat(0xc9c6be)); box(g, .8, 182, .6, -w / 2 + fz / 2, 0, -dp + 66.3, gap);
-      const m = Math.max(3, Math.round(cl / 60)); for (let i = 1; i < m; i++) { const x = cx + (i / m - .5) * cl; box(g, .8, 78, .6, x, 4, -dp + 60.3, gap); box(g, .8, 64, .6, x, 148, -dp + 34.3, gap); }
+    kit(g, low, len, C) {   /* 거실과 한 칸으로 이어진 부엌: 식탁을 지나 3.6m 안쪽 벽에 싱크대가 있다 */
+      const dp = 360, bz = -dp, white = flat(0xece7dc), oak = flat(0xb9a182), stone = flat(0xd8d4cb, .5), steel = flat(0xb4b6b5, .35), gap = flat(0x857c6e), seat = flat(0x8a6f52);
+      const pc = canvas(512, 512), x = pc.getContext('2d'), r = rnd(61); for (let i = 0; i < 8; i++) for (let k = -1; k < 3; k++) { const u = k * 256 + (i * 97) % 256; x.fillStyle = ['#cdbb9e', '#c5b193', '#d3c2a7', '#c9b698'][r() * 4 | 0]; x.fillRect(u, i * 64, 256, 64); x.fillStyle = 'rgba(80,60,38,.28)'; x.fillRect(u, i * 64, 256, 1.5); x.fillRect(u, i * 64, 1.5, 64); }
+      const planks = (q, w, d, z) => { const m = add(q, new T.PlaneGeometry(w * U, d * U), new T.MeshStandardMaterial({ map: tex(pc, [w / 180, d / 180]), roughness: .7 }), 0, .0006, z * U); m.rotation.x = -Math.PI / 2; box(q, w, 4.6, d, 0, -5.2, z, flat(0x8f8573)); };
+      planks(g, len, dp, -dp / 2); plate(g, len, C, 0, bz, paper(len, C)); box(g, len, 2.5, 1.2, 0, C - 2.5, bz + .6, flat(DARK));
+      /* 옆벽은 거실 옆벽과 한 줄이라, 거실 벽이 걷히면 함께 걷힌다 */
+      [-1, 1].forEach(a => { const f = new T.Group(), e = new T.Group(); [f, e].forEach(q => { q.position.set(a * len / 2 * U, 0, -dp / 2 * U); q.rotation.y = -a * Math.PI / 2; g.add(q); }); SIDE.wall(f, e, dp, C); fins.push({ g, f, e, a, x: len / 2 * U }); });
+      const shade = (w, d, px, z) => { const m = add(g, new T.PlaneGeometry(w * U, d * U), new T.MeshBasicMaterial({ color: 0x2b2116, transparent: true, opacity: .13, depthWrite: false }), px * U, .003, z * U); m.rotation.x = -Math.PI / 2; };
+      /* 왼쪽부터 냉장고와 키큰장, 싱크대와 위 찬장 */
+      const L = -len / 2, fw = 92, tw = 50, s0 = L + fw + tw + 6, cl = len / 2 - s0 - 2, cx = s0 + cl / 2; shade(len - 4, 80, 0, bz + 42);
+      box(g, fw, 180, 68, L + fw / 2 + 2, 2, bz + 36, steel); box(g, .8, 180, .6, L + fw / 2 + 2, 2, bz + 70.3, gap); box(g, fw, .8, .6, L + fw / 2 + 2, 72, bz + 70.3, gap); [-1, 1].forEach(a => box(g, 1.6, 42, 2.4, L + fw / 2 + 2 + a * 5, 88, bz + 71, gap)); box(g, fw + 2, 34, 60, L + fw / 2 + 2, 186, bz + 30, white);
+      box(g, tw, 220, 62, L + fw + tw / 2 + 5, 0, bz + 31, white); box(g, tw, .8, .6, L + fw + tw / 2 + 5, 110, bz + 62.3, gap);
+      box(g, cl, 8, 54, cx, 0, bz + 27, gap); box(g, cl, 76, 60, cx, 8, bz + 30, oak); box(g, cl + 1, 4, 63, cx, 84, bz + 31.5, stone); plate(g, cl, 58, 88, bz + .4, flat(0xe3e4df, .45)).position.x = cx * U; box(g, cl, 74, 35, cx, 146, bz + 17.5, white);
+      const m = Math.max(3, Math.round(cl / 50)); for (let i = 0; i <= m; i++) { const u = s0 + cl * i / m; if (i && i < m) { box(g, .8, 74, .6, u, 9, bz + 60.3, gap); box(g, .8, 72, .6, u, 147, bz + 35.3, gap); } } box(g, cl, .8, .6, cx, 62, bz + 60.3, gap); for (let y = 100; y < 146; y += 15) box(g, cl, .4, .3, cx, y, bz + .6, flat(0xc9c9c2));
+      const sk = s0 + cl * .3, ct = s0 + cl * .74; box(g, Math.min(66, cl * .34), .6, 40, sk, 88, bz + 32, flat(0x8d9190, .3)); box(g, 2.4, 26, 2.4, sk, 88, bz + 9, steel); box(g, 2.2, 2.2, 20, sk, 113, bz + 18, steel); box(g, Math.min(58, cl * .3), .8, 48, ct, 88, bz + 32, flat(0x22211f, .3)); box(g, Math.min(60, cl * .32), 9, 46, ct, 137, bz + 23, steel);
+      /* 식탁과 의자, 매단 등 */
+      const tz = -165, tl = Math.min(150, len * .42); shade(tl + 50, 130, 0, tz); box(g, tl, 3.5, 80, 0, 70.5, tz, oak); [-1, 1].forEach(a => [-1, 1].forEach(b => box(g, 5, 70.5, 5, a * (tl / 2 - 6), 0, tz + b * 34, oak)));
+      [-1, 1].forEach(a => [-1, 1].forEach(b => { const u = a * tl * .24, z = tz + b * 52; box(g, 42, 4, 42, u, 42, z, seat); box(g, 42, 34, 3, u, 50, z + b * 20, seat); [-1, 1].forEach(i => [-1, 1].forEach(j => box(g, 3, 42, 3, u + i * 19, 0, z + j * 19, seat))); }));
+      [-1, 1].forEach(a => { box(g, .6, C - 168, .6, a * tl * .22, 168, tz, gap); add(g, new T.CylinderGeometry(6 * U, 15 * U, 14 * U, 24), new T.MeshStandardMaterial({ color: 0xf6ecd4, emissive: 0xffdf9e, emissiveIntensity: .45 }), a * tl * .22 * U, 1.62, tz * U); });
       /* 걷었을 때는 턱 없이 이어진 바닥만 남아 벽이 아닌 줄 알게 한다 */
-      box(low, len, 5, 50, 0, -5.2, -27, wood2); [-1, 1].forEach(a => box(low, jamb, 10, 6, a * (len - jamb) / 2, 0, -3, flat(0xe4decf)));
+      planks(low, len, 60, -30);
     }
   };
   function buildRoom(s) {
-    if (room) drop(room); room = new T.Group(); walls = []; scene.add(room);
+    if (room) drop(room); room = new T.Group(); walls = []; fins = []; pane = null; scene.add(room);
     const W = s.W.w, D = s.W.d, C = s.ceil, base = box(room, W + 8, 5, D + 8, W / 2, -5.2, D / 2, flat(0x2a2723)); base.castShadow = false;
     const fl = new T.Mesh(new T.PlaneGeometry(W * U, D * U), new T.MeshStandardMaterial({ roughness: .62, color: 0xffffff })); fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2 * U, 0, D / 2 * U); fl.receiveShadow = true; room.add(fl);
     if (s.photo) new T.TextureLoader().load(s.photo, t => { t.colorSpace = T.SRGBColorSpace; fl.material.map = t; fl.material.needsUpdate = true; ask(); }); else fl.material.map = hanjiFloor(W, D);
@@ -320,7 +328,7 @@
   /* ───── 배치 읽어 맞추기 ───── */
   function sync() {
     if (!opened) return; const s = S();
-    const sig = [s.W.w, s.W.d, s.ceil, s.rt, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); }
+    const sig = [s.W.w, s.W.d, s.ceil, s.rt, s.photo || ''].join(), fresh = sig !== roomSig; if (fresh) { roomSig = sig; buildRoom(s); } paintSky(s);
     const seen = new Set();
     s.items.forEach(o => {
       const k = [o.n, o.w, o.d, o.h, o.kind || '', o.k && !faceOf(o) ? quadOf(o) ? 'q' : toneOf(o) : ''].join('|'); let e = objs.get(o.id); seen.add(o.id);
@@ -348,6 +356,7 @@
   }
 
   /* ───── 그리기: 바뀐 때만 ───── */
+  setInterval(() => { if (opened && !document.hidden) paintSky(S()); }, 60000);
   function ask() { if (opened && !queued) queued = requestAnimationFrame(frame); }
   const v3 = new T.Vector3();
   function put(tag, x, y, z, show) {
@@ -367,6 +376,7 @@
     if (ctl.update()) more = true;
     /* 보는 쪽을 가리는 면은 걷고 낮은 테두리만 남긴다. 어느 면이 무엇인지는 그대로다 */
     walls.forEach(g => { const u = g.userData; g.visible = (cam.position.x - u.x) * u.nx + (cam.position.z - u.z) * u.nz > 0; u.low.visible = !g.visible; });
+    fins.forEach(q => { const on = q.g.worldToLocal(v3.copy(cam.position)).x * q.a < q.x; q.f.visible = on; q.e.visible = !on; });
     if (person) { person.visible = !walkIn; person.getObjectByName('fig').visible = ctl.getPolarAngle() > .4; }   /* 사람의 눈으로 볼 때는 내가 그 자리라 사람을 뺀다 */
     if (person) person.rotation.y = Math.atan2(cam.position.x - person.position.x, cam.position.z - person.position.z);
     ren.render(scene, cam);
@@ -560,6 +570,7 @@
   }
   window.MOKGAGU_3D = {
     open(el) { if (!host) setup(el); opened = true; sync(); },
+    /* 켜 둔 동안 창밖이 시각을 따라간다 */
     close() { opened = false; if (host) full(false); },
     sync
   };
