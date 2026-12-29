@@ -112,7 +112,7 @@
 (function () {
   var d = document;
   if (d.querySelector('script[src^="compare.js"]')) return;
-  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=20261227'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
+  function go() { var s = d.createElement('script'); s.src = 'compare.js?v=20261221'; s.defer = true; d.head.appendChild(s); var b = d.createElement('script'); b.src = 'basket.js?v=202612291520'; b.defer = true; d.head.appendChild(b); var m = d.createElement('script'); m.src = 'more.js?v=4'; m.defer = true; d.head.appendChild(m); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
 
@@ -258,4 +258,27 @@
     if (e.target && e.target.closest && e.target.closest('#zv')) return;
     setZ(1, e.clientX, e.clientY);
   });
+})();
+
+/* 국외소재 한국 목가구: 안내 그림(thumbs/okchf/N.jpg)이 뜨면 재단 아카이브의 원본 사진으로 바꿔 보인다. 끄고 켜기는 okchf-img.js 맨 위 한 줄.
+   사진을 못 받으면 안내 그림으로 돌아간다 — 그 그림의 주소는 data-okchf 에 남긴다. */
+(function () {
+  if (window.MOKGAGU_OKCHF) return; window.MOKGAGU_OKCHF = 1;
+  var RE = /(?:^|\/)thumbs\/okchf\/(\d+)\.jpg/, bad = {}, wait = null;
+  function ready(f) {
+    if (window.OKCHF_IMG && window.OKCHF_IDS) return f();
+    if (wait) return wait.push(f); wait = [f];
+    var s = document.createElement('script'); s.src = 'okchf-img.js?v=202612291520';
+    s.onload = function () { var w = wait; wait = null; w.forEach(function (g) { g(); }); }; document.head.appendChild(s);
+  }
+  function swap(im) {
+    var src = im.getAttribute('src') || '', m = src.match(RE); if (!m || bad[m[1]]) return;
+    ready(function () {
+      if (im.getAttribute('src') !== src) return;
+      var big = !!im.closest('dialog') && im.clientWidth > 200, u = window.OKCHF_IMG.url(window.OKCHF_IDS[m[1] - 1], 0, big); if (!u) return;
+      var t = new Image(); t.onload = function () { if (im.getAttribute('src') === src) { im.dataset.okchf = src; im.src = u; } }; t.onerror = function () { bad[m[1]] = 1; }; t.src = u;
+    });
+  }
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') swap(e.target); }, true);
+  document.querySelectorAll('img').forEach(function (im) { if (im.complete && im.naturalWidth) swap(im); });
 })();

@@ -257,7 +257,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="조선의 목가구">
-<script src="common.js?v=22" defer></script>
+<script src="common.js?v=202612291520" defer></script>
 <style id="intro-css">@font-face{font-family:"YujiSub";src:url(yujiboku-sub.woff2) format("woff2");font-display:swap}
 .intro{margin:16px auto 6px;max-width:860px;padding:12px 10px 8px;color:#000;border-top:3px solid #000;border-bottom:3px solid #000}
 .intro .ig{display:flex;justify-content:center;flex-wrap:wrap;gap:6px clamp(12px,2.4vw,30px);text-align:center}
@@ -318,7 +318,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 </div>
 
 <script src="menu-data.js?v=202612291450"></script>
-<script src="books.js?v=202612291450"></script>
+<script src="books.js?v=202612291520"></script>
 <script src="find.js?v=202612271000"></script>
 <script src="quick-n.js?v=202612290542"></script>
 <script>
@@ -697,7 +697,7 @@ function openItem(i) {
   $('d-info').innerHTML = `<div class="cat">${esc(TITLE[r.b])}</div>
     <h3>${esc(r.name)}${r.hanja ? `<small>${esc(r.hanja)}</small>` : ''}</h3>
     <dl>${row('종류', r.kind)}${row('연대', r.era)}${row(/^\s*[\d.]+×[\d.]+×[\d.]+/.test(r.size || '') ? '치수(가로×세로×높이)' : '치수', r.size)}${row('재질', r.wood)}${row('소장', r.owner)}${row('도록', r.page ? r.page + '쪽' : '')}</dl>
-    ${askNotes(cidOf(r))}${r.b === 'okchf' ? `<a href="https://www.overseaschf.or.kr/archive/search/category.do?mode=view&srSearchTy=relic&id=${esc(r.pid)}&iDivCd=1" target="_blank" rel="noopener">원문에서 사진 보기</a> ` : ''}<a href="${r.b}.html"${document.documentElement.classList.contains('emb') ? ' target="_blank" rel="noopener"' : ''}>도록으로 돌아가기 →</a>${seqFrom === 'comments' ? ' <a href="comments.html" style="background:#fff;color:var(--fg);border:1px solid var(--line)">이야기 모아보기로 →</a>' : ''}${seqBack ? ` <a href="${esc(seqBack)}" style="background:#fff;color:var(--fg);border:1px solid var(--line)">${seqFrom === 'ask' ? '여쭤볼 것으로' : '통계로'} →</a>` : ''}`;
+    ${askNotes(cidOf(r))}${r.b === 'okchf' ? `<a href="https://www.overseaschf.or.kr/archive/search/category.do?mode=view&srSearchTy=relic&id=${esc(r.pid)}&iDivCd=1" target="_blank" rel="noopener">원문 보기(국외소재문화유산재단)</a> ` : ''}<a href="${r.b}.html"${document.documentElement.classList.contains('emb') ? ' target="_blank" rel="noopener"' : ''}>도록으로 돌아가기 →</a>${seqFrom === 'comments' ? ' <a href="comments.html" style="background:#fff;color:var(--fg);border:1px solid var(--line)">이야기 모아보기로 →</a>' : ''}${seqBack ? ` <a href="${esc(seqBack)}" style="background:#fff;color:var(--fg);border:1px solid var(--line)">${seqFrom === 'ask' ? '여쭤볼 것으로' : '통계로'} →</a>` : ''}`;
   $('d-pos').textContent = (seqFrom === 'comments' ? '이야기 모아보기 ' : seqLabel ? seqLabel + ' ' : '') + `${i + 1} / ${shown.length}`;
   $('d-prev').disabled = i === 0; $('d-next').disabled = i === shown.length - 1;
   if (!$('dlg').open) $('dlg').showModal();

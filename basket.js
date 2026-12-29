@@ -160,10 +160,10 @@
     if (go) { go.hidden = !B.length; var t = '놓아 보기 ' + B.length + '점'; if (go.textContent !== t) go.textContent = t; } }
   function thumb(k, dlg) {
     var i, a = d.querySelectorAll('[data-cid],.lc-it[data-key]');
-    for (i = 0; i < a.length; i++) if (a[i].tagName !== 'DIALOG' && norm(a[i].dataset.cid || a[i].dataset.key) === norm(k)) { var m = a[i].querySelector('img'); if (m && m.getAttribute('src')) return m.getAttribute('src'); }
+    for (i = 0; i < a.length; i++) if (a[i].tagName !== 'DIALOG' && norm(a[i].dataset.cid || a[i].dataset.key) === norm(k)) { var m = a[i].querySelector('img'); if (m && m.getAttribute('src')) return /overseaschf/.test(m.src) ? m.dataset.okchf || '' : m.getAttribute('src'); }
     var im = dlg && dlg.querySelector('#v-main img,img'); if (!im) return '';
     if (/^(data|blob):/.test(im.src)) { try { var r = Math.min(1, 200 / Math.max(im.naturalWidth, im.naturalHeight)), c = d.createElement('canvas'); c.width = im.naturalWidth * r; c.height = im.naturalHeight * r; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); } catch (e) { return ''; } }
-    return im.getAttribute('src') || '';
+    return /overseaschf/.test(im.src) ? im.dataset.okchf || '' : im.getAttribute('src') || '';
   }
 
   /* ───── 방 열기 ───── */
