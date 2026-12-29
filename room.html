@@ -58,7 +58,7 @@ h1{margin:6px 0 4px;font-weight:900;font-size:clamp(24px,6vw,34px);letter-spacin
 <div class="sheet" id="g5plan" style="touch-action:none"></div>
 <div id="g5three" hidden></div>
 <div class="eopt" id="g5pp" hidden><label>사람 키 <input id="g5man" type="number" inputmode="decimal" min="100" max="200" value="170"> cm</label><label>사람 <select id="g5who"><option value="m0">선비</option><option value="w0">여인</option><option value="m1">앉은 선비</option><option value="w1">앉은 여인</option></select></label></div>
-<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람, 또는 이름표를 한 번 누른 뒤 기물을 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 서안·함처럼 높이 60cm 이하의 작은 기물은 다른 기물 위로 끌면 올라갑니다. 평면도에도 그대로 남습니다. 「선비의 눈」은 서서, 「여인의 눈」은 바닥에 앉아서 보는 높이입니다. 기준 키는 선비 170cm, 여인 160cm이고 사람 키를 바꾸면 그 사람의 눈높이도 따라 바뀝니다. 사람을 끌어 옮겨 두면 그 자리에서 봅니다.</div>
+<div class="note" id="g5n3" hidden>끌면 돌아가고, 두 손가락(컴퓨터는 마우스 바퀴)으로 확대합니다. 기물이나 사람, 또는 이름표를 한 번 누른 뒤 기물을 끌면 자리가 옮겨지고, 기물 앞에 뜨는 ↻ 손잡이를 끌면 돌아갑니다. 서안·함처럼 높이 60cm 이하의 작은 기물은 다른 기물 위로 끌면 올라갑니다. 평면도에도 그대로 남습니다. 거실은 평면도 위쪽이 베란다 창, 아래쪽이 부엌 쪽, 양옆이 벽입니다. 앞을 가리는 면은 낮은 테두리만 남습니다. 「선비의 눈」은 서서, 「여인의 눈」은 바닥에 앉아서 보는 높이입니다. 기준 키는 선비 170cm, 여인 160cm이고 사람 키를 바꾸면 그 사람의 눈높이도 따라 바뀝니다. 사람을 끌어 옮겨 두면 그 자리에서 봅니다.</div>
 <div class="selbar" id="g5sel"></div>
 <div class="ctl" style="margin-top:14px"><button class="rbtn big" id="g5save">🖼 그림으로 남기기</button><button class="rbtn w big" id="g5qr">🔗 이 배치 QR·링크</button><button class="rbtn w big" id="g5reset">처음부터</button></div>
 <div class="note" id="g5keep">놓은 배치는 이 기기에 저절로 남아 다음에 열어도 그대로입니다. 평면도 사진 위의 배치는 남지 않습니다.</div>
@@ -171,7 +171,8 @@ function draw(){
   if(bg) b+=`<image href="${bg.url}" x="0" y="0" width="${W.w}" height="${W.d}" opacity=".85"/>`;
   else { for(let v=0;v<=W.w;v+=50) b+=`<line x1="${v}" y1="0" x2="${v}" y2="${W.d}" stroke="${v%100?'#f0ede7':'#e4e0d7'}" stroke-width="${K}"/>`;
     for(let v=0;v<=W.d;v+=50) b+=`<line x1="0" y1="${v}" x2="${W.w}" y2="${v}" stroke="${v%100?'#f0ede7':'#e4e0d7'}" stroke-width="${K}"/>`;
-    b+=`<rect x="0" y="0" width="${W.w}" height="${W.d}" fill="none" stroke="#111" stroke-width="${4*K}"/>`; }
+    b+=`<rect x="0" y="0" width="${W.w}" height="${W.d}" fill="none" stroke="#111" stroke-width="${4*K}"/>`;
+    if(rt==='living')b+=`<path d="M14 0H${W.w-14}M18 ${W.d}H${W.w-18}" stroke="#faf7f0" stroke-width="${5*K}"/><path d="M14 ${-2*K}H${W.w-14}M14 ${2*K}H${W.w-14}" stroke="#111" stroke-width="${K}"/><path d="M18 ${W.d}H${W.w-18}" stroke="#999" stroke-width="${1.5*K}" stroke-dasharray="${6*K} ${5*K}"/><g font-size="${13*K}" fill="#666"><text x="0" y="${-14*K}">베란다 창</text><text x="0" y="${W.d+24*K}">부엌 쪽</text></g>`; }
   $('g5bg').innerHTML=b;
   let g='';const S=items[sel],rank=o=>base(o)+(S&&(o===S||above(o,S))?1e4:0);   /* 위에 얹힌 것을 나중에 그린다 */
   items.map((o,i)=>[o,i]).sort((a,b)=>rank(a[0])-rank(b[0])).forEach(([o,i])=>{g+=grp(o,i,i===sel);});
@@ -263,7 +264,7 @@ $('g5reset').onclick=()=>{if(!confirm('놓은 기물을 모두 삭제하고 처�
 
 /* ───── 3D로 보기: 누를 때만 three.js를 불러오고, 배치는 여기 것을 그대로 쓴다(room3d.js) ───── */
 window.MOKGAGU_ROOM={
-  state(){return {W:world(),photo:bg&&bg.cmpp?bg.url:'',items,sel,ceil:230,man:Math.max(100,Math.min(200,+$('g5man').value||TALL[whoNow])),tall:TALL,who:$('g5who').value[0],sit:$('g5who').value[1]==='1'};},
+  state(){return {W:world(),photo:bg&&bg.cmpp?bg.url:'',items,sel,rt,ceil:230,man:Math.max(100,Math.min(200,+$('g5man').value||TALL[whoNow])),tall:TALL,who:$('g5who').value[0],sit:$('g5who').value[1]==='1'};},
   overlap,clash,can,above,par,topOf,
   base(o,has){const p=par(o);return p&&(!has||has(p))?this.base(p,has)+topOf(p):0;},
   select(id){const i=items.findIndex(o=>o.id===id);sel=i;draw();},
@@ -281,18 +282,18 @@ function to3(on){on3=on;$('g5v2').setAttribute('aria-pressed',!on);$('g5v3').set
   $('g5plan').hidden=$('g5sel').hidden=on;$('g5three').hidden=$('g5n3').hidden=$('g5pp').hidden=!on;
   if(!on){if(window.MOKGAGU_3D)window.MOKGAGU_3D.close();draw();return;}
   if(!window.MOKGAGU_3D)$('g5three').innerHTML='<p class="note" style="height:min(68vh,560px);margin:0;padding:40px 12px;text-align:center">3D 화면을 불러오는 중…</p>';
-  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261228'));
+  ready3=ready3||load('faces/faces.js?v=20261222b').then(()=>load('three-room.min.js?v=187b')).then(()=>load('room3d.js?v=20261230'));
   ready3.then(()=>{if(on3)window.MOKGAGU_3D.open($('g5three'));}).catch(()=>{ready3=null;to3(false);$('g5msg').hidden=false;$('g5msg').textContent='이 기기에서는 3D 화면을 열지 못했습니다. 평면도는 그대로 쓸 수 있습니다.';});}
 $('g5v3').onclick=()=>to3(true);$('g5v2').onclick=()=>to3(false);
 
 /* ───── 도록·좋아요에서 담아 온 기물(basket.js) ───── */
 const BK=()=>window.MOKGAGU_BASKET, inRoom=k=>items.findIndex(o=>o.k===k);
 function drop(k){const i=inRoom(k);if(i<0)return;const c=items[sel];items.splice(i,1);sel=items.indexOf(c);}
-/* 큰 기물(높이 60cm 넘음)은 벽에 등을 대고 앞을 50cm 비운다: 위쪽 벽 왼쪽부터, 모자라면 오른쪽·왼쪽·아래쪽 벽. 작은 기물은 가운데 가까운 빈자리. 자리가 없으면 놓지 않는다 */
+/* 큰 기물(높이 60cm 넘음)은 벽에 등을 대고 앞을 50cm 비운다: 위쪽 벽 왼쪽부터, 모자라면 오른쪽·왼쪽·아래쪽 벽. 거실은 위쪽이 베란다 창, 아래쪽이 부엌 쪽이라 양옆 벽부터 채운다. 작은 기물은 가운데 가까운 빈자리. 자리가 없으면 놓지 않는다 */
 function putBasket(x,wallOnly){const W=world(),o={id:++uid,n:x.n,w:x.w,d:x.d,h:x.h,r:0,k:x.k,est:x.est};let p=null;
   const at=(r,t)=>{const m=o.d/2+1;return r===0?[t,m]:r===90?[W.w-m,t]:r===270?[m,t]:[t,W.d-m];};
   const free=(r,t)=>{const c=at(r,t),v=rot(0,25,r),q={w:o.w+8,d:o.d+50,r,cx:c[0]+v[0],cy:c[1]+v[1]};return !items.some(i=>overlap(q,i));};
-  if(o.h>60&&!bg)for(const r of [0,90,270,180]){const len=r%180?W.d:W.w;for(let t=o.w/2+6;t<=len-o.w/2-6&&!p;t+=5)if(free(r,t)){const c=at(r,t);o.r=r;p={x:c[0],y:c[1]};}if(p)break;}
+  if(o.h>60&&!bg)for(const r of rt==='living'?[270,90,180,0]:[0,90,270,180]){const len=r%180?W.d:W.w;for(let t=o.w/2+6;t<=len-o.w/2-6&&!p;t+=5)if(free(r,t)){const c=at(r,t);o.r=r;p={x:c[0],y:c[1]};}if(p)break;}
   if(!p&&!wallOnly)p=freeSpot(Object.assign({},o,{w:o.w+8,d:o.d+8}),W.w/2,W.d*.55);
   if(!p)return false;o.cx=p.x;o.cy=p.y;clamp(o);items.push(o);sel=-1;return true;}
 function placeWaiting(){if(shared||bg&&!bg.cmpp)return;const L=BK().list().filter(x=>x.wait);if(!L.length)return;L.forEach(x=>{if(inRoom(x.k)<0)x.full=putBasket(x)?0:1;x.wait=0;});draw();keep();BK().save();}
@@ -316,6 +317,7 @@ document.addEventListener('mokgagu-basket-go',()=>{const c=document.querySelecto
     if(!ok){$('g5msg').hidden=false;$('g5msg').innerHTML='<span>받은 링크가 중간에 잘려 배치를 열지 못했습니다. QR이나 링크를 다시 받아 주세요.</span>';}
     if(ok){shared=true;$('g5msg').hidden=false;$('g5msg').innerHTML='<span>받은 배치를 보고 있습니다. 이 기기의 배치는 그대로 남아 있습니다.</span><a href="room.html">내 배치로 가기</a>';}}
   if(!ok){try{ok=unpack(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){ok=false;}}
+  if(ok&&!shared&&rt==='living'&&items.some(o=>o.show&&!o.moved&&o.r%180===0))showAgain();   /* 예전에 창 쪽에 미리 놓아 둔 두 점은 양옆 벽으로 */
   if(!ok){items=[];homeSet();showSet(SHOW.filter(x=>!BK().list().some(b=>b.wait&&b.w===x.w&&b.d===x.d&&b.h===x.h)));}
   const w=+q.get('w'),d=+q.get('d');
   if(!shared&&w>0&&d>0&&w<=800&&d<=800){const n=(q.get('n')||'기물').slice(0,30),h=+q.get('h')||0;
