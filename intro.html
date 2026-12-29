@@ -135,8 +135,8 @@ footer .two{align-items:end}
 </section>
 
 <footer><div class="in two"><div><h2>천천히<br>둘러보세요</h2><p>박물관과 도록, 경매에서 모은 자료 14,284건이 들어 있습니다. 가입 없이 휴대폰에서도 바로 열립니다.</p></div>
-<div><a class="btn" href="https://jungmono.github.io/mokgagu/">조선의 목가구 열기</a><button type="button" class="copy" id="kko">카카오톡으로 보내기</button><button type="button" class="copy" id="copy">이 소개 주소 복사</button></div></div>
-<div class="in"><small>사진: 국립중앙박물관, 국립민속박물관, 국립춘천박물관, e뮤지엄, 공공누리 제1유형. 바탕이나 번호표를 지우고 썼습니다. 지도 출처: 동인방.</small></div></footer>
+<div><a class="btn" href="https://jungmono.github.io/mokgagu/">조선의 목가구 열기</a><button type="button" class="copy" id="kko">카카오톡으로 보내기</button></div></div>
+<div class="in"><small>사진: 국립중앙박물관, 국립민속박물관, 국립춘천박물관, e뮤지엄, 공공누리 제1유형.</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
@@ -200,7 +200,6 @@ const ro=new ResizeObserver(draw);ro.observe(g3);
 // 카카오톡 카드 보내기: 앱 키는 share.js 와 같다(jungmono.github.io 에서만 됨)
 const HERE='https://jungmono.github.io/mokgagu/intro.html';
 const copy=async(b,done)=>{try{await navigator.clipboard.writeText(HERE);b.textContent=done}catch{b.textContent='jungmono.github.io/mokgagu/intro.html'}};
-$('copy').addEventListener('click',()=>copy($('copy'),'주소를 복사했습니다'));
 $('kko').addEventListener('click',()=>{
   const b=$('kko'),bad=()=>copy(b,'주소를 복사했습니다. 카톡에 붙여 넣으세요');
   const send=()=>{try{
