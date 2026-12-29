@@ -40,7 +40,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
 .pic{touch-action:pan-y}.pic.sw{opacity:.4;transition:opacity .15s}
 #cmp-toast2{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;z-index:9;display:flex;gap:12px;align-items:center}#cmp-toast2 button{background:none;border:0;color:#ffd75e;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
 </style>
-<script src="famgate.js?v=2"></script><script src="common.js?v=202612291520" defer></script><script src="cmpsave.js?v=20261227" defer></script>
+<script src="common.js?v=202612291520" defer></script><script src="cmpsave.js?v=20261230" defer></script>
 <link rel="stylesheet" href="roomhead.css?v=1"></head><body>
 <div class="wrap">
   <div class="sa-top"><button type="button" class="sa-close" id="cls" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>닫기</button></div>
@@ -55,14 +55,19 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var PH = 'https://jungmono.github.io/mokgagu-photos/photos/';
+  /* 비교 목록은 기기마다 따로. 가족 기기에서 「벗으로 보는 중」이면 거믄·힌의 목록과 섞이지 않게 다른 칸을 쓰고, 손님·벗에게는 소장품(col/)을 빼고 보인다 (2026-12-30) */
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var BEOT = (function () { try { return (ls('mokgagu_lk_shared') === '1' ? sessionStorage.getItem('mokgagu_lk_who_s') : ls('mokgagu_cm_who')) === '벗'; } catch (e) { return false; } })(), FAMDEV = !!ls('mokgagu_study_pw') || (ls('mokgagu_cm_fam') === '1' && !!ls('mokgagu_cm_code'));
+  var MINE = FAMDEV && !BEOT, KC = FAMDEV && BEOT ? 'mokgagu_cmp_beot' : 'mokgagu_cmp';
+  window.addEventListener('storage', function (e) { if (e.key === 'mokgagu_cm_who') location.reload(); });   /* 다른 창에서 거믄·힌·벗을 바꾸면 */
   /* 공유 링크(#c=도록/번호,도록/번호…)로 들어오면 그 비교를 이 기기의 비교 목록으로 가져온다 */
   (function () {
     var m = location.hash.match(/^#c=(.+)$/); if (!m) return;
     var ks = m[1].split(',').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } }).filter(Boolean).slice(0, 5);
-    if (ks.length) { try { localStorage.setItem('mokgagu_cmp', JSON.stringify(ks.map(function (k) { return { k: k }; }))); } catch (e) {} }
+    if (ks.length) { try { localStorage.setItem(KC, JSON.stringify(ks.map(function (k) { return { k: k }; }))); } catch (e) {} }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   })();
-  function list() { try { var a = JSON.parse(localStorage.getItem('mokgagu_cmp') || '[]'); return Array.isArray(a) ? a.slice(0, 5) : []; } catch (e) { return []; } }
+  function list() { try { var a = JSON.parse(localStorage.getItem(KC) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return MINE || String(x.k).indexOf('col/') !== 0; }).slice(0, 5) : []; } catch (e) { return []; } }
 
   /* 크기 글자에서 가로·깊이·높이(cm)를 읽는다. 못 읽으면 null */
   function dims(sz, o, b) { return dims0(sz, b); }
@@ -140,6 +145,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
     var REFS = { a: { name: '소장 안궤', dm: { w: 72.3, d: 33, h: 44.1 } }, b: { name: '언양 반닫이', dm: { w: 102.5, d: 49.8, h: 58.4 } } };
     var kinds = cols.map(function (c) { return (c.r.kind || '') + ' ' + (c.name || ''); }).join(' ');
     var rk = /서안|경상(?!도)|소반|안궤|사방탁자/.test(kinds) ? 'a' : /반닫이|책장|책궤|궤|장|농/.test(kinds) ? 'b' : '';
+    if (rk === 'b' && !MINE) rk = '';   /* 언양 반닫이는 비공개 소장품 — 손님·벗에게는 기준으로 놓지 않는다 */
     var RED = '#c8102e', CL = ['#1f5f3a', '#2b5d8a', '#b07a12', '#6b3f8c', '#2a8a8a'], figH = '', fi = 0;
     var items = [];
     cols.forEach(function (c) {
@@ -308,7 +314,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
     if (b) { var ii = +b.getAttribute('data-i'), c = window.__cols[ii];
       if (c && c.k) { openSee(c.k); return; }
       openLb(ii); return; }
-    var r = e.target.closest && e.target.closest('[data-rm]'); if (r) { (function(){var k=r.getAttribute('data-rm');try{var a=list().filter(function(x){return x.k!==k;});localStorage.setItem('mokgagu_cmp',JSON.stringify(a));}catch(er){}start();})(); }
+    var r = e.target.closest && e.target.closest('[data-rm]'); if (r) { (function(){var k=r.getAttribute('data-rm');try{var a=list().filter(function(x){return x.k!==k;});localStorage.setItem(KC,JSON.stringify(a));}catch(er){}start();})(); }
   });
 
   /* 소장품(col/…): 저장해 둔 비교를 다시 열면 사진(작은 data 주소)이 잘리고 설명 칸이 비어 온다 —
@@ -340,7 +346,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
       var id = p.t || p.f;
       return idbImg(id).then(function (b) { return b || net(id); }).then(small).then(function (u) { x.u = u || 'mark_angwe.png'; });
     })).then(function () {
-      try { var all = list().map(function (y) { var z = need.filter(function (q) { return q.k === y.k; })[0]; return z || y; }); localStorage.setItem('mokgagu_cmp', JSON.stringify(all)); } catch (e) {}
+      try { var all = list().map(function (y) { var z = need.filter(function (q) { return q.k === y.k; })[0]; return z || y; }); localStorage.setItem(KC, JSON.stringify(all)); } catch (e) {}
       return true;
     });
   }
@@ -361,7 +367,7 @@ dialog::backdrop{background:rgba(20,20,24,.6)}
     if (!idx) idx = new Promise(function (ok) { var s = document.createElement('script'); s.src = 'search.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
     idx.then(go);
   }
-  if (!window.MOKGAGU_BLOCKED) start();   /* 거믄·힌만 (famgate.js) */
+  start();
 })();
 </script>
 <script src="share.js" defer></script><script src="roomnav.js?v=6" defer></script><script src="homebtn.js?v=20261217" defer></script><script src="dlgback.js" defer></script>
