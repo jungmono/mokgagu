@@ -183,6 +183,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 .bk-shelf .cv img{width:100%;height:100%;object-fit:cover;display:block}.bk-shelf .cv svg{width:40px;height:40px}
 .bk-shelf .bd{height:12px;margin-right:-18px;background:linear-gradient(var(--board),#24190f);box-shadow:0 6px 10px -6px rgba(0,0,0,.5)}.bk-shelf a:first-child .bd{margin-left:-6px}
 .bk-shelf .lb{padding-top:10px;font-size:13px;font-weight:700;line-height:1.35;letter-spacing:-.02em}.bk-shelf .lb small{display:block;color:var(--brand);font-weight:900;margin-top:2px}
+.hm-mini a .new{margin-left:1px;vertical-align:0;align-self:center;padding:1px 5px}.hm-fold b .new{display:table;margin:3px 0 0;padding:1px 5px}
 .bk-shelf .new{position:absolute;top:6px;left:6px;margin:0}
 .bk-arr svg{display:block}.bk-arr{position:absolute;top:58px;width:38px;height:38px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:24px;font-weight:900;line-height:1;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}.bk-arr.l{left:-14px}.bk-arr.r{right:-14px}
 .bk-box.open .bk-shelf{flex-wrap:wrap;overflow:visible;row-gap:22px}.bk-box.open .bk-arr{display:none}
@@ -313,12 +314,14 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 
   <footer>
     도록 사진과 캡션의 저작권은 각 소장처·발행처에 있으며, 무단 복제·재배포를 금합니다.
-    <div class="ft-upd"><a class="chip" id="site-share" href="#" style="text-decoration:none"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.4.3.6.6.4l4.3-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span>공유</span></a><a class="chip" href="glossary.html" style="text-decoration:none"><span>📖</span><span>용어 사전</span></a><a class="chip" href="guide.html" style="text-decoration:none"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></svg></span><span>사용설명서</span></a><span class="chip"><span>🗓</span><span>마지막 업데이트 <b id="updated">—</b></span></span><span class="chip ft-visit" title="한 기기는 하루에 한 번만 셉니다"><span>👣</span><span>오늘 <b id="v-today">—</b> · 누적 <b id="v-total">—</b></span></span></div>
+    <div class="ft-upd"><a class="chip" id="site-share" href="#" style="text-decoration:none"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.4.3.6.6.4l4.3-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span>공유</span></a><a class="chip" href="glossary.html" style="text-decoration:none"><span>📖</span><span>용어 사전</span></a><a class="chip" href="guide.html" style="text-decoration:none"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></svg></span><span>사용설명서</span></a><button type="button" class="chip" id="upd-open" title="날짜별 새 자료 목록 보기" style="font:inherit;cursor:pointer"><span>🗓</span><span>마지막 업데이트 <b id="updated">—</b> ▾</span></button><span class="chip ft-visit" title="한 기기는 하루에 한 번만 셉니다"><span>👣</span><span>오늘 <b id="v-today">—</b> · 누적 <b id="v-total">—</b></span></span></div>
   </footer>
 </div>
 
 <script src="menu-data.js?v=202612291450"></script>
 <script src="books.js?v=202612291520"></script>
+<script src="new-data.js"></script>
+<script src="new.js"></script>
 <script src="find.js?v=202612271000"></script>
 <script src="quick-n.js?v=202612290542"></script>
 <script>
@@ -361,7 +364,6 @@ const url = (d) => `${d.path}.html`;
 const fmt = (s) => s.replaceAll('-', '. ');
 
 const latest = DASHBOARDS.reduce((a, b) => (b.added > a.added ? b : a), DASHBOARDS[0]);
-const newest = DASHBOARDS.filter((d) => d.added === latest.added);
 const MAIN = DASHBOARDS.filter((d) => !d.group), REFS = DASHBOARDS.filter((d) => d.group === 'ref'), AUCS = DASHBOARDS.filter((d) => d.group === 'auction'), MUSE = DASHBOARDS.filter((d) => d.group === 'museum');
 const FOLDERS = [['museum', '박물관자료', '박물관·지정된 문화유산 목공예 유물', MUSE], ['auction', '경매자료', '경매에 나온 목가구·목기<br>추정가와 낙찰가', AUCS], ['ref', '도움자료', '목가구 공부에 참고할 다른 분야 자료', REFS]];
 document.getElementById('n-books').textContent = MAIN.length;
@@ -369,15 +371,16 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.29';
-document.getElementById('updated').textContent = fmt(SITE_UPDATED > latest.added ? SITE_UPDATED : latest.added) + '.';
+const SITE_UPDATED='2026.12.30';
+document.getElementById('updated').textContent = fmt([SITE_UPDATED.replaceAll('.', '-'), latest.added, MKNEW.latest].sort().pop()) + '.';
+document.getElementById('upd-open').addEventListener('click', () => MKNEW.open());   /* 날짜별 새 자료 목록(new.js) */
 
 const grid = document.getElementById('grid');
 const card = (d) => `
     <a class="card" href="${url(d)}">
       <div class="cover t-${d.tone}"><img src="covers/${d.path}.jpg?v=4" alt="${d.title} 표지" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:svg('${d.icon}')}))"></div>
       <div style="min-width:0">
-        <h3>${d.title}${d.added === latest.added && newest.length < DASHBOARDS.length ? '<span class="new">NEW</span>' : ''}</h3>
+        <h3>${d.title}${isNew(d) ? '<span class="new">NEW</span>' : ''}</h3>
         <p>${d.desc}</p>
         <div class="meta">${d.items.toLocaleString('ko-KR')}건</div>
       </div>
@@ -397,7 +400,7 @@ const T32 = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" s
 const SANGAJI = T32('<path d="M7 6v20M12 6v20M17 6v20M22 6v20"/><path d="M4 23 27 9"/>');
 const LOCK_JS = '<svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V9.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2V15"/><rect x="4" y="15" width="24" height="10" rx="1.5"/><path d="M8 15v10M24 15v10"/><circle cx="16" cy="19" r="1.4"/><path d="M16 20.4v2.2"/></svg>';
 const MOON = '<svg viewBox="0 0 60 60" width="42" height="42" aria-label="거믄·힌"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M30 3a27 27 0 0 0 0 54z" fill="#111"/><text x="17" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">거믄</text><text x="43" y="37" text-anchor="middle" font-size="18" font-weight="900" fill="#111">힌</text></svg>';
-const isNew = (d) => d.added === latest.added && newest.length < DASHBOARDS.length;
+const isNew = (d) => MKNEW.book(d.path);   /* 올린 지 30일 안 (new.js) */
 /* 도록 서가 */
 document.getElementById('bk-n').textContent = `${MAIN.length}권 · 옆으로 밀어서 보기`;
 const BKSHORT = { goin97: '고미술전 1997', gyohwan8081: '교환전 80-81', seonbi: '선비문화', gyeonggistyle: '경기목가구', lee: '이건희', munui: '전통무늬', yakjang: '약장', wonju: '나전', soban: '소반장', busan: '부산박물관', yangsan: '양산 반닫이', minsok: '민속유물이해', namu: '나무의 이치', salm: '삶을 담다', migam: '목가구의 미감', kwon: '권옥연', yerang: '예랑방', enar: '예나르', dugaheon: '두가헌', hoam: '호암미술관', mukgallery: '묵갤러리', ijo: '이조가구종합전', seoulhm: '서울역사박물관' };
@@ -432,16 +435,16 @@ function miniHtml(k, L) {
   const byReg = k === 'museum' && MINI_SORT === 'r';
   if (byReg) { A.sort((a, b) => b.items - a.items); }
   const cut = k === 'museum' && !byReg && !MINI_MORE[k] && A.length > MINI_TOP + 2, V = cut ? A.slice(0, MINI_TOP) : A;
-  const aOf = (d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small></a>`;
+  const aOf = (d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small>${isNew(d) ? '<span class="new">NEW</span>' : ''}</a>`;
   const regHtml = () => MREG_ORDER.map((g) => { const X = A.filter((d) => mRegOf(d.path) === g); return X.length ? `<div class="mini-rg">${g} <small>${X.length}곳</small></div>` + X.map(aOf).join('') : ''; }).join('');
   const tot = L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
   return (L.length > 3 ? `<div class="mini-sort"><button type="button" data-msort="n" aria-pressed="${MINI_SORT === 'n'}">건수순</button><button type="button" data-msort="a" aria-pressed="${MINI_SORT === 'a'}">가나다순</button>${k === 'museum' ? `<button type="button" data-msort="r" aria-pressed="${MINI_SORT === 'r'}">지역순</button>` : ''}</div>` : '') +
-    (byReg ? regHtml() : V.map((d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small></a>`).join('')) +
+    (byReg ? regHtml() : V.map((d) => `<a href="${url(d)}" title="${d.title} — ${d.desc}">${SHORT[d.path] || d.title}<small>${d.items.toLocaleString('ko-KR')}</small>${isNew(d) ? '<span class="new">NEW</span>' : ''}</a>`).join('')) +
     (k === 'museum' && !byReg && A.length > MINI_TOP + 2 ? `<button type="button" class="mini-more" data-mmore="1">${cut ? `더 보기 (${A.length - MINI_TOP}곳)` : '접기'}</button>` : '') +
     `<button type="button" class="all" data-all="${k}">전체 ${tot}건 보기 →</button>`;
 }
 const FOLD_DESC = { museum: '박물관·지정 문화유산 목공예', auction: '추정가와 낙찰가', ref: '전통 무늬 조사보고서' };
-document.getElementById('hm-folds').innerHTML = FOLDERS.filter((f) => f[3].length).map(([k, name, p, L]) => `<div class="hm-fg"><a class="hm-fold" href="#${k}" data-k="${k}"><span class="i">${FD_ICON[k] || FOLDER_SVG}</span><b>${name}</b><small>${FOLD_DESC[k] || ''}</small><em>${L.length}${k === 'ref' ? '권' : '곳'} · ${L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR')}건 <span class="ar">▾</span></em></a><div class="hm-mini" data-k="${k}" hidden>${miniHtml(k, L)}</div></div>`).join('');
+document.getElementById('hm-folds').innerHTML = FOLDERS.filter((f) => f[3].length).map(([k, name, p, L]) => `<div class="hm-fg"><a class="hm-fold" href="#${k}" data-k="${k}"><span class="i">${FD_ICON[k] || FOLDER_SVG}</span><b>${name}${L.some(isNew) ? '<span class="new">NEW</span>' : ''}</b><small>${FOLD_DESC[k] || ''}</small><em>${L.length}${k === 'ref' ? '권' : '곳'} · ${L.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR')}건 <span class="ar">▾</span></em></a><div class="hm-mini" data-k="${k}" hidden>${miniHtml(k, L)}</div></div>`).join('');
 document.getElementById('hm-folds').addEventListener('click', (e) => {
   const t = e.target.closest('[data-msort],[data-mmore]'); if (!t) return;
   e.preventDefault(); e.stopPropagation(); const box = t.closest('.hm-mini'), k = box.dataset.k, f = FOLDERS.find((x) => x[0] === k);
@@ -631,7 +634,7 @@ function sortItems(L) {
 const itemHtml = (r, i) => `
     <button class="r-item" data-i="${i}" data-cid="${esc(cidOf(r))}">
       <div class="ph">${r.t ? `<img loading="lazy" decoding="async" src="${thOf(r)}" alt="">` : ''}</div>
-      <div class="tx"><div class="nm">${esc(r.name)}</div><div class="ct"><span class="tg g-${GRP[r.b] || 'main'}">${GRP_LB[GRP[r.b]] || '도록'}</span>${esc(r.cat.replace(/^우리나라 전통 무늬 \d+\s*/, ""))}</div>
+      <div class="tx"><div class="nm">${esc(r.name)}${MKNEW.item(r.b, r.pid) ? MKNEW.TAG : ''}</div><div class="ct"><span class="tg g-${GRP[r.b] || 'main'}">${GRP_LB[GRP[r.b]] || '도록'}</span>${esc(r.cat.replace(/^우리나라 전통 무늬 \d+\s*/, ""))}</div>
       <div class="mt">${esc([r.era, r.size, r.wood].filter(Boolean).join(' · '))}</div></div>
     </button>`;
 function drawPage() {
@@ -691,6 +694,23 @@ function showGroup(k) {
   };
   if (window.SEARCH) go(); else { idxWant = ''; idxWait(go); }
 }
+/* 새 자료 목록에서 누르면 그날 보탠 기물만 모아 보여 준다. 검색 색인에 없는 자료(해외경매 일부 등)는 그 도록으로 (new.js) */
+MKNEW.go = (e, day) => {
+  const go = () => {
+    const S = new Set(e.ids), L = (window.SEARCH || []).filter((r) => r.b === e.b && S.has(String(r.pid)));
+    if (L.length < S.size) { location.href = e.b + '.html'; return; }
+    hits = L.sort((a, b) => a.n - b.n);
+    only = ''; fa = {}; lastLabel = null; seqFrom = ''; seqLabel = ''; seqBack = ''; seqNotes = null;
+    $('results').hidden = false; $('home').hidden = true;
+    drawResults(`${day} 새 자료 · ${SHORT[e.b] || TITLE[e.b]}`); if ($('r-share')) $('r-share').hidden = true; window.scrollTo({ top: 0 });
+  };
+  srchMark(); try { history.replaceState({ mknew: 1 }, ''); inNew = true; } catch (x) {}
+  $('q').value = ''; syncQuick();
+  if (window.SEARCH) go(); else { idxWant = ''; idxWait(go); }
+};
+/* 뒤로가기: 새 자료 모아 보기에서 첫 화면으로 (사진 창만 닫힌 때는 그대로) */
+let inNew = false;
+window.addEventListener('popstate', (ev) => { const on = !!(ev.state && ev.state.mknew); if (inNew && !on && !(ev.state && ev.state.mkdlg) && !$('q').value.trim()) { search(''); } inNew = on; });
 document.getElementById('hm-folds').addEventListener('dblclick', (e) => { const a = e.target.closest('.hm-fold'); if (!a) return; e.preventDefault(); history.replaceState(null, '', location.pathname); render(); showGroup(a.dataset.k); });
 
 /* 통계의 「선생님께 여쭤볼 것」에서 왔으면 사진 창에 그 기물에 대한 질문과 선생님 말씀을 함께 */

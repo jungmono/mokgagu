@@ -79,3 +79,6 @@ console.log('기물 ' + R.length + '줄 · 도록 ' + books.length + '개 · ' +
 
 /* 첫 화면 기물 아이콘 아래 건수(quick-n.js)도 새로 센다 */
 require('./build_quick_n.js');
+
+/* 새로 보탠 기물에 NEW 가 붙고 첫 화면 「마지막 업데이트」 목록에 오르도록 오늘 날짜로 적어 둔다 */
+require('./build_new.js');

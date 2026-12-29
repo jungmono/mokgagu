@@ -49,6 +49,7 @@
     if (h1) { h1.parentNode.insertBefore(cv, h1); h1.classList.add('st-h1-hide'); }
     else top.parentNode.insertBefore(cv, top.nextSibling);
     document.title = b.t + ' — 조선의 목가구';
+    ['new-data.js', 'new.js'].forEach(function (f) { var s = document.createElement('script'); s.src = f; s.async = false; document.head.appendChild(s); });   /* 새 자료 NEW 표시 */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
@@ -126,7 +127,7 @@
       if (!hits.length) h += '<div class="st-empty">이 도록에는 찾는 물건이 없어요. 다른 이름으로 찾아보거나, 처음 화면에서 모든 도록을 찾아보세요.</div>';
       else h += '<div class="st-grid">' + hits.slice(0, limit).map(function (r, i) {
         return '<button type="button" class="st-it" data-i="' + i + '" data-cid="' + esc(r.b + '/' + r.pid) + '"><div class="ph">' + (r.t ? '<img loading="lazy" src="' + (/^(nfm|gjfolk|dgu|yecheon|sokcho|miribeol|andong|jeonjudae|busancity|wonjuemu|sangju|gimhae|namgaram|bupyeong|gyeongun|tongyeong|ulsan|snu|cheonan|dolmun|gwangju|gbforest|sooltema|jnagri|busanpo|jejufolk|nmdaegu|songpa|hwaseong|cwfolk|chuncheon|samcheok|sosu|nmjeonju|hanbat|ojukheon|nmjeju|dgcity|daegwallyeong|eunpyeong|haenyeo|unjoru|jeonjuhist|dgmodern|hanlim|cheongsong|yeungnam|sookmyung|dgedu|yeongcheon|changnyeong|ghfolk|masan|miryang|nmjinju|onyang|silpae|sopum)$/.test(r.b) ? 'thumbs/emu/' + r.pid + '.jpg' : 'thumbs/' + r.b + '/' + r.n + '.jpg') + '" alt="">' : '') + '</div>' +
-          '<div class="tx"><div class="nm">' + esc(r.name) + '</div><div class="mt">' + esc([r.era, r.size].filter(Boolean).join(' · ')) + '</div></div></button>';
+          '<div class="tx"><div class="nm">' + esc(r.name) + (window.MKNEW && MKNEW.item(r.b, r.pid) ? MKNEW.TAG : '') + '</div><div class="mt">' + esc([r.era, r.size].filter(Boolean).join(' · ')) + '</div></div></button>';
       }).join('') + '</div>' + (hits.length > limit ? '<div class="mr-wrap"><button type="button" class="st-more mr-btn" data-more="1">더 보기 (' + (hits.length - limit).toLocaleString('ko-KR') + '점 남음)</button><small>' + limit.toLocaleString('ko-KR') + ' / ' + hits.length.toLocaleString('ko-KR') + '점을 보고 있어요</small></div>' : '');
       res.innerHTML = h;
     }
