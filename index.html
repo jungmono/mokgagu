@@ -323,7 +323,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 <script src="new-data.js"></script>
 <script src="new.js"></script>
 <script src="find.js?v=202612271000"></script>
-<script src="quick-n.js?v=202612290542"></script>
+<script src="quick-n.js?v=202612310850"></script>
 <script>
 /* ───────── 새 대시보드를 추가할 때는 이 목록 맨 위에 한 덩어리만 더 붙이면 됩니다 ─────────
    path  : 대시보드 파일 이름 (예: lee → lee.html)
@@ -371,7 +371,7 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2026.12.30';
+const SITE_UPDATED='2026.12.31';
 document.getElementById('updated').textContent = fmt([SITE_UPDATED.replaceAll('.', '-'), latest.added, MKNEW.latest].sort().pop()) + '.';
 document.getElementById('upd-open').addEventListener('click', () => MKNEW.open());   /* 날짜별 새 자료 목록(new.js) */
 
@@ -517,7 +517,7 @@ function loadIdx() {
   if (!window.__stdP) window.__stdP = fetch('std.json?v=20261120').then((r) => (r.ok ? r.json() : {})).then((j) => { window.STD = j; }).catch(() => { window.STD = {}; });
   if (!idxLoading) idxLoading = new Promise((ok) => {
     if (window.SEARCH) return ok();
-    const s = document.createElement('script'); s.src = 'search.js?v=202612291450'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'search.js?v=202612310850'; s.onload = () => { ok(); if (loadIdxDone) setTimeout(loadIdxDone, 0); }; s.onerror = () => { idxLoading = null; ok(); }; document.head.appendChild(s);
   });
   return Promise.all([idxLoading, window.__stdP]);
 }
