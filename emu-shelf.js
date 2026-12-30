@@ -13,7 +13,7 @@
   const link = (x) => pid(x) ? 'https://emuseum.go.kr/detail?relicId=' + pid(x) : 'https://emuseum.go.kr/';
   const cnt = (k) => items.filter((x) => x.kind === k).length;
   const skip = org.k === 'nfm' && E.skipped ? `<li>『민속유물이해Ⅰ 목가구』(2003)에 이미 실린 ${E.skipped}점은 그 서가에 있어 여기서는 뺐습니다.</li>` : '';
-  document.getElementById('lead').innerHTML = org.owners ? `<li>${esc(org.intro)} <b>${items.length}</b>점 — ${org.owners.map((o) => `${esc(o)} ${items.filter((x) => x.own === o).length}점`).join(', ')}</li><li>e뮤지엄 전국박물관소장품검색에서 공공누리 사진이 있는 것만 모았고, 광복 이후에 만든 것은 뺐습니다.</li>` : items.length ? `<li>e뮤지엄 전국박물관소장품검색에서 모은 ${esc(org.n)}의 가구 가운데 공공누리 사진이 있는 <b>${items.length}</b>점</li>${skip}<li>사진이 없는 기물은 싣지 않았고 사진을 모으는 대로 늘립니다. 크기·설명은 e뮤지엄 검색창에 소장번호를 넣어 원본에서 확인하세요.</li><li>기획전 도록(목가구, 나무의 이치를 담다 등)에 실린 같은 기물과는 겹칠 수 있습니다.</li>` : `<li>${esc(org.n)}의 가구 사진을 e뮤지엄에서 모으는 중입니다. 사진이 갖춰진 기물부터 이곳에 싣겠습니다.</li>`;
+  document.getElementById('lead').innerHTML = org.owners ? `<li>${esc(org.intro)} <b>${items.length}</b>점 — ${org.owners.map((o) => `${esc(o)} ${items.filter((x) => x.own === o).length}점`).join(', ')}</li><li>e뮤지엄 전국박물관소장품검색에서 공공누리 사진이 있는 것만 모았고, 광복 이후에 만든 것은 뺐습니다.</li>` : items.length ? `<li>e뮤지엄 전국박물관소장품검색에서 모은 ${esc(org.n)}의 가구 가운데 공공누리 사진이 있는 <b>${items.length}</b>점</li>${skip}<li>크기·설명은 e뮤지엄 검색창에 소장번호를 넣어 원본에서 확인하세요.</li><li>기획전 도록(목가구, 나무의 이치를 담다 등)에 실린 같은 기물과는 겹칠 수 있습니다.</li>` : `<li>${esc(org.n)}의 가구 사진을 e뮤지엄에서 모으는 중입니다. 사진이 갖춰진 기물부터 이곳에 싣겠습니다.</li>`;
   let kind = -1, sel = '', q = '', shown = 60, view = [];
   const tiles = document.getElementById('tiles');
   const selOk = (x, o) => !o || x.own === o || E.kinds[x.kind] === o;
