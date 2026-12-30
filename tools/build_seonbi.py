@@ -71,7 +71,6 @@ sub(r'^const ITEMS = .*$', 'const ITEMS = ' + J(items) + ';', re.M)
 sub(r'^const GRPS = .*$', 'const GRPS = ' + J(GRPS) + ';', re.M)
 sub(r'^  `1997년 1월 23일.*$', "  `신세계백화점 개점 80주년 기념 『선비문화와 목가구 Seonbi Culture and Wooden Furniture』(2010) 도록의 목가구·목기 <b>${ITEMS.length}</b>점, 사진 ${nPics}장`,", re.M)
 sub(r'^  `기종별로.*$', "  `기종별로 골라 보거나 이름으로 찾을 수 있습니다. 도록의 한자 이름은 한글로 적었고, 크기는 도록에 적힌 순서와 단위(cm) 그대로입니다. 연대는 모두 조선이며 세기는 기물 메모에 적었습니다.`,", re.M)
-sub(r'^  `사진은 도록을 촬영.*$', "  `사진은 도록을 촬영한 것입니다. 도록 79·80번은 촬영본에 없어 싣지 못했습니다.`,", re.M)
 tiles = [['문방', '필통·지통·연상·서판'], ['상·서안·문갑', '서안·경상·서탁·문갑'], ['책궤·장·탁자', '책궤·책장·이층장·탁자'], ['함·합', '함·인궤·서류함·찬합'], ['생활소품', '망건통·목침·바둑판·표주박']]
 sub(r"^const TILES = .*$", "const TILES = [['', '기물 전체', ITEMS.length, '전체 보기'], " + ', '.join("['%s', '%s', cnt('%s'), '%s']" % (g, g, g, d) for g, d in tiles) + '];', re.M)
 rep('data-cid="goin97/${i.id}"', 'data-cid="%s/${i.id}"' % SLUG)

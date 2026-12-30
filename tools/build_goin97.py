@@ -71,7 +71,7 @@ sub(r'<script type="application/json" id="ds-photos">.*?</script>', '<script typ
 sub(r'^const ITEMS = .*$', 'const ITEMS = ' + J(items) + ';', re.M)
 sub(r'^const GRPS = .*$', 'const GRPS = ' + J(GRPS) + ';', re.M)
 sub(r'^  `사동화랑.*$', "  `1997년 1월 23일~3월 23일 롯데월드화랑에서 열린 『古美術品展示會』(주관 古美術品 人) 도록의 목가구·목기 <b>${ITEMS.length}</b>점, 사진 ${nPics}장`,", re.M)
-sub(r'^  `도록 사진은 흑백.*$', "  `사진은 도록을 촬영한 것이며, 크기가 비어 있는 것은 도록에 적혀 있지 않은 기물입니다.`,", re.M)
+sub(r'^  `영문 이름은 도록에.*\n', '', re.M)
 tiles = [['반닫이·돈궤', '반닫이·책반닫이·돈궤'], ['장·농', '관복장·약장·머릿장·2층장'], ['탁자·책장', '책장·사방탁자·찬탁'], ['상·서안·문갑', '서안·경상·문갑·연상'], ['함·상자', '함·보석함·각게수리'], ['소품', '망건통·화약통·책판']]
 sub(r"^const TILES = .*$", "const TILES = [['', '기물 전체', ITEMS.length, '전체 보기'], " + ', '.join("['%s', '%s', cnt('%s'), '%s']" % (g, g, g, d) for g, d in tiles) + '];', re.M)
 rep('data-cid="ijo/${i.id}"', 'data-cid="goin97/${i.id}"')
