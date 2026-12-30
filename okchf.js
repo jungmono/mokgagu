@@ -7,7 +7,7 @@
   const items = D.rows.map((r, i) => ({ n: i + 1, id: r[0], name: r[1], hj: r[2], cat: D.cats[r[3]], own: D.owners[r[4]], nat: D.nat[r[4]], era: r[5], mat: r[6], size: r[7], no: r[8], div: r[9], ph: D.ph[r[0]] }));
   const src = (x) => `https://www.overseaschf.or.kr/archive/search/category.do?mode=view&srSearchTy=relic&id=${x.id}&iDivCd=${x.div}`;
   const face = (x) => `<span class="ok-hj">${esc(x.hj || x.name)}</span>`;
-  $('lead').innerHTML = `<li>국외소재문화유산재단이 해외 박물관을 조사해 공개한 한국 유물 가운데 목가구와 나무 소품 <b>${items.length}</b>점</li><li>${ON ? '사진은 재단 아카이브의 원본을 불러와 보여 드리며, 저작권은 국외소재문화유산재단과 각 소장 박물관에 있습니다. 해설은 「원문 보기」에서 읽을 수 있습니다.' : '사진과 해설은 재단에 저작권이 있어 원문에서 보도록 이었습니다. 기물을 누르고 「원문에서 사진 보기」를 누르세요.'}</li>`;
+  $('lead').innerHTML = `<li>국외소재문화유산재단이 해외 박물관을 조사해 공개한 한국 유물 가운데 목가구와 나무 소품 <b>${items.length}</b>점</li>${ON ? '' : '<li>사진과 해설은 재단에 저작권이 있어 원문에서 보도록 이었습니다. 기물을 누르고 「원문에서 사진 보기」를 누르세요.</li>'}`;
   let cat = '', own = '', q = '', shown = 60, view = [];
   const count = (f) => items.filter(f).length;
   function tiles() {
