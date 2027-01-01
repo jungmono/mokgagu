@@ -1,5 +1,6 @@
 /* 보던 화면 위에 기물 사진 창만 띄운다 — 닫으면(✕·뒤로가기·Esc) 있던 자리 그대로.
-   index.html#see=… 링크와 「최근 본 기물」「좋아요 모아보기」에서 씀 */
+   index.html#see=… 링크와 「최근 본 기물」「좋아요 모아보기」에서 씀 (공부방·통계).
+   data-seq 가 붙은 링크는 통계가 자기 사진 창(좌우 넘기기)으로 열므로 건드리지 않는다 */
 (function () {
   if (window.MOKGAGU_SEE) return;
   var box = null, timer = 0, pushed = false;
@@ -35,7 +36,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="index.html#see="]');
-    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!a || a.dataset.seq || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation(); open(a.getAttribute('href').slice('index.html#see='.length));
   }, true);
 })();
