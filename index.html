@@ -258,7 +258,7 @@ html{scroll-padding-top:calc(var(--barh) + 10px)}:root{--barh:46px;--ink:#111;--
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="조선의 목가구">
-<script src="common.js?v=202612291520" defer></script>
+<script src="common.js?v=202701021230" defer></script>
 <style id="intro-css">@font-face{font-family:"YujiSub";src:url(yujiboku-sub.woff2) format("woff2");font-display:swap}
 .intro{margin:16px auto 6px;max-width:860px;padding:12px 10px 8px;color:#000;border-top:3px solid #000;border-bottom:3px solid #000}
 .intro .ig{display:flex;justify-content:center;flex-wrap:wrap;gap:6px clamp(12px,2.4vw,30px);text-align:center}
@@ -371,7 +371,7 @@ document.getElementById('n-refs').innerHTML = (MUSE.length ? ` · 박물관자�
 /* 『조선의 궤』 도판 161점은 가족(가족 암호 + 거믄·힌)에게만 기물 수에 더한다 — 반닫이여지도의 '조선의 궤' 메뉴와 같은 기준 */
 document.getElementById('n-items').textContent = DASHBOARDS.reduce((s, d) => s + d.items, 0).toLocaleString('ko-KR');
 /* 사이트를 고칠 때마다 이 날짜를 그날로 바꿉니다(소스 수정도 포함) */
-const SITE_UPDATED='2027.01.01';
+const SITE_UPDATED='2027.01.02';
 document.getElementById('updated').textContent = fmt([SITE_UPDATED.replaceAll('.', '-'), latest.added, MKNEW.latest].sort().pop()) + '.';
 document.getElementById('upd-open').addEventListener('click', () => MKNEW.open());   /* 날짜별 새 자료 목록(new.js) */
 
