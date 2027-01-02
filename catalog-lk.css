@@ -100,5 +100,6 @@ button{font:inherit}
   .lk-dlg { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   .lk-dlg .lk-dbody { padding: 14px; gap: 12px; }
   .lk-dlg .lk-dimg { min-height: 0; padding: 8px 0; }
+  .lk-dlg[open] > .lk-dbody { grid-auto-rows: max-content; align-content: start; }   /* 2027-01-02: 아래 글이 길어도 사진 칸이 눌려 잘리지 않게 */
   .lk-dlg .lk-dimg img { width: 100%; max-width: 100%; max-height: 50vh; }
 }

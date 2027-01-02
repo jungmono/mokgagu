@@ -84,7 +84,7 @@
     '#st-dlg .sd-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 22px;border-top:1px solid #e6e8f0;font-size:15px;color:#6b7183}',
     '#st-dlg .sd-foot button{font:inherit;background:#fff;border:1px solid #e6e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;color:#1f2433}#st-dlg .sd-foot button:disabled{opacity:.35;cursor:default}',
     '#st-dlg .sd-r{display:flex;gap:8px}',
-    '@media (max-width:720px){#st-dlg .sd-body{flex-direction:column;padding:14px}#st-dlg .sd-img{min-height:220px}.st-grid{grid-template-columns:repeat(2,1fr);gap:10px}}',
+    '@media (max-width:720px){#st-dlg .sd-body{flex-direction:column;padding:14px}#st-dlg .sd-img{flex:0 0 auto;min-height:220px}#st-dlg .sd-img img{max-height:52vh}.st-grid{grid-template-columns:repeat(2,1fr);gap:10px}}',
     '@media print{.st-find,.st-res{display:none}}'
   ].join('');
   var PROV = /(경기|강원|충청|전라|경상|황해|평안|함경|제주)(남|북)?도/g;

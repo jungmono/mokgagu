@@ -146,6 +146,8 @@
     '.wb:focus-visible .wb-c{outline:2px solid #2b2418;outline-offset:2px}',
     /* 사진 위에 떠 있는 단추(공유·비교에 담기): 이름에 옅은 바탕을 깔아 어떤 사진 위에서도 읽히게 */
     '.shr.wb,.cmpbtn.wb{position:absolute;top:8px;z-index:5}.shr.wb{left:8px}.cmpbtn.wb{left:62px}',
+    /* 휴대폰: 공유·비교·별 단추 자리를 창 맨 위에 따로 비워 사진·글과 겹치지 않게 (2027-01-02). 손님 소장품 창(.gst)은 단추가 없어 뺀다 */
+    '@media (max-width:760px){dialog:not(.gst):has(>.shr.wb):has(.d-body,.sd-body,.vw,.lk-dbody){padding-top:64px!important;box-sizing:border-box}dialog:not(.gst):has(>.shr.wb):has(.d-body,.sd-body,.vw,.lk-dbody) :is(.d-body,.sd-body,.vw){max-height:calc(92vh - 134px)!important;max-height:calc(92dvh - 134px)!important}dialog:not(.gst):has(>.shr.wb):has(.d-body,.sd-body,.vw,.lk-dbody) :is(.d-body,.sd-body,.vw,.lk-dbody){padding-top:4px!important}dialog:not(.gst):has(>.shr.wb) .d-body>.d-img>img{max-height:52vh}}',
     /* 좋아요·공유: 글자 없는 얇은 테두리 동그라미 단추 */
     '.shr.wb,#cmp-share.wb{min-width:0}.shr.wb .wb-t,#cmp-share.wb .wb-t{display:none}.shr.wb .wb-c,#cmp-share.wb .wb-c{width:36px;height:36px;background:#fff;border:1px solid #b5aa98;color:#4a4339;-webkit-backdrop-filter:none;backdrop-filter:none}.shr.wb .wb-c svg,#cmp-share.wb .wb-c svg{width:16px;height:16px}.shr.wb:hover .wb-c,#cmp-share.wb:hover .wb-c{background:#f6f2ea}',
     '.shr.wb .wb-t,.cmpbtn.wb .wb-t{background:rgba(255,255,255,.72);padding:2px 6px;border-radius:6px;color:#2b2418}',
